@@ -280,9 +280,6 @@ export function TiemposCargasView({
               />
             </span>
           </label>
-          <span className="hidden sm:inline font-mono text-[11px] text-light-on-surface-variant">
-            Barra proporcional a la duración más lenta del rango
-          </span>
         </div>
 
         {/* Mobile Responsive Cards */}
@@ -450,7 +447,6 @@ export function TiemposCargasView({
               ) : (
                 pagedAccounts.map((acc) => {
                   const accOpen = !!expandedAccounts[acc.id];
-                  const accPct = Math.min(100, Math.max(10, (acc.duracionMaxSec / maxVisibleDuration) * 100));
                   return (
                     <React.Fragment key={acc.id}>
                       {/* Level 1: Account */}
@@ -480,17 +476,9 @@ export function TiemposCargasView({
                           {acc.totalEjecuciones}
                         </td>
                         <td className="py-2.5 px-3">
-                          <div className="flex items-center gap-2">
-                            <div className="flex-1 h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
-                              <div
-                                style={{ width: `${accPct}%` }}
-                                className={`h-full rounded-full ${TONE_BAR_CLASSES[activeBucket.tone]}`}
-                              />
-                            </div>
-                            <span className="font-mono text-[11px] font-bold text-light-title dark:text-dark-title tabular-nums whitespace-nowrap w-[66px] text-right">
-                              {formatSec(acc.duracionMaxSec)}
-                            </span>
-                          </div>
+                          <span className="font-mono text-[11px] font-bold text-light-title dark:text-dark-title tabular-nums whitespace-nowrap">
+                            {formatSec(acc.duracionMaxSec)}
+                          </span>
                         </td>
                         <td className="py-2.5 pl-2 pr-3 text-right text-light-on-surface-variant">—</td>
                       </tr>
@@ -500,7 +488,6 @@ export function TiemposCargasView({
                         acc.tasks.map((task) => {
                           const isMulti = task.executions.length > 1;
                           const taskOpen = !!expandedTasks[task.id];
-                          const taskPct = Math.min(100, Math.max(8, (task.duracionMaxSec / maxVisibleDuration) * 100));
                           return (
                             <React.Fragment key={task.id}>
                               <tr className="bg-slate-50/70 dark:bg-dark-surface-container/25 hover:bg-blue-50/60 dark:hover:bg-sky-950/30 transition-colors">
@@ -544,17 +531,9 @@ export function TiemposCargasView({
                                   {task.ejecuciones}
                                 </td>
                                 <td className="py-2.5 px-3">
-                                  <div className="flex items-center gap-2">
-                                    <div className="flex-1 h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
-                                      <div
-                                        style={{ width: `${taskPct}%` }}
-                                        className={`h-full rounded-full ${TONE_BAR_CLASSES[activeBucket.tone]}`}
-                                      />
-                                    </div>
-                                    <span className="font-mono text-[11px] font-semibold text-light-title dark:text-dark-title tabular-nums whitespace-nowrap w-[66px] text-right">
-                                      {formatSec(task.duracionMaxSec)}
-                                    </span>
-                                  </div>
+                                  <span className="font-mono text-[11px] font-semibold text-light-title dark:text-dark-title tabular-nums whitespace-nowrap">
+                                    {formatSec(task.duracionMaxSec)}
+                                  </span>
                                 </td>
                                 <td className="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">
                                   {isMulti ? (
@@ -588,7 +567,6 @@ export function TiemposCargasView({
                               {isMulti &&
                                 taskOpen &&
                                 task.executions.map((exec) => {
-                                  const execPct = Math.min(100, Math.max(8, (exec.duracionSec / maxVisibleDuration) * 100));
                                   return (
                                     <tr
                                       key={exec.executionId}
@@ -617,17 +595,9 @@ export function TiemposCargasView({
                                       </td>
                                       <td className="py-2 px-2" />
                                       <td className="py-2 px-3">
-                                        <div className="flex items-center gap-2">
-                                          <div className="flex-1 h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
-                                            <div
-                                              style={{ width: `${execPct}%` }}
-                                              className={`h-full rounded-full ${TONE_BAR_CLASSES[activeBucket.tone]}`}
-                                            />
-                                          </div>
-                                          <span className="font-mono text-[11px] font-semibold text-light-title dark:text-dark-title tabular-nums whitespace-nowrap w-[66px] text-right">
-                                            {formatSec(exec.duracionSec)}
-                                          </span>
-                                        </div>
+                                        <span className="font-mono text-[11px] font-semibold text-light-title dark:text-dark-title tabular-nums whitespace-nowrap">
+                                          {formatSec(exec.duracionSec)}
+                                        </span>
                                       </td>
                                       <td className="py-2 pl-2 pr-3 text-right whitespace-nowrap">
                                         <button
