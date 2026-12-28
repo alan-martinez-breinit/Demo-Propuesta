@@ -1,0 +1,6 @@
+{
+  "name": "DCA — Monitoreo ETL",
+  "description": "Plataforma de monitoreo ETL, revisiones diarias, alertas y administración por roles para la red de concesionarios BITAM.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

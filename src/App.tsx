@@ -1,0 +1,733 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Calendar, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import {
+  DEFAULT_PREFERENCES,
+  INITIAL_ACCOUNTS,
+  INITIAL_ALERTS,
+  INITIAL_AUDIT_LOG,
+  INITIAL_ETL_LOADS,
+  INITIAL_EVALUATIONS,
+  INITIAL_NEWS,
+  INITIAL_NIGHT_BATCHES,
+  INITIAL_REPORTS,
+  INITIAL_STOPPED_CUBES,
+  INITIAL_USERS,
+  NAV_SECTIONS,
+  ROUTE_TITLES,
+} from './data/mockData';
+import { CLIENT_OPTIONS, PeriodKey } from './data/dashboardData';
+import { COMPARATIVO_DATES } from './data/comparativoData';
+import { LOAD_ACCOUNTS_DATA, TIEMPOS_DATES } from './data/tiemposCargasData';
+import {
+  AlertState,
+  AppUser,
+  AuditEntry,
+  BugReport,
+  EtlAlert,
+  LoadEvaluation,
+  NewsItem,
+  NightBatch,
+  ReportStatus,
+  RouteId,
+  StoppedCube,
+  UserPreferences,
+  UserRole,
+} from './types';
+import { Sidebar } from './components/Sidebar';
+import { SectionTopbar } from './components/SectionTopbar';
+import { DashboardView } from './components/DashboardView';
+import { AnalisisFiltradoView } from './components/AnalisisFiltradoView';
+import { AlertasView } from './components/AlertasView';
+import { ComparativoView } from './components/ComparativoView';
+import { TiemposCargasView } from './components/TiemposCargasView';
+import { CubosDetenidosView } from './components/MonitoringViews';
+import { CargasNocheView, EvaluacionCargaView } from './components/EvaluationViews';
+import { CuentasView, RolesView, UsuariosView } from './components/AdminViews';
+import {
+  BitacoraView,
+  ConfiguracionView,
+  NoticiasView,
+  PerfilView,
+  ReportesView,
+} from './components/RecordsAndAccountViews';
+import { LogoutScreen, Toast, WelcomeModal } from './components/Modals';
+
+const STORAGE_KEY = 'dca-etl-state-v1';
+
+interface PersistedState {
+  isDark: boolean;
+  currentRole: UserRole;
+  sidebarCollapsed: boolean;
+  userName: string;
+  userEmail: string;
+  alerts: EtlAlert[];
+  stoppedCubes: StoppedCube[];
+  evaluations: LoadEvaluation[];
+  nightBatches: NightBatch[];
+  users: AppUser[];
+  auditLog: AuditEntry[];
+  news: NewsItem[];
+  reports: BugReport[];
+  preferences: UserPreferences;
+}
+
+function loadState(): Partial<PersistedState> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Partial<PersistedState>;
+  } catch {
+    return {};
+  }
+}
+
+function formatNowShort(): string {
+  const now = new Date();
+  return now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function routeAllowedForRole(route: RouteId, role: UserRole): boolean {
+  for (const section of NAV_SECTIONS) {
+    const item = section.items.find((i) => i.id === route);
+    if (item) return item.roles.includes(role);
+  }
+  return true;
+}
+
+export default function App() {
+  const saved = useMemo(() => loadState(), []);
+
+  const [isDark, setIsDark] = useState<boolean>(saved.isDark ?? false);
+  const [currentRole, setCurrentRole] = useState<UserRole>(saved.currentRole ?? 'Superadministrador');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(saved.sidebarCollapsed ?? false);
+  const [activeRoute, setActiveRoute] = useState<RouteId>('dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [welcomeOpen, setWelcomeOpen] = useState<boolean>(false);
+  const [loggedOut, setLoggedOut] = useState<boolean>(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [dashboardPeriod, setDashboardPeriod] = useState<PeriodKey>('dia-anterior');
+  const [comparativoDateKey, setComparativoDateKey] = useState<string>(COMPARATIVO_DATES[0].value);
+  const [tiemposDateKey, setTiemposDateKey] = useState<string>(TIEMPOS_DATES[0].value);
+  const [tiemposResponsable, setTiemposResponsable] = useState<string>('Todos');
+  const [tiemposCuenta, setTiemposCuenta] = useState<string>('Todas las Cuentas');
+  const [tiemposServidor, setTiemposServidor] = useState<string>('Todos los Servidores');
+  const [tiemposCubo, setTiemposCubo] = useState<string>('Todos los Cubos');
+  const [tiemposFiltersOpenMobile, setTiemposFiltersOpenMobile] = useState<boolean>(false);
+  const [dashboardClient, setDashboardClient] = useState<string>('Todos los clientes');
+
+  const [userName, setUserName] = useState<string>(saved.userName ?? 'Carlos Mendoza');
+  const [userEmail, setUserEmail] = useState<string>(saved.userEmail ?? 'c.mendoza@dca-bitam.mx');
+  const [alerts, setAlerts] = useState<EtlAlert[]>(saved.alerts ?? INITIAL_ALERTS);
+  const [stoppedCubes, setStoppedCubes] = useState<StoppedCube[]>(saved.stoppedCubes ?? INITIAL_STOPPED_CUBES);
+  const [evaluations, setEvaluations] = useState<LoadEvaluation[]>(saved.evaluations ?? INITIAL_EVALUATIONS);
+  const [nightBatches, setNightBatches] = useState<NightBatch[]>(saved.nightBatches ?? INITIAL_NIGHT_BATCHES);
+  const [users, setUsers] = useState<AppUser[]>(saved.users ?? INITIAL_USERS);
+  const [auditLog, setAuditLog] = useState<AuditEntry[]>(saved.auditLog ?? INITIAL_AUDIT_LOG);
+  const [news, setNews] = useState<NewsItem[]>(saved.news ?? INITIAL_NEWS);
+  const [reports, setReports] = useState<BugReport[]>(saved.reports ?? INITIAL_REPORTS);
+  const [preferences, setPreferences] = useState<UserPreferences>(saved.preferences ?? DEFAULT_PREFERENCES);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
+
+  useEffect(() => {
+    const payload: PersistedState = {
+      isDark,
+      currentRole,
+      sidebarCollapsed,
+      userName,
+      userEmail,
+      alerts,
+      stoppedCubes,
+      evaluations,
+      nightBatches,
+      users,
+      auditLog,
+      news,
+      reports,
+      preferences,
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [
+    isDark,
+    currentRole,
+    sidebarCollapsed,
+    userName,
+    userEmail,
+    alerts,
+    stoppedCubes,
+    evaluations,
+    nightBatches,
+    users,
+    auditLog,
+    news,
+    reports,
+    preferences,
+  ]);
+
+  const notify = (msg: string) => {
+    setToast(msg);
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 3200);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  const recordAudit = (modulo: string, accion: string, detalle: string, rolOverride?: UserRole) => {
+    const newEntry: AuditEntry = {
+      id: `BIT-${Math.floor(1000 + Math.random() * 8999)}`,
+      fecha: `Hoy · ${formatNowShort().slice(0, 5)}`,
+      usuario: userName,
+      rol: rolOverride ?? currentRole,
+      modulo,
+      accion,
+      detalle,
+    };
+    setAuditLog((prev) => [newEntry, ...prev].slice(0, 50));
+  };
+
+  const handleRoleChange = (nextRole: UserRole) => {
+    setCurrentRole(nextRole);
+    recordAudit('Sistema', 'Cambio de rol', `Vista actualizada al perfil ${nextRole}.`, nextRole);
+    if (!routeAllowedForRole(activeRoute, nextRole)) {
+      setActiveRoute('dashboard');
+      notify(`Rol cambiado a ${nextRole}. Redirigido a Dashboard por permisos.`);
+    } else {
+      notify(`Rol activo: ${nextRole}. Menú lateral actualizado.`);
+    }
+  };
+
+  const handleRefresh = () => {
+    notify('Datos de monitoreo ETL actualizados.');
+  };
+
+  const handleUpdateAlertState = (id: string, nextState: AlertState) => {
+    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, estado: nextState } : a)));
+    recordAudit('Alertas', 'Actualización de alerta', `${id} cambió a estado "${nextState}".`);
+    notify(`Alerta ${id} marcada como ${nextState}.`);
+  };
+
+  const handleRestartCube = (id: string) => {
+    const target = stoppedCubes.find((c) => c.id === id);
+    setStoppedCubes((prev) => prev.map((c) => (c.id === id ? { ...c, estado: 'Reanudando' } : c)));
+    recordAudit('Cubos/tareas detenidos', 'Reanudación', `Se solicitó reanudar ${target?.nombre ?? id}.`);
+    notify(`Reanudando ${target?.nombre ?? id}...`);
+    window.setTimeout(() => {
+      setStoppedCubes((prev) => prev.map((c) => (c.id === id ? { ...c, estado: 'Activo' } : c)));
+      notify(`${target?.nombre ?? id} se encuentra operativo.`);
+    }, 1100);
+  };
+
+  const handleUpdateEvaluationStatus = (id: string, estado: LoadEvaluation['estado']) => {
+    setEvaluations((prev) => prev.map((ev) => (ev.id === id ? { ...ev, estado } : ev)));
+    recordAudit('Evaluación de Carga', 'Cambio de estado', `Evaluación ${id} actualizada a ${estado}.`);
+    notify(`Evaluación ${id}: ${estado}.`);
+  };
+
+  const handleRerunBatch = (id: string) => {
+    setNightBatches((prev) => prev.map((b) => (b.id === id ? { ...b, estado: 'En curso' } : b)));
+    recordAudit('Cargas de noche', 'Reproceso', `Reproceso iniciado para ${id}.`);
+    notify(`Reprocesando lote nocturno ${id}...`);
+    window.setTimeout(() => {
+      setNightBatches((prev) => prev.map((b) => (b.id === id ? { ...b, estado: 'Éxito' } : b)));
+      notify(`Lote ${id} completado con éxito.`);
+    }, 1100);
+  };
+
+  const handleAddUser = (data: Omit<AppUser, 'id' | 'ultimoAcceso'>) => {
+    const newUser: AppUser = {
+      ...data,
+      id: `USR-${String(users.length + 1).padStart(2, '0')}`,
+      ultimoAcceso: 'Pendiente',
+    };
+    setUsers((prev) => [newUser, ...prev]);
+    recordAudit('Usuarios', 'Alta de usuario', `Registrado ${newUser.nombre} (${newUser.rol}).`);
+    notify(`Usuario ${newUser.nombre} registrado.`);
+  };
+
+  const handleToggleUserActive = (id: string) => {
+    setUsers((prev) =>
+      prev.map((u) => {
+        if (u.id !== id) return u;
+        const next = !u.activo;
+        recordAudit('Usuarios', 'Cambio de estado', `${u.nombre} ahora está ${next ? 'Activo' : 'Inactivo'}.`);
+        return { ...u, activo: next };
+      }),
+    );
+  };
+
+  const handleChangeUserRole = (id: string, rol: UserRole) => {
+    setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, rol } : u)));
+    recordAudit('Usuarios', 'Cambio de rol', `Usuario ${id} actualizado a ${rol}.`);
+    notify(`Rol actualizado a ${rol}.`);
+  };
+
+  const handleAddNews = (item: Omit<NewsItem, 'id' | 'fecha'>) => {
+    const created: NewsItem = {
+      ...item,
+      id: `NOT-${String(news.length + 1).padStart(2, '0')}`,
+      fecha: '28 Dic 2026',
+    };
+    setNews((prev) => [created, ...prev]);
+    recordAudit('Noticias', 'Publicación de aviso', created.titulo);
+    notify('Aviso publicado.');
+  };
+
+  const handleAddReport = (data: Omit<BugReport, 'id' | 'fecha' | 'estado'>) => {
+    const created: BugReport = {
+      ...data,
+      id: `REP-${41 + reports.length}`,
+      fecha: `Hoy · ${formatNowShort().slice(0, 5)}`,
+      estado: 'Abierto',
+    };
+    setReports((prev) => [created, ...prev]);
+    recordAudit('Reportes', 'Nuevo reporte', `${created.id}: ${created.titulo}`);
+    notify(`Reporte ${created.id} creado.`);
+  };
+
+  const handleUpdateReportStatus = (id: string, estado: ReportStatus) => {
+    setReports((prev) => prev.map((r) => (r.id === id ? { ...r, estado } : r)));
+    recordAudit('Reportes', 'Estado actualizado', `${id} movido a ${estado}.`);
+    notify(`Reporte ${id} actualizado a ${estado}.`);
+  };
+
+  const handleSaveProfile = (name: string, email: string) => {
+    setUserName(name);
+    setUserEmail(email);
+    recordAudit('Perfil', 'Actualización de datos', `Perfil actualizado para ${name}.`);
+    notify('Perfil guardado correctamente.');
+  };
+
+  const handleResetDemo = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setAlerts(INITIAL_ALERTS);
+    setStoppedCubes(INITIAL_STOPPED_CUBES);
+    setEvaluations(INITIAL_EVALUATIONS);
+    setNightBatches(INITIAL_NIGHT_BATCHES);
+    setUsers(INITIAL_USERS);
+    setAuditLog(INITIAL_AUDIT_LOG);
+    setNews(INITIAL_NEWS);
+    setReports(INITIAL_REPORTS);
+    setPreferences(DEFAULT_PREFERENCES);
+    setUserName('Carlos Mendoza');
+    setUserEmail('c.mendoza@dca-bitam.mx');
+    setCurrentRole('Superadministrador');
+    setIsDark(false);
+    setActiveRoute('dashboard');
+    notify('Datos locales restablecidos al estado inicial.');
+  };
+
+  const openAlertsCount = alerts.filter((a) => a.estado !== 'Resuelta').length;
+  const openReportsCount = reports.filter((r) => r.estado !== 'Cerrado').length;
+
+  const userInitials = userName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'CM';
+
+  if (loggedOut) {
+    return <LogoutScreen userName={userName} onReconnect={() => setLoggedOut(false)} />;
+  }
+
+  const topbarTitle =
+    activeRoute === 'dashboard'
+      ? 'Dashboard ETL'
+      : activeRoute === 'analisis-filtrado'
+        ? 'Análisis Filtrado ETL'
+        : ROUTE_TITLES[activeRoute] || 'DCA';
+
+  const handleGlobalExport =
+    activeRoute === 'dashboard' || activeRoute === 'analisis-filtrado'
+      ? () => {
+          const rows = [
+            ['Sección', 'ID', 'Concesionario', 'Cubo', 'Duración', 'Estado'],
+            ...INITIAL_ETL_LOADS.map((l) => [
+              activeRoute,
+              l.id,
+              l.concesionario,
+              l.cubo,
+              `${l.duracionMin} min`,
+              l.estado,
+            ]),
+          ];
+          const csv =
+            '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${activeRoute}-etl.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+          notify(`Excel (${activeRoute}) descargado correctamente.`);
+        }
+      : undefined;
+
+  const headerFilters =
+    activeRoute === 'dashboard' ? (
+      <div className="relative min-w-0">
+        <select
+          aria-label="Filtrar por clientes"
+          value={dashboardClient}
+          onChange={(e) => setDashboardClient(e.target.value)}
+          className="w-full lg:w-auto appearance-none min-h-[38px] pl-3 pr-7 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs font-semibold text-[#0e3d73] dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer truncate"
+        >
+          {CLIENT_OPTIONS.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="w-3.5 h-3.5 text-light-on-surface-variant pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" aria-hidden="true" />
+      </div>
+    ) : activeRoute === 'comparativo' ? (
+      <div className="relative inline-flex items-center min-w-0">
+        <Calendar className="w-3.5 h-3.5 text-light-on-surface-variant pointer-events-none absolute left-2.5" aria-hidden="true" />
+        <select
+          aria-label="Seleccionar día comparativo"
+          value={comparativoDateKey}
+          onChange={(e) => setComparativoDateKey(e.target.value)}
+          className="w-full lg:w-auto appearance-none min-h-[38px] pl-8 pr-7 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-xs font-semibold text-[#0e3d73] dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer"
+        >
+          {COMPARATIVO_DATES.map((d) => (
+            <option key={d.value} value={d.value}>
+              Día: {d.value.split('-').reverse().join('/')}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="w-3.5 h-3.5 text-light-on-surface-variant pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" aria-hidden="true" />
+      </div>
+    ) : activeRoute === 'tiempos-cargas' ? (
+      <div className="relative inline-flex items-center min-w-0">
+        <Calendar className="w-3.5 h-3.5 text-light-on-surface-variant pointer-events-none absolute left-2.5" aria-hidden="true" />
+        <select
+          aria-label="Seleccionar día de cargas"
+          value={tiemposDateKey}
+          onChange={(e) => setTiemposDateKey(e.target.value)}
+          className="w-full lg:w-auto appearance-none min-h-[38px] pl-8 pr-7 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-xs font-semibold text-[#0e3d73] dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer"
+        >
+          {TIEMPOS_DATES.map((d) => (
+            <option key={d.value} value={d.value}>
+              Día: {d.value.split('-').reverse().join('/')}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="w-3.5 h-3.5 text-light-on-surface-variant pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" aria-hidden="true" />
+      </div>
+    ) : undefined;
+
+  const tiemposFilterOptions = useMemo(() => {
+    const responsables = new Set<string>();
+    const cuentas = new Set<string>();
+    const servidores = new Set<string>();
+    const cubos = new Set<string>();
+    LOAD_ACCOUNTS_DATA.forEach((acc) => {
+      cuentas.add(acc.cuenta);
+      acc.tasks.forEach((t) => {
+        responsables.add(t.responsable);
+        servidores.add(t.servidor);
+        cubos.add(t.cubo);
+      });
+    });
+    return {
+      responsables: ['Todos', ...Array.from(responsables).sort()],
+      cuentas: ['Todas las Cuentas', ...Array.from(cuentas).sort()],
+      servidores: ['Todos los Servidores', ...Array.from(servidores).sort()],
+      cubos: ['Todos los Cubos', ...Array.from(cubos).sort()],
+    };
+  }, []);
+
+  const activeTiemposFilterCount =
+    (tiemposResponsable !== 'Todos' ? 1 : 0) +
+    (tiemposCuenta !== 'Todas las Cuentas' ? 1 : 0) +
+    (tiemposServidor !== 'Todos los Servidores' ? 1 : 0) +
+    (tiemposCubo !== 'Todos los Cubos' ? 1 : 0);
+
+  const clearTiemposFilters = () => {
+    setTiemposResponsable('Todos');
+    setTiemposCuenta('Todas las Cuentas');
+    setTiemposServidor('Todos los Servidores');
+    setTiemposCubo('Todos los Cubos');
+  };
+
+  const tiemposSubFilters =
+    activeRoute === 'tiempos-cargas' ? (
+      <div className="flex flex-col gap-2 w-full xl:w-auto">
+        <div className="flex items-center justify-between gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={() => setTiemposFiltersOpenMobile((o) => !o)}
+            className="inline-flex items-center gap-1.5 min-h-[30px] px-2.5 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-xs font-semibold text-[#0e3d73] dark:text-dark-title"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>
+              Filtros{activeTiemposFilterCount > 0 ? ` (${activeTiemposFilterCount})` : ''}
+            </span>
+          </button>
+          {activeTiemposFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={clearTiemposFilters}
+              className="inline-flex items-center gap-1 text-[11px] font-label font-semibold text-light-on-surface-variant hover:text-navy"
+            >
+              <X className="w-3 h-3" aria-hidden="true" />
+              Limpiar
+            </button>
+          )}
+        </div>
+
+        <div
+          className={`${
+            tiemposFiltersOpenMobile ? 'grid' : 'hidden md:flex'
+          } grid-cols-2 md:flex-wrap md:items-center md:justify-end gap-1.5 sm:gap-2`}
+        >
+          {(
+            [
+              {
+                label: 'Resp.',
+                fullLabel: 'Responsable',
+                value: tiemposResponsable,
+                defaultVal: 'Todos',
+                onChange: setTiemposResponsable,
+                opts: tiemposFilterOptions.responsables,
+              },
+              {
+                label: 'Cuenta',
+                fullLabel: 'Cuenta',
+                value: tiemposCuenta,
+                defaultVal: 'Todas las Cuentas',
+                onChange: setTiemposCuenta,
+                opts: tiemposFilterOptions.cuentas,
+              },
+              {
+                label: 'Servidor',
+                fullLabel: 'Servidor',
+                value: tiemposServidor,
+                defaultVal: 'Todos los Servidores',
+                onChange: setTiemposServidor,
+                opts: tiemposFilterOptions.servidores,
+              },
+              {
+                label: 'Cubo',
+                fullLabel: 'Cubo',
+                value: tiemposCubo,
+                defaultVal: 'Todos los Cubos',
+                onChange: setTiemposCubo,
+                opts: tiemposFilterOptions.cubos,
+              },
+            ] as const
+          ).map((f) => {
+            const isActive = f.value !== f.defaultVal;
+            return (
+              <label
+                key={f.fullLabel}
+                title={f.fullLabel}
+                className={`relative inline-flex items-center gap-1 min-h-[30px] pl-2.5 pr-6 rounded-btn border text-xs transition-colors focus-within:ring-2 focus-within:ring-focus-ring min-w-0 ${
+                  isActive
+                    ? 'bg-blue-50/80 dark:bg-sky-950/40 border-navy/45 dark:border-dark-primary/50'
+                    : 'bg-light-surface dark:bg-dark-surface border-light-outline-variant dark:border-dark-outline-variant hover:border-navy/40'
+                }`}
+              >
+                <span className="font-label text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                  {f.label}:
+                </span>
+                <select
+                  aria-label={f.fullLabel}
+                  value={f.value}
+                  onChange={(e) => f.onChange(e.target.value)}
+                  className="appearance-none bg-transparent font-semibold text-[#0e3d73] dark:text-dark-title focus:outline-none cursor-pointer truncate w-full md:w-auto md:max-w-[138px]"
+                >
+                  {f.opts.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="w-3.5 h-3.5 text-light-on-surface-variant pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2"
+                  aria-hidden="true"
+                />
+              </label>
+            );
+          })}
+
+          {activeTiemposFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={clearTiemposFilters}
+              className="hidden md:inline-flex items-center gap-1 min-h-[30px] px-2.5 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-[11px] font-semibold text-light-on-surface-variant hover:text-navy hover:border-navy transition-colors whitespace-nowrap shrink-0"
+            >
+              <X className="w-3 h-3" aria-hidden="true" />
+              Limpiar
+            </button>
+          )}
+        </div>
+      </div>
+    ) : undefined;
+
+  return (
+    <div className="min-h-screen flex flex-col lg:flex-row bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background">
+      <Sidebar
+        activeRoute={activeRoute}
+        onSelectRoute={setActiveRoute}
+        currentRole={currentRole}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        openAlertsCount={openAlertsCount}
+        openReportsCount={openReportsCount}
+        userName={userName}
+        userInitials={userInitials}
+        onOpenWelcome={() => setWelcomeOpen(true)}
+        onLogout={() => setLoggedOut(true)}
+      />
+
+      <div className="flex-1 flex flex-col min-w-0">
+        <SectionTopbar
+          title={topbarTitle}
+          activeRoute={activeRoute}
+          breadcrumbLabel={ROUTE_TITLES[activeRoute] || topbarTitle}
+          isDark={isDark}
+          onToggleTheme={() => setIsDark((d) => !d)}
+          onRefresh={handleRefresh}
+          onExport={handleGlobalExport}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onNavigateHome={() => setActiveRoute('dashboard')}
+          headerFilters={headerFilters}
+          subFilters={tiemposSubFilters}
+        />
+
+        {/* Main Content Container (max 1680px) */}
+        <main className="flex-1 w-full mx-auto p-2.5 sm:p-4 md:p-6 flex flex-col gap-4 sm:gap-5 max-w-[1680px]">
+          {activeRoute === 'dashboard' && (
+            <DashboardView
+              currentRole={currentRole}
+              onChangeRole={handleRoleChange}
+              isDark={isDark}
+              onToggleTheme={() => setIsDark((d) => !d)}
+              onRefresh={handleRefresh}
+              onNavigate={setActiveRoute}
+              onNotify={notify}
+              period={dashboardPeriod}
+              onChangePeriod={setDashboardPeriod}
+              client={dashboardClient}
+            />
+          )}
+
+          {activeRoute === 'analisis-filtrado' && (
+            <AnalisisFiltradoView
+              isDark={isDark}
+              onNavigate={setActiveRoute}
+              onNotify={notify}
+            />
+          )}
+
+          {activeRoute === 'alertas' && (
+            <AlertasView
+              alerts={alerts}
+              onUpdateAlertState={handleUpdateAlertState}
+              onNavigate={setActiveRoute}
+              onNotify={notify}
+            />
+          )}
+
+          {activeRoute === 'comparativo' && <ComparativoView dateKey={comparativoDateKey} />}
+
+          {activeRoute === 'tiempos-cargas' && (
+            <TiemposCargasView
+              dateKey={tiemposDateKey}
+              responsable={tiemposResponsable}
+              cuentaFilter={tiemposCuenta}
+              servidorFilter={tiemposServidor}
+              cuboFilter={tiemposCubo}
+            />
+          )}
+
+          {activeRoute === 'cubos-detenidos' && (
+            <CubosDetenidosView cubes={stoppedCubes} onRestartCube={handleRestartCube} />
+          )}
+
+          {activeRoute === 'evaluacion-carga' && (
+            <EvaluacionCargaView
+              evaluations={evaluations}
+              onUpdateStatus={handleUpdateEvaluationStatus}
+            />
+          )}
+
+          {activeRoute === 'cargas-noche' && (
+            <CargasNocheView batches={nightBatches} onRerunBatch={handleRerunBatch} />
+          )}
+
+          {activeRoute === 'usuarios' && (
+            <UsuariosView
+              users={users}
+              onAddUser={handleAddUser}
+              onToggleActive={handleToggleUserActive}
+              onChangeUserRole={handleChangeUserRole}
+            />
+          )}
+
+          {activeRoute === 'roles' && (
+            <RolesView currentRole={currentRole} onChangeRole={handleRoleChange} />
+          )}
+
+          {activeRoute === 'cuentas' && (
+            <CuentasView accounts={INITIAL_ACCOUNTS} onNotify={notify} />
+          )}
+
+          {activeRoute === 'bitacora' && <BitacoraView entries={auditLog} />}
+
+          {activeRoute === 'noticias' && (
+            <NoticiasView news={news} onAddNews={handleAddNews} />
+          )}
+
+          {activeRoute === 'reportes' && (
+            <ReportesView
+              reports={reports}
+              onAddReport={handleAddReport}
+              onUpdateReportStatus={handleUpdateReportStatus}
+              userName={userName}
+            />
+          )}
+
+          {activeRoute === 'perfil' && (
+            <PerfilView
+              userName={userName}
+              userEmail={userEmail}
+              currentRole={currentRole}
+              onSaveProfile={handleSaveProfile}
+            />
+          )}
+
+          {activeRoute === 'configuracion' && (
+            <ConfiguracionView
+              isDark={isDark}
+              onToggleTheme={() => setIsDark((d) => !d)}
+              preferences={preferences}
+              onChangePreferences={setPreferences}
+              onResetDemo={handleResetDemo}
+            />
+          )}
+        </main>
+      </div>
+
+      <WelcomeModal
+        open={welcomeOpen}
+        onClose={() => setWelcomeOpen(false)}
+        currentRole={currentRole}
+      />
+
+      <Toast message={toast} onDismiss={() => setToast(null)} />
+    </div>
+  );
+}

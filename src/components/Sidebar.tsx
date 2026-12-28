@@ -1,0 +1,323 @@
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, HelpCircle, LogOut, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { NAV_SECTIONS } from '../data/mockData';
+import { RouteId, UserRole } from '../types';
+import { NavIcon } from './Icon';
+
+interface SidebarProps {
+  activeRoute: RouteId;
+  onSelectRoute: (route: RouteId) => void;
+  currentRole: UserRole;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+  openAlertsCount: number;
+  openReportsCount: number;
+  userName: string;
+  userInitials: string;
+  onOpenWelcome: () => void;
+  onLogout: () => void;
+}
+
+export function Sidebar({
+  activeRoute,
+  onSelectRoute,
+  currentRole,
+  collapsed,
+  onToggleCollapse,
+  mobileOpen,
+  onCloseMobile,
+  openAlertsCount,
+  openReportsCount,
+  userName,
+  userInitials,
+  onOpenWelcome,
+  onLogout,
+}: SidebarProps) {
+  const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set());
+
+  const toggleSection = (sectionId: string) => {
+    setCollapsedSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(sectionId)) next.delete(sectionId);
+      else next.add(sectionId);
+      return next;
+    });
+  };
+
+  const getBadgeCount = (badgeKey?: 'alertas' | 'reportes'): number | null => {
+    if (badgeKey === 'alertas') return openAlertsCount > 0 ? openAlertsCount : null;
+    if (badgeKey === 'reportes') return openReportsCount > 0 ? openReportsCount : null;
+    return null;
+  };
+
+  const renderNavSections = (isMobileDrawer: boolean) => {
+    const showLabels = isMobileDrawer || !collapsed;
+
+    return NAV_SECTIONS.map((section) => {
+      const visibleItems = section.items.filter((item) => item.roles.includes(currentRole));
+      if (visibleItems.length === 0) return null;
+
+      const isSectionCollapsed = showLabels && collapsedSections.has(section.id);
+
+      return (
+        <div key={section.id} className="flex flex-col gap-1">
+          {showLabels && (
+            <button
+              type="button"
+              onClick={() => toggleSection(section.id)}
+              aria-expanded={!isSectionCollapsed}
+              className="flex items-center justify-between w-full min-h-[40px] px-3 rounded-btn text-info-container/90 hover:bg-navy-bright/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+            >
+              <span className="font-label text-[11px] font-semibold tracking-wider text-left truncate">
+                {section.title}
+              </span>
+              {isSectionCollapsed ? (
+                <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
+              )}
+            </button>
+          )}
+
+          {!isSectionCollapsed && (
+            <ul className="flex flex-col gap-1">
+              {visibleItems.map((item) => {
+                const isActive = activeRoute === item.id;
+                const badgeCount = getBadgeCount(item.badgeKey);
+
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      title={!showLabels ? item.label : undefined}
+                      onClick={() => {
+                        onSelectRoute(item.id);
+                        if (isMobileDrawer) onCloseMobile();
+                      }}
+                      className={`relative w-full flex items-center gap-3 min-h-[44px] ${
+                        showLabels ? 'px-3' : 'px-0 justify-center'
+                      } rounded-btn font-label text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        isActive
+                          ? 'bg-white text-navy shadow-sm'
+                          : 'text-white/95 hover:bg-navy-bright'
+                      }`}
+                    >
+                      <NavIcon name={item.icon} className="w-5 h-5 shrink-0" />
+                      {showLabels && (
+                        <>
+                          <span className="truncate text-left flex-1">{item.label}</span>
+                          {badgeCount !== null && (
+                            <span
+                              className={`ml-auto inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-pill font-mono text-xs font-semibold tabular-nums ${
+                                item.badgeTone === 'error'
+                                  ? 'bg-error text-white'
+                                  : 'bg-accent text-navy'
+                              }`}
+                            >
+                              {badgeCount}
+                            </span>
+                          )}
+                        </>
+                      )}
+                      {!showLabels && badgeCount !== null && (
+                        <span
+                          className={`absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-pill font-mono text-[10px] font-bold flex items-center justify-center tabular-nums ${
+                            item.badgeTone === 'error'
+                              ? 'bg-error text-white'
+                              : 'bg-accent text-navy'
+                          }`}
+                        >
+                          {badgeCount}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      );
+    });
+  };
+
+  return (
+    <>
+      {/* Desktop Sidebar (1024px+): Navy 256px collapsible to 64px */}
+      <aside
+        aria-label="Navegación principal"
+        className={`hidden lg:flex lg:flex-col lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-gradient-to-b from-navy to-navy-bright text-white border-r border-navy-bright transition-[width] duration-200 ${
+          collapsed ? 'w-16' : 'w-64'
+        }`}
+      >
+        <div
+          className={`flex items-center ${
+            collapsed ? 'justify-center px-2' : 'justify-between px-4'
+          } h-14 border-b border-navy-bright shrink-0`}
+        >
+          {!collapsed && (
+            <div className="flex items-center gap-2.5 overflow-hidden">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-btn bg-accent text-navy font-mono text-sm font-bold shrink-0">
+                D
+              </span>
+              <div className="flex flex-col min-w-0">
+                <span className="font-headline text-xs font-bold text-white leading-tight truncate">
+                  Estadísticas de las
+                </span>
+                <span className="font-body text-xs text-accent leading-tight truncate">
+                  cargas diarias
+                </span>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={collapsed ? 'Expandir barra lateral' : 'Colapsar barra lateral'}
+            aria-expanded={!collapsed}
+            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-btn text-white hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors shrink-0"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <PanelLeftClose className="w-5 h-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto dca-scroll px-2 py-3 flex flex-col gap-3">
+          {renderNavSections(false)}
+        </nav>
+
+        <div className="p-2 border-t border-navy-bright flex flex-col gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenWelcome}
+            title={collapsed ? 'Guía de bienvenida' : undefined}
+            className={`flex items-center gap-3 w-full min-h-[44px] ${
+              collapsed ? 'justify-center px-0' : 'px-3'
+            } rounded-btn text-white/95 hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors`}
+          >
+            <HelpCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+            {!collapsed && <span className="font-label text-sm font-semibold truncate">Guía de bienvenida</span>}
+          </button>
+
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={() => onSelectRoute('perfil')}
+              className="flex items-center gap-3 p-2.5 rounded-btn bg-navy/60 border border-navy-bright hover:bg-navy/80 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <div className="w-9 h-9 rounded-pill bg-accent text-navy font-label text-xs font-bold flex items-center justify-center shrink-0">
+                {userInitials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-title text-sm font-semibold text-white truncate">{userName}</p>
+                <p className="font-body text-xs text-accent truncate">{currentRole}</p>
+              </div>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onLogout}
+            title={collapsed ? 'Cerrar sesión' : undefined}
+            className={`flex items-center gap-3 w-full min-h-[44px] ${
+              collapsed ? 'justify-center px-0' : 'px-3'
+            } rounded-btn text-white/95 hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors`}
+          >
+            <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
+            {!collapsed && <span className="font-label text-sm font-semibold truncate">Cerrar sesión</span>}
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile & Tablet Drawer (<1024px) */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-dark-background/70 lg:hidden transition-opacity"
+          aria-hidden="true"
+          onClick={onCloseMobile}
+        />
+      )}
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mobile-drawer-title"
+        hidden={!mobileOpen}
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-gradient-to-b from-navy to-navy-bright text-white flex flex-col shadow-2xl lg:hidden transition-transform duration-200 ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <header className="flex items-center justify-between h-14 px-4 border-b border-navy-bright shrink-0">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-btn bg-accent text-navy font-mono text-sm font-bold">
+              D
+            </span>
+            <h2 id="mobile-drawer-title" className="font-title text-base font-bold text-white">
+              DCA · Menú
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Cerrar menú de navegación"
+            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-btn text-white hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </header>
+
+        <nav className="flex-1 overflow-y-auto dca-scroll px-2 py-3 flex flex-col gap-3">
+          {renderNavSections(true)}
+        </nav>
+
+        <footer className="p-3 border-t border-navy-bright flex flex-col gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile();
+              onOpenWelcome();
+            }}
+            className="flex items-center gap-3 w-full min-h-[44px] px-3 rounded-btn text-white hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-left"
+          >
+            <HelpCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span className="font-label text-sm font-semibold">Guía de bienvenida</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onSelectRoute('perfil');
+              onCloseMobile();
+            }}
+            className="flex items-center gap-3 p-3 rounded-btn bg-navy/60 border border-navy-bright text-left"
+          >
+            <div className="w-9 h-9 rounded-pill bg-accent text-navy font-label text-xs font-bold flex items-center justify-center shrink-0">
+              {userInitials}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-title text-sm font-semibold text-white truncate">{userName}</p>
+              <p className="font-body text-xs text-accent truncate">{currentRole}</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile();
+              onLogout();
+            }}
+            className="flex items-center gap-3 w-full min-h-[44px] px-3 rounded-btn text-white hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-left"
+          >
+            <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span className="font-label text-sm font-semibold">Cerrar sesión</span>
+          </button>
+        </footer>
+      </aside>
+    </>
+  );
+}
