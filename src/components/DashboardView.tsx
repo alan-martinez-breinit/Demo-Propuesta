@@ -278,7 +278,7 @@ export function DashboardView({
                 Estatus y Fallas
               </h2>
               <p className="hidden sm:block font-body text-[11.5px] text-white/85 mt-0.5 leading-snug">
-                Distribución porcentual, causas y ejecuciones por hora.
+                Distribución porcentual, causas y fallas por hora.
               </p>
             </div>
           </div>
@@ -387,17 +387,16 @@ export function DashboardView({
             {statusTab === 'hora' && (
               <div className="flex flex-col gap-2">
                 <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Ejecuciones por hora (ventana nocturna).
+                  Fallas por hora (ventana nocturna).
                 </p>
                 <div className="h-44 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={snapshot.hourlyBreakdown} margin={{ top: 6, right: 4, left: -24, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                       <XAxis dataKey="hora" tick={{ fill: axisColor, fontSize: 10 }} />
-                      <YAxis tick={{ fill: axisColor, fontSize: 10 }} />
+                      <YAxis tick={{ fill: axisColor, fontSize: 10 }} allowDecimals={false} />
                       <Tooltip contentStyle={tooltipStyle} />
-                      <Bar dataKey="exitoso" name="Exitoso" stackId="h" fill={COLOR_SUCCESS} />
-                      <Bar dataKey="noExitoso" name="No Exitoso" stackId="h" fill={COLOR_FAILURE} radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="noExitoso" name="Fallas" fill={COLOR_FAILURE} radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -595,7 +594,7 @@ export function DashboardView({
         <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">
-              Tendencia Histórica (14 - Dic a 27 - Dic)
+              Tendencia Histórica (14 Dic 2026 a 27 Dic 2026)
             </h2>
             <p className="hidden sm:block font-body text-[11.5px] text-white/85 mt-0.5 leading-snug">
               Tareas exitosas y fallidas por día con porcentaje de éxito (eje derecho).

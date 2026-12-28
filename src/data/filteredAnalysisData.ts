@@ -221,21 +221,21 @@ export const FILTERED_STOPPED: KpiCell = {
 };
 
 export const FILTERED_HISTORICAL = [
-  { dia: '14 - Dic', exitoso: 2150, noExitoso: 400, tasa: 84.3 },
-  { dia: '15 - Dic', exitoso: 2390, noExitoso: 370, tasa: 86.6 },
-  { dia: '16 - Dic', exitoso: 2310, noExitoso: 340, tasa: 87.2 },
-  { dia: '17 - Dic', exitoso: 2480, noExitoso: 470, tasa: 84.1 },
-  { dia: '18 - Dic', exitoso: 2530, noExitoso: 390, tasa: 86.6 },
-  { dia: '19 - Dic', exitoso: 2260, noExitoso: 310, tasa: 87.9 },
-  { dia: '20 - Dic', exitoso: 2280, noExitoso: 325, tasa: 87.5 },
-  { dia: '21 - Dic', exitoso: 2510, noExitoso: 420, tasa: 85.7 },
-  { dia: '22 - Dic', exitoso: 2370, noExitoso: 345, tasa: 87.3 },
-  { dia: '23 - Dic', exitoso: 2180, noExitoso: 430, tasa: 83.5 },
-  { dia: '24 - Dic', exitoso: 2140, noExitoso: 420, tasa: 83.6 },
-  { dia: '25 - Dic', exitoso: 1230, noExitoso: 240, tasa: 83.7 },
-  { dia: '26 - Dic', exitoso: 0, noExitoso: 0, tasa: 0 },
-  { dia: '27 - Dic', exitoso: 2075, noExitoso: 416, tasa: 83.3 },
-  { dia: '28 - Dic (hoy)', exitoso: 1610, noExitoso: 356, tasa: 81.9 },
+  { dia: '14 Dic', exitoso: 2150, noExitoso: 400, tasa: 84.3 },
+  { dia: '15 Dic', exitoso: 2390, noExitoso: 370, tasa: 86.6 },
+  { dia: '16 Dic', exitoso: 2310, noExitoso: 340, tasa: 87.2 },
+  { dia: '17 Dic', exitoso: 2480, noExitoso: 470, tasa: 84.1 },
+  { dia: '18 Dic', exitoso: 2530, noExitoso: 390, tasa: 86.6 },
+  { dia: '19 Dic', exitoso: 2260, noExitoso: 310, tasa: 87.9 },
+  { dia: '20 Dic', exitoso: 2280, noExitoso: 325, tasa: 87.5 },
+  { dia: '21 Dic', exitoso: 2510, noExitoso: 420, tasa: 85.7 },
+  { dia: '22 Dic', exitoso: 2370, noExitoso: 345, tasa: 87.3 },
+  { dia: '23 Dic', exitoso: 2180, noExitoso: 430, tasa: 83.5 },
+  { dia: '24 Dic', exitoso: 2140, noExitoso: 420, tasa: 83.6 },
+  { dia: '25 Dic', exitoso: 1230, noExitoso: 240, tasa: 83.7 },
+  { dia: '26 Dic', exitoso: 0, noExitoso: 0, tasa: 0 },
+  { dia: '27 Dic', exitoso: 2075, noExitoso: 416, tasa: 83.3 },
+  { dia: '28 Dic (hoy)', exitoso: 1610, noExitoso: 356, tasa: 81.9 },
 ];
 
 export const TOP_ACCOUNTS_BARS = [

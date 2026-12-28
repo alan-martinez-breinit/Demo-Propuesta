@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, FileText, Terminal, X } from 'lucide-react';
 import { IntegrationTask, TaskRun } from '../data/filteredAnalysisData';
+import { formatDates } from '../utils/formatDates';
 
 interface TaskDetailDrawerProps {
   task: IntegrationTask | null;
@@ -248,13 +249,13 @@ export function TaskDetailDrawer({ task, initialRunId, onClose }: TaskDetailDraw
             isCollapsed={collapsedSections.has('tiempos')}
             onToggle={() => toggleSection('tiempos')}
           >
-            <Field label="Cuándo corrió" value={derivedIsoDate} />
+            <Field label="Cuándo corrió" value={formatDates(derivedIsoDate)} />
             <Field label="Cuánto duró" value={activeRun.duracion} />
             <Field label="Tiempo de extracción" value={activeRun.tiempoExtraccion ?? '28 s'} />
             <Field label="Tiempo de carga al cubo" value={activeRun.tiempoCarga ?? '1 min 05 s'} />
             <Field label="Tiempo stage" value={activeRun.tiempoStage ?? '0 s'} full />
-            <Field label="Rango de carga: desde" value={desde} />
-            <Field label="Rango de carga: hasta" value={hasta} />
+            <Field label="Rango de carga: desde" value={formatDates(desde)} />
+            <Field label="Rango de carga: hasta" value={formatDates(hasta)} />
           </SectionCard>
 
           {/* 2. Volumen de carga */}

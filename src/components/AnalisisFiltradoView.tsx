@@ -42,6 +42,7 @@ import {
 import { RouteId } from '../types';
 import { TaskDetailDrawer } from './TaskDetailDrawer';
 import { TopBreakdownModal } from './TopBreakdownModal';
+import { DateField } from './DateField';
 
 interface AnalisisFiltradoViewProps {
   isDark: boolean;
@@ -376,21 +377,9 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
             <div className="col-span-2 md:col-span-3 xl:col-span-2 flex flex-col gap-1 min-w-0">
               <span className={filterLabelClass}>Período</span>
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
-                <input
-                  type="date"
-                  aria-label="Fecha inicial"
-                  value={fechaInicio}
-                  onChange={(e) => setFechaInicio(e.target.value)}
-                  className="w-full min-w-0 min-h-[38px] px-2 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs font-medium text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-focus-ring"
-                />
+                <DateField label="Fecha inicial" placeholder="Desde" value={fechaInicio} onChange={setFechaInicio} />
                 <span className="text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">a</span>
-                <input
-                  type="date"
-                  aria-label="Fecha final"
-                  value={fechaFin}
-                  onChange={(e) => setFechaFin(e.target.value)}
-                  className="w-full min-w-0 min-h-[38px] px-2 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs font-medium text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-focus-ring"
-                />
+                <DateField label="Fecha final" placeholder="Hasta" value={fechaFin} onChange={setFechaFin} />
               </div>
             </div>
           </div>
@@ -503,7 +492,7 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
                 Estatus y fallas
               </h2>
               <p className="hidden sm:block font-body text-[11.5px] text-white/85 mt-0.5 leading-snug">
-                Distribución porcentual, causas y ejecuciones por hora.
+                Distribución porcentual, causas y fallas por hora.
               </p>
             </div>
           </div>
@@ -576,10 +565,9 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
                 <BarChart data={HOURLY_MINI} margin={{ top: 6, right: 4, left: -24, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="hora" tick={{ fill: axisColor, fontSize: 10 }} />
-                  <YAxis tick={{ fill: axisColor, fontSize: 10 }} />
+                  <YAxis tick={{ fill: axisColor, fontSize: 10 }} allowDecimals={false} />
                   <Tooltip contentStyle={tooltipStyle} />
-                  <Bar dataKey="exitoso" name="Exitoso" stackId="h" fill={COLOR_SUCCESS} />
-                  <Bar dataKey="noExitoso" name="No Exitoso" stackId="h" fill={COLOR_FAILURE} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="noExitoso" name="Fallas" fill={COLOR_FAILURE} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -1199,12 +1187,12 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
         </div>
       </article>
 
-      {/* Historical Trend Chart (14 - Dic a 28 - Dic) matching unified navy-header card design */}
+      {/* Historical Trend Chart (14 Dic 2026 a 28 Dic 2026) matching unified navy-header card design */}
       <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
         <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">
-              Tendencia histórica (14 - Dic a 28 - Dic)
+              Tendencia histórica (14 Dic 2026 a 28 Dic 2026)
             </h2>
             <p className="hidden sm:block font-body text-[11.5px] text-white/85 mt-0.5 leading-snug">
               Tareas exitosas y fallidas por día con porcentaje de éxito (eje derecho).

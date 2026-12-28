@@ -12,6 +12,7 @@ import {
   formatSec,
   LoadExecutionDetail,
 } from '../data/tiemposCargasData';
+import { formatDates } from '../utils/formatDates';
 
 interface LoadDetailModalProps {
   accountName: string;
@@ -154,7 +155,7 @@ export function LoadDetailModal({
           </div>
 
           <div className="flex items-center gap-2 font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-            <span>{execution.empezo}</span>
+            <span>{formatDates(execution.empezo)}</span>
             <span>→</span>
             <span className="font-bold text-light-title dark:text-dark-title">
               {formatSec(execution.duracionSec)}

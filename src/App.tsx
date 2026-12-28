@@ -51,6 +51,7 @@ import {
   ReportesView,
 } from './components/RecordsAndAccountViews';
 import { LogoutScreen, Toast, WelcomeModal } from './components/Modals';
+import { formatDates } from './utils/formatDates';
 
 const STORAGE_KEY = 'dca-etl-state-v1';
 
@@ -400,7 +401,7 @@ export default function App() {
         >
           {COMPARATIVO_DATES.map((d) => (
             <option key={d.value} value={d.value}>
-              Día: {d.value.split('-').reverse().join('/')}
+              Día: {formatDates(d.value)}
             </option>
           ))}
         </select>
@@ -417,7 +418,7 @@ export default function App() {
         >
           {TIEMPOS_DATES.map((d) => (
             <option key={d.value} value={d.value}>
-              Día: {d.value.split('-').reverse().join('/')}
+              Día: {formatDates(d.value)}
             </option>
           ))}
         </select>

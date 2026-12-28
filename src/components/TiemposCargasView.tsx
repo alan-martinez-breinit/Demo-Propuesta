@@ -19,6 +19,7 @@ import {
   TIEMPOS_DATES,
 } from '../data/tiemposCargasData';
 import { LoadDetailModal } from './LoadDetailModal';
+import { formatDates } from '../utils/formatDates';
 
 interface TiemposCargasViewProps {
   dateKey: string;
@@ -341,7 +342,7 @@ export function TiemposCargasView({
                                   {task.nombre}
                                 </p>
                                 <p className="font-mono text-[10.5px] text-light-on-surface-variant mt-0.5">
-                                  ID {task.tareaId} · {task.servidor} · {task.cubo}
+                                  Tarea Id {task.tareaId} · {task.servidor} · {task.cubo}
                                 </p>
                               </div>
                               <span className="font-mono text-[11.5px] font-bold text-light-title dark:text-dark-title tabular-nums shrink-0">
@@ -361,7 +362,7 @@ export function TiemposCargasView({
                             ) : (
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-mono text-[10.5px] text-light-on-surface-variant tabular-nums">
-                                  {task.executions[0].empezo}
+                                  {formatDates(task.executions[0].empezo)}
                                 </span>
                                 <button
                                   type="button"
@@ -392,7 +393,7 @@ export function TiemposCargasView({
                                         {exec.label}
                                       </p>
                                       <p className="font-mono text-[10px] text-light-on-surface-variant tabular-nums">
-                                        {exec.empezo} · {formatSec(exec.duracionSec)}
+                                        {formatDates(exec.empezo)} · {formatSec(exec.duracionSec)}
                                       </p>
                                     </div>
                                     <button
@@ -430,13 +431,13 @@ export function TiemposCargasView({
             <thead>
               <tr className="bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline dark:border-dark-outline text-[10.5px] font-label font-bold uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 <th className="py-2.5 pl-5 pr-3">Cuenta / Tarea</th>
-                <th className="py-2.5 px-2.5">Servidor</th>
-                <th className="py-2.5 px-2.5">Cubo</th>
-                <th className="py-2.5 px-2.5 whitespace-nowrap">Empezó</th>
-                <th className="py-2.5 px-2.5 whitespace-nowrap">Rango de carga</th>
-                <th className="py-2.5 px-2.5 text-right whitespace-nowrap">Ejecuciones</th>
-                <th className="py-2.5 px-3 w-[175px]">Duración</th>
-                <th className="py-2.5 pl-2 pr-5 text-right whitespace-nowrap">Detalle</th>
+                <th className="py-2.5 px-2">Servidor</th>
+                <th className="py-2.5 px-2">Cubo</th>
+                <th className="py-2.5 px-2 whitespace-nowrap">Empezó</th>
+                <th className="py-2.5 px-2 whitespace-nowrap">Rango de carga</th>
+                <th className="py-2.5 px-2 text-right whitespace-nowrap">Ejecuciones</th>
+                <th className="py-2.5 px-3 w-36">Duración</th>
+                <th className="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">Detalle</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-light-outline dark:divide-dark-outline">
@@ -471,11 +472,11 @@ export function TiemposCargasView({
                             </span>
                           </button>
                         </td>
-                        <td className="py-2.5 px-2.5 text-light-on-surface-variant">—</td>
-                        <td className="py-2.5 px-2.5 text-light-on-surface-variant">—</td>
-                        <td className="py-2.5 px-2.5 text-light-on-surface-variant">—</td>
-                        <td className="py-2.5 px-2.5 text-light-on-surface-variant">—</td>
-                        <td className="py-2.5 px-2.5 text-right font-mono tabular-nums text-light-title dark:text-dark-title">
+                        <td className="py-2.5 px-2 text-light-on-surface-variant">—</td>
+                        <td className="py-2.5 px-2 text-light-on-surface-variant">—</td>
+                        <td className="py-2.5 px-2 text-light-on-surface-variant">—</td>
+                        <td className="py-2.5 px-2 text-light-on-surface-variant">—</td>
+                        <td className="py-2.5 px-2 text-right font-mono tabular-nums text-light-title dark:text-dark-title">
                           {acc.totalEjecuciones}
                         </td>
                         <td className="py-2.5 px-3">
@@ -491,7 +492,7 @@ export function TiemposCargasView({
                             </span>
                           </div>
                         </td>
-                        <td className="py-2.5 pl-2 pr-5 text-right text-light-on-surface-variant">—</td>
+                        <td className="py-2.5 pl-2 pr-3 text-right text-light-on-surface-variant">—</td>
                       </tr>
 
                       {/* Level 2: Tasks */}
@@ -522,24 +523,24 @@ export function TiemposCargasView({
                                         {task.nombre}
                                       </p>
                                       <p className="font-mono text-[10.5px] text-light-on-surface-variant leading-tight mt-0.5">
-                                        {task.tareaId}
+                                        Tarea Id {task.tareaId}
                                       </p>
                                     </div>
                                   </div>
                                 </td>
-                                <td className="py-2.5 px-2.5 text-light-on-surface dark:text-dark-on-surface">
+                                <td className="py-2.5 px-2 text-light-on-surface dark:text-dark-on-surface">
                                   {task.servidor}
                                 </td>
-                                <td className="py-2.5 px-2.5 text-light-on-surface-variant">
+                                <td className="py-2.5 px-2 text-light-on-surface-variant">
                                   {task.cubo}
                                 </td>
-                                <td className="py-2.5 px-2.5 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
-                                  {isMulti ? '—' : task.executions[0].empezo}
+                                <td className="py-2.5 px-2 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
+                                  {isMulti ? '—' : formatDates(task.executions[0].empezo)}
                                 </td>
-                                <td className="py-2.5 px-2.5 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
-                                  {isMulti ? '—' : task.executions[0].rangoCarga}
+                                <td className="py-2.5 px-2 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
+                                  {isMulti ? '—' : formatDates(task.executions[0].rangoCarga)}
                                 </td>
-                                <td className="py-2.5 px-2.5 text-right font-mono tabular-nums text-light-title dark:text-dark-title">
+                                <td className="py-2.5 px-2 text-right font-mono tabular-nums text-light-title dark:text-dark-title">
                                   {task.ejecuciones}
                                 </td>
                                 <td className="py-2.5 px-3">
@@ -555,7 +556,7 @@ export function TiemposCargasView({
                                     </span>
                                   </div>
                                 </td>
-                                <td className="py-2.5 pl-2 pr-5 text-right whitespace-nowrap">
+                                <td className="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">
                                   {isMulti ? (
                                     <button
                                       type="button"
@@ -606,15 +607,15 @@ export function TiemposCargasView({
                                           )}
                                         </span>
                                       </td>
-                                      <td className="py-2 px-2.5" />
-                                      <td className="py-2 px-2.5" />
-                                      <td className="py-2 px-2.5 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
-                                        {exec.empezo}
+                                      <td className="py-2 px-2" />
+                                      <td className="py-2 px-2" />
+                                      <td className="py-2 px-2 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
+                                        {formatDates(exec.empezo)}
                                       </td>
-                                      <td className="py-2 px-2.5 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
-                                        {exec.rangoCarga}
+                                      <td className="py-2 px-2 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
+                                        {formatDates(exec.rangoCarga)}
                                       </td>
-                                      <td className="py-2 px-2.5" />
+                                      <td className="py-2 px-2" />
                                       <td className="py-2 px-3">
                                         <div className="flex items-center gap-2">
                                           <div className="flex-1 h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
@@ -628,7 +629,7 @@ export function TiemposCargasView({
                                           </span>
                                         </div>
                                       </td>
-                                      <td className="py-2 pl-2 pr-5 text-right whitespace-nowrap">
+                                      <td className="py-2 pl-2 pr-3 text-right whitespace-nowrap">
                                         <button
                                           type="button"
                                           onClick={() =>

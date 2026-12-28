@@ -89,9 +89,9 @@ export interface LoadAccountRow {
 }
 
 export const TIEMPOS_DATES = [
-  { value: '2026-12-28', label: '28-12-2026' },
-  { value: '2026-12-27', label: '27-12-2026' },
-  { value: '2026-12-26', label: '26-12-2026' },
+  { value: '2026-12-28', label: '28 Dic 2026' },
+  { value: '2026-12-27', label: '27 Dic 2026' },
+  { value: '2026-12-26', label: '26 Dic 2026' },
 ] as const;
 
 export const DURATION_BUCKETS: DurationBucketDef[] = [

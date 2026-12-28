@@ -9,6 +9,7 @@ import {
   Info,
   X,
 } from 'lucide-react';
+import { formatDates } from '../utils/formatDates';
 
 export interface CubeExecution {
   index: number;
@@ -68,14 +69,14 @@ function buildCubeGroups(cubeName: string): CubeAccountGroup[] {
             ejecuciones: [
               {
                 index: 1,
-                empezo: '12-28 06:07',
+                empezo: '2026-12-28 06:07',
                 termino: '—',
                 rangoCarga: '2026-11-01 a 2026-11-30',
                 duracion: '14 min 41 s',
               },
               {
                 index: 2,
-                empezo: '12-28 06:22',
+                empezo: '2026-12-28 06:22',
                 termino: '—',
                 rangoCarga: '2026-12-01 a 2026-12-28',
                 duracion: '15 min 24 s',
@@ -102,15 +103,15 @@ function buildCubeGroups(cubeName: string): CubeAccountGroup[] {
           ejecuciones: [
             {
               index: 1,
-              empezo: '12-28 05:42',
-              termino: '12-28 05:52',
+              empezo: '2026-12-28 05:42',
+              termino: '2026-12-28 05:52',
               rangoCarga: '2026-11-01 a 2026-11-30',
               duracion: '10 min 09 s',
             },
             {
               index: 2,
-              empezo: '12-28 05:55',
-              termino: '12-28 06:06',
+              empezo: '2026-12-28 05:55',
+              termino: '2026-12-28 06:06',
               rangoCarga: '2026-12-01 a 2026-12-28',
               duracion: '11 min 18 s',
             },
@@ -132,8 +133,8 @@ function buildCubeGroups(cubeName: string): CubeAccountGroup[] {
           ejecuciones: [
             {
               index: 1,
-              empezo: '12-28 06:10',
-              termino: '12-28 06:16',
+              empezo: '2026-12-28 06:10',
+              termino: '2026-12-28 06:16',
               rangoCarga: '2026-12-01 a 2026-12-28',
               duracion: '6 min 45 s',
             },
@@ -290,7 +291,6 @@ export function CubeLoadsModal({ cubeShortName, onClose }: CubeLoadsModalProps) 
                 <thead>
                   <tr className="bg-navy text-white text-xs font-label font-semibold">
                     <th className="py-2.5 px-3.5">Cuenta / Tarea</th>
-                    <th className="py-2.5 px-3">Tarea Id</th>
                     <th className="py-2.5 px-3">Servidor</th>
                     <th className="py-2.5 px-3">Empezó</th>
                     <th className="py-2.5 px-3">Terminó</th>
@@ -302,7 +302,7 @@ export function CubeLoadsModal({ cubeShortName, onClose }: CubeLoadsModalProps) 
                 <tbody className="divide-y divide-light-outline dark:divide-dark-outline text-xs">
                   {pageGroups.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-light-on-surface-variant">
+                      <td colSpan={7}className="py-8 text-center text-light-on-surface-variant">
                         No hay tareas con ese Tarea Id.
                       </td>
                     </tr>
@@ -338,12 +338,11 @@ export function CubeLoadsModal({ cubeShortName, onClose }: CubeLoadsModalProps) 
                             <td className="py-2.5 px-3 text-light-on-surface-variant">—</td>
                             <td className="py-2.5 px-3 text-light-on-surface-variant">—</td>
                             <td className="py-2.5 px-3 text-light-on-surface-variant">—</td>
-                            <td className="py-2.5 px-3 text-light-on-surface-variant">—</td>
                             <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums">
                               {group.totalEjecuciones}
                             </td>
                             <td className="py-2.5 px-3.5 text-right">
-                              <span className="inline-block px-2 py-0.5 rounded-[6px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-mono text-[11px] font-medium text-light-title dark:text-dark-title tabular-nums">
+                              <span className="inline-block px-2 py-0.5 rounded-[6px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-mono text-[11px] font-medium text-light-title dark:text-dark-title tabular-nums whitespace-nowrap">
                                 {group.duracionMax}
                               </span>
                             </td>
@@ -371,15 +370,15 @@ export function CubeLoadsModal({ cubeShortName, onClose }: CubeLoadsModalProps) 
                                             <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                                           )}
                                         </span>
-                                        <span className="font-semibold text-light-title dark:text-dark-title leading-snug">
-                                          {task.nombre}
+                                        <span className="min-w-0">
+                                          <span className="block font-semibold text-light-title dark:text-dark-title leading-snug">
+                                            {task.nombre}
+                                          </span>
+                                          <span className="block font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
+                                            Tarea Id {task.tareaId}
+                                          </span>
                                         </span>
                                       </button>
-                                    </td>
-                                    <td className="py-2.5 px-3">
-                                      <span className="inline-block px-2 py-0.5 rounded-[6px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-mono text-[11px] text-light-on-surface-variant">
-                                        {task.tareaId}
-                                      </span>
                                     </td>
                                     <td className="py-2.5 px-3 font-mono text-[11.5px] text-light-on-surface dark:text-dark-on-surface">
                                       {task.servidor}
@@ -391,7 +390,7 @@ export function CubeLoadsModal({ cubeShortName, onClose }: CubeLoadsModalProps) 
                                       {task.ejecuciones.length}
                                     </td>
                                     <td className="py-2.5 px-3.5 text-right">
-                                      <span className="inline-block px-2 py-0.5 rounded-[6px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-mono text-[11px] font-medium text-light-title dark:text-dark-title tabular-nums">
+                                      <span className="inline-block px-2 py-0.5 rounded-[6px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-mono text-[11px] font-medium text-light-title dark:text-dark-title tabular-nums whitespace-nowrap">
                                         {task.duracionMax}
                                       </span>
                                     </td>
@@ -411,19 +410,18 @@ export function CubeLoadsModal({ cubeShortName, onClose }: CubeLoadsModalProps) 
                                           </span>
                                         </td>
                                         <td className="py-2 px-3" />
-                                        <td className="py-2 px-3" />
                                         <td className="py-2 px-3 font-mono tabular-nums whitespace-nowrap text-light-on-surface dark:text-dark-on-surface">
-                                          {exec.empezo}
+                                          {formatDates(exec.empezo)}
                                         </td>
-                                        <td className="py-2 px-3 font-mono text-light-on-surface-variant">
-                                          {exec.termino}
+                                        <td className="py-2 px-3 font-mono tabular-nums whitespace-nowrap text-light-on-surface-variant">
+                                          {formatDates(exec.termino)}
                                         </td>
                                         <td className="py-2 px-3 font-mono tabular-nums whitespace-nowrap text-light-on-surface dark:text-dark-on-surface">
-                                          {exec.rangoCarga}
+                                          {formatDates(exec.rangoCarga)}
                                         </td>
                                         <td className="py-2 px-3" />
                                         <td className="py-2 px-3.5 text-right">
-                                          <span className="inline-block px-2 py-0.5 rounded-[6px] bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-mono text-[11px] font-medium text-light-title dark:text-dark-title tabular-nums">
+                                          <span className="inline-block px-2 py-0.5 rounded-[6px] bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-mono text-[11px] font-medium text-light-title dark:text-dark-title tabular-nums whitespace-nowrap">
                                             {exec.duracion}
                                           </span>
                                         </td>

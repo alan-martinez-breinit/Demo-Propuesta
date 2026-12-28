@@ -197,51 +197,51 @@ const ALERT_CATEGORIES: AlertCategoryDef[] = [
 
 const INITIAL_ALERT_ROWS: AlertRowItem[] = [
   // Cargaron antes de media noche (7 exact rows from screenshot)
-  { id: 'AM-01', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: '*NA', ultimaCarga: '21/12/2026 · 23:00 h (hace 7 días)', visto: false, window: 'hoy' },
-  { id: 'AM-02', categoryId: 'antes-medianoche', cuenta: 'FAME', servidor: 'Fame Talisman', ultimaCarga: '27/12/2026 · 23:00 h (hace 1 día)', visto: false, window: 'hoy' },
-  { id: 'AM-03', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: 'ALTARIA MOTORS', ultimaCarga: '27/12/2026 · 22:00 h (hace 1 día)', visto: false, window: 'hoy' },
-  { id: 'AM-04', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: 'AUTOS ECA', ultimaCarga: '27/12/2026 · 23:00 h (hace 1 día)', visto: false, window: 'hoy' },
-  { id: 'AM-05', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: 'AUTOS ECA2', ultimaCarga: '27/12/2026 · 23:00 h (hace 1 día)', visto: false, window: 'hoy' },
-  { id: 'AM-06', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: 'GSAU ARGENTA', ultimaCarga: '27/12/2026 · 23:00 h (hace 1 día)', visto: false, window: 'hoy' },
-  { id: 'AM-07', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: 'GWM AGUASCALIENTES', ultimaCarga: '27/12/2026 · 22:00 h (hace 1 día)', visto: false, window: 'hoy' },
+  { id: 'AM-01', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: '*NA', ultimaCarga: '21 Dic 2026 · 23:00 h (hace 7 días)', visto: false, window: 'hoy' },
+  { id: 'AM-02', categoryId: 'antes-medianoche', cuenta: 'FAME', servidor: 'Fame Talisman', ultimaCarga: '27 Dic 2026 · 23:00 h (hace 1 día)', visto: false, window: 'hoy' },
+  { id: 'AM-03', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: 'ALTARIA MOTORS', ultimaCarga: '27 Dic 2026 · 22:00 h (hace 1 día)', visto: false, window: 'hoy' },
+  { id: 'AM-04', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: 'AUTOS ECA', ultimaCarga: '27 Dic 2026 · 23:00 h (hace 1 día)', visto: false, window: 'hoy' },
+  { id: 'AM-05', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: 'AUTOS ECA2', ultimaCarga: '27 Dic 2026 · 23:00 h (hace 1 día)', visto: false, window: 'hoy' },
+  { id: 'AM-06', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: 'GSAU ARGENTA', ultimaCarga: '27 Dic 2026 · 23:00 h (hace 1 día)', visto: false, window: 'hoy' },
+  { id: 'AM-07', categoryId: 'antes-medianoche', cuenta: 'Soni', servidor: 'GWM AGUASCALIENTES', ultimaCarga: '27 Dic 2026 · 22:00 h (hace 1 día)', visto: false, window: 'hoy' },
 
   // Ejecuciones de +25 min (5)
-  { id: 'M25-01', categoryId: 'mas-25-min', cuenta: 'Autosur', servidor: 'Quiter', ultimaCarga: '28/12/2026 · 06:22 h (31 min 14 s)', visto: false, window: 'hoy' },
-  { id: 'M25-02', categoryId: 'mas-25-min', cuenta: 'Plasencia', servidor: 'Kumi Matriz', ultimaCarga: '28/12/2026 · 05:18 h (28 min 40 s)', visto: false, window: 'hoy' },
-  { id: 'M25-03', categoryId: 'mas-25-min', cuenta: 'Charur', servidor: 'CharurCarrera', ultimaCarga: '28/12/2026 · 04:49 h (27 min 05 s)', visto: false, window: 'hoy' },
-  { id: 'M25-04', categoryId: 'mas-25-min', cuenta: 'GRUPO Tersa', servidor: 'TersaBaja', ultimaCarga: '28/12/2026 · 03:55 h (26 min 12 s)', visto: false, window: 'hoy' },
-  { id: 'M25-05', categoryId: 'mas-25-min', cuenta: 'Cajeme', servidor: 'CajemeNorte', ultimaCarga: '28/12/2026 · 02:41 h (25 min 38 s)', visto: false, window: 'hoy' },
+  { id: 'M25-01', categoryId: 'mas-25-min', cuenta: 'Autosur', servidor: 'Quiter', ultimaCarga: '28 Dic 2026 · 06:22 h (31 min 14 s)', visto: false, window: 'hoy' },
+  { id: 'M25-02', categoryId: 'mas-25-min', cuenta: 'Plasencia', servidor: 'Kumi Matriz', ultimaCarga: '28 Dic 2026 · 05:18 h (28 min 40 s)', visto: false, window: 'hoy' },
+  { id: 'M25-03', categoryId: 'mas-25-min', cuenta: 'Charur', servidor: 'CharurCarrera', ultimaCarga: '28 Dic 2026 · 04:49 h (27 min 05 s)', visto: false, window: 'hoy' },
+  { id: 'M25-04', categoryId: 'mas-25-min', cuenta: 'GRUPO Tersa', servidor: 'TersaBaja', ultimaCarga: '28 Dic 2026 · 03:55 h (26 min 12 s)', visto: false, window: 'hoy' },
+  { id: 'M25-05', categoryId: 'mas-25-min', cuenta: 'Cajeme', servidor: 'CajemeNorte', ultimaCarga: '28 Dic 2026 · 02:41 h (25 min 38 s)', visto: false, window: 'hoy' },
 
   // Sin borrado previo (representative sample)
-  { id: 'SB-01', categoryId: 'sin-borrado', cuenta: 'Bours', servidor: 'BoursObregon', ultimaCarga: '28/12/2026 · 05:49 h (hace 3 horas)', visto: false, window: 'hoy' },
-  { id: 'SB-02', categoryId: 'sin-borrado', cuenta: 'Grupo CAR', servidor: 'CarMatriz01', ultimaCarga: '28/12/2026 · 05:12 h (hace 3 horas)', visto: false, window: 'hoy' },
-  { id: 'SB-03', categoryId: 'sin-borrado', cuenta: 'HONDA TEC', servidor: 'HondaSur', ultimaCarga: '28/12/2026 · 04:33 h (hace 4 horas)', visto: false, window: 'hoy' },
-  { id: 'SB-04', categoryId: 'sin-borrado', cuenta: 'Difrenosa', servidor: 'DifreMTY', ultimaCarga: '28/12/2026 · 04:10 h (hace 4 horas)', visto: false, window: 'hoy' },
+  { id: 'SB-01', categoryId: 'sin-borrado', cuenta: 'Bours', servidor: 'BoursObregon', ultimaCarga: '28 Dic 2026 · 05:49 h (hace 3 horas)', visto: false, window: 'hoy' },
+  { id: 'SB-02', categoryId: 'sin-borrado', cuenta: 'Grupo CAR', servidor: 'CarMatriz01', ultimaCarga: '28 Dic 2026 · 05:12 h (hace 3 horas)', visto: false, window: 'hoy' },
+  { id: 'SB-03', categoryId: 'sin-borrado', cuenta: 'HONDA TEC', servidor: 'HondaSur', ultimaCarga: '28 Dic 2026 · 04:33 h (hace 4 horas)', visto: false, window: 'hoy' },
+  { id: 'SB-04', categoryId: 'sin-borrado', cuenta: 'Difrenosa', servidor: 'DifreMTY', ultimaCarga: '28 Dic 2026 · 04:10 h (hace 4 horas)', visto: false, window: 'hoy' },
 
   // Sin carga a RIFACT
-  { id: 'SR-01', categoryId: 'sin-rifact', cuenta: 'Campechana', servidor: 'CampMatriz01', ultimaCarga: '28/12/2026 · 06:18 h (RIFACT en 0)', visto: false, window: 'hoy' },
+  { id: 'SR-01', categoryId: 'sin-rifact', cuenta: 'Campechana', servidor: 'CampMatriz01', ultimaCarga: '28 Dic 2026 · 06:18 h (RIFACT en 0)', visto: false, window: 'hoy' },
 
   // Sin inserciones de datos
-  { id: 'SI-01', categoryId: 'sin-inserciones', cuenta: 'Bours', servidor: 'BoursNavojoa', ultimaCarga: '28/12/2026 · 05:40 h (412 ext / 0 ins)', visto: false, window: 'hoy' },
-  { id: 'SI-02', categoryId: 'sin-inserciones', cuenta: 'Autosur', servidor: 'AutosurMerida', ultimaCarga: '28/12/2026 · 04:55 h (215 ext / 0 ins)', visto: false, window: 'hoy' },
-  { id: 'SI-03', categoryId: 'sin-inserciones', cuenta: 'Plasencia', servidor: 'Kumi Pacific', ultimaCarga: '28/12/2026 · 03:28 h (160 ext / 0 ins)', visto: false, window: 'hoy' },
+  { id: 'SI-01', categoryId: 'sin-inserciones', cuenta: 'Bours', servidor: 'BoursNavojoa', ultimaCarga: '28 Dic 2026 · 05:40 h (412 ext / 0 ins)', visto: false, window: 'hoy' },
+  { id: 'SI-02', categoryId: 'sin-inserciones', cuenta: 'Autosur', servidor: 'AutosurMerida', ultimaCarga: '28 Dic 2026 · 04:55 h (215 ext / 0 ins)', visto: false, window: 'hoy' },
+  { id: 'SI-03', categoryId: 'sin-inserciones', cuenta: 'Plasencia', servidor: 'Kumi Pacific', ultimaCarga: '28 Dic 2026 · 03:28 h (160 ext / 0 ins)', visto: false, window: 'hoy' },
 
   // Valor de fecha incorrecto
-  { id: 'FI-01', categoryId: 'fecha-incorrecta', cuenta: 'Chev del Rio', servidor: 'RioCentral', ultimaCarga: '28/12/2026 · 06:04 h (rango futuro)', visto: false, window: 'hoy' },
-  { id: 'FI-02', categoryId: 'fecha-incorrecta', cuenta: 'GRUPO Tersa', servidor: 'TersaMexicali', ultimaCarga: '28/12/2026 · 05:22 h (rango > 45 días)', visto: false, window: 'hoy' },
+  { id: 'FI-01', categoryId: 'fecha-incorrecta', cuenta: 'Chev del Rio', servidor: 'RioCentral', ultimaCarga: '28 Dic 2026 · 06:04 h (rango futuro)', visto: false, window: 'hoy' },
+  { id: 'FI-02', categoryId: 'fecha-incorrecta', cuenta: 'GRUPO Tersa', servidor: 'TersaMexicali', ultimaCarga: '28 Dic 2026 · 05:22 h (rango > 45 días)', visto: false, window: 'hoy' },
 
   // Menos registros
-  { id: 'MR-01', categoryId: 'menos-registros', cuenta: 'Grupo Rio', servidor: 'RioMatriz', ultimaCarga: '28/12/2026 · 04:15 h (−24% vs promedio)', visto: false, window: 'hoy' },
+  { id: 'MR-01', categoryId: 'menos-registros', cuenta: 'Grupo Rio', servidor: 'RioMatriz', ultimaCarga: '28 Dic 2026 · 04:15 h (−24% vs promedio)', visto: false, window: 'hoy' },
 
   // Cubos detenidos
-  { id: 'CD-01', categoryId: 'cubos-detenidos', cuenta: 'Campechana', servidor: 'CampMatriz01', ultimaCarga: '27/12/2026 · 03:10 h (Carga Diaria)', visto: false, window: 'hoy' },
-  { id: 'CD-02', categoryId: 'cubos-detenidos', cuenta: 'Bours', servidor: 'BoursObregon', ultimaCarga: '27/12/2026 · 02:44 h (Casofin Seguros)', visto: false, window: 'hoy' },
-  { id: 'CD-03', categoryId: 'cubos-detenidos', cuenta: 'Difrenosa', servidor: 'DifreMTY', ultimaCarga: '26/12/2026 · 23:12 h (CRM)', visto: false, window: 'hoy' },
-  { id: 'CD-04', categoryId: 'cubos-detenidos', cuenta: 'Grupo CAR', servidor: 'CarMatriz01', ultimaCarga: '26/12/2026 · 21:55 h (Comisiones)', visto: false, window: 'hoy' },
+  { id: 'CD-01', categoryId: 'cubos-detenidos', cuenta: 'Campechana', servidor: 'CampMatriz01', ultimaCarga: '27 Dic 2026 · 03:10 h (Carga Diaria)', visto: false, window: 'hoy' },
+  { id: 'CD-02', categoryId: 'cubos-detenidos', cuenta: 'Bours', servidor: 'BoursObregon', ultimaCarga: '27 Dic 2026 · 02:44 h (Casofin Seguros)', visto: false, window: 'hoy' },
+  { id: 'CD-03', categoryId: 'cubos-detenidos', cuenta: 'Difrenosa', servidor: 'DifreMTY', ultimaCarga: '26 Dic 2026 · 23:12 h (CRM)', visto: false, window: 'hoy' },
+  { id: 'CD-04', categoryId: 'cubos-detenidos', cuenta: 'Grupo CAR', servidor: 'CarMatriz01', ultimaCarga: '26 Dic 2026 · 21:55 h (Comisiones)', visto: false, window: 'hoy' },
 
   // Tareas sin ERP o DMS (ya vistas)
-  { id: 'SE-01', categoryId: 'sin-erp-dms', cuenta: 'Plasencia', servidor: 'Kumi Gallo', ultimaCarga: '28/12/2026 · 09:02 h', visto: true, window: 'hoy' },
-  { id: 'SE-02', categoryId: 'sin-erp-dms', cuenta: 'Charur', servidor: 'CharurLinares', ultimaCarga: '28/12/2026 · 09:12 h', visto: true, window: 'hoy' },
+  { id: 'SE-01', categoryId: 'sin-erp-dms', cuenta: 'Plasencia', servidor: 'Kumi Gallo', ultimaCarga: '28 Dic 2026 · 09:02 h', visto: true, window: 'hoy' },
+  { id: 'SE-02', categoryId: 'sin-erp-dms', cuenta: 'Charur', servidor: 'CharurLinares', ultimaCarga: '28 Dic 2026 · 09:12 h', visto: true, window: 'hoy' },
 ];
 
 const BASE_UNREAD_OVERRIDE: Record<string, number> = {
