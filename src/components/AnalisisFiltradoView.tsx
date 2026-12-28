@@ -43,6 +43,7 @@ import { RouteId } from '../types';
 import { TaskDetailDrawer } from './TaskDetailDrawer';
 import { TopBreakdownModal } from './TopBreakdownModal';
 import { DateField } from './DateField';
+import { ReviewLoadModal } from './ReviewLoadModal';
 
 interface AnalisisFiltradoViewProps {
   isDark: boolean;
@@ -59,10 +60,12 @@ function CompactKpiCell({
   cell,
   onNavigate,
   className = '',
+  onOpen,
 }: {
   cell: KpiCell;
   onNavigate: (route: RouteId) => void;
   className?: string;
+  onOpen?: () => void;
 }) {
   const deltaColor: Record<'bad' | 'good' | 'neutral', string> = {
     bad: 'text-[#b43c4b] dark:text-rose-300',
@@ -70,8 +73,30 @@ function CompactKpiCell({
     neutral: 'text-light-on-surface-variant dark:text-dark-on-surface-variant',
   };
 
+  const interactive = onOpen
+    ? {
+        role: 'button' as const,
+        tabIndex: 0,
+        onClick: onOpen,
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onOpen();
+          }
+        },
+        'aria-label': `Ver detalle de ${cell.label.toLowerCase()}`,
+      }
+    : {};
+
   return (
-    <div className={`px-2.5 py-2 sm:px-3 sm:py-2 flex flex-col justify-start gap-0.5 min-w-0 ${className}`}>
+    <div
+      {...interactive}
+      className={`px-2.5 py-2 sm:px-3 sm:py-2 flex flex-col justify-start gap-0.5 min-w-0 ${
+        onOpen
+          ? 'cursor-pointer transition-colors hover:bg-blue-50/70 dark:hover:bg-sky-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring'
+          : ''
+      } ${className}`}
+    >
       <span className="font-label text-[10px] font-semibold leading-tight text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
         {cell.label}
       </span>
@@ -91,7 +116,10 @@ function CompactKpiCell({
           {cell.linkLabel && cell.linkRoute && (
             <button
               type="button"
-              onClick={() => onNavigate(cell.linkRoute!)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate(cell.linkRoute!);
+              }}
               className="text-light-primary dark:text-dark-primary hover:underline font-semibold"
             >
               {cell.linkLabel}
@@ -151,6 +179,7 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
   const [detailTask, setDetailTask] = useState<IntegrationTask | null>(null);
   const [detailRunId, setDetailRunId] = useState<string | null>(null);
   const [breakdownModal, setBreakdownModal] = useState<'cuentas' | 'cubos' | null>(null);
+  const [reviewCard, setReviewCard] = useState<KpiCell | null>(null);
 
   // Right status card tab
   const [statusTab, setStatusTab] = useState<'estatus' | 'causas' | 'hora'>('estatus');
@@ -260,7 +289,7 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
   };
 
   const selectClass =
-    'appearance-none w-full min-h-[38px] pl-2.5 pr-7 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs font-semibold text-[#0e3d73] dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer truncate';
+    'appearance-none w-full min-h-[32px] pl-2.5 pr-7 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs font-semibold text-[#0e3d73] dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer truncate';
 
   const filterLabelClass =
     'font-label text-[10.5px] font-semibold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant';
@@ -278,8 +307,8 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
       {/* Multi-Filter Bar matching unified navy-header card design */}
-      <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-        <div className="bg-navy text-white px-3.5 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-2.5">
+      <article id="filtros-analisis" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col scroll-mt-4">
+        <div className="bg-navy text-white px-3 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between gap-2.5">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 className="font-title text-sm font-bold leading-snug truncate">
@@ -291,14 +320,11 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
                 </span>
               )}
             </div>
-            <p className="hidden sm:block font-body text-[11.5px] text-white/85 mt-0.5 leading-snug">
-              Combina responsable, cuenta, servidor, cubo, tarea, estatus o rango de fechas.
-            </p>
           </div>
           <button
             type="button"
             onClick={clearFilters}
-            className="inline-flex items-center justify-center gap-1 min-h-[32px] px-2.5 sm:px-3 rounded-btn bg-white text-navy font-label text-[11.5px] sm:text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1 min-h-[28px] px-2 sm:px-2.5 rounded-btn bg-white text-navy font-label text-[11.5px] sm:text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Limpiar</span>
@@ -306,8 +332,8 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
           </button>
         </div>
 
-        <div className="p-3 sm:px-5 sm:py-4">
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="p-2.5 sm:px-4 sm:py-2.5">
+          <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-x-2 gap-y-2">
             <label className="flex flex-col gap-1 min-w-0">
               <span className={filterLabelClass}>Responsables</span>
               <div className="relative">
@@ -374,7 +400,7 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
               </div>
             </label>
 
-            <div className="col-span-2 md:col-span-3 xl:col-span-2 flex flex-col gap-1 min-w-0">
+            <div className="col-span-2 md:col-span-2 xl:col-span-2 flex flex-col gap-1 min-w-0">
               <span className={filterLabelClass}>Período</span>
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
                 <DateField label="Fecha inicial" placeholder="Desde" value={fechaInicio} onChange={setFechaInicio} />
@@ -466,6 +492,7 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
                 key={m.label}
                 cell={m}
                 onNavigate={onNavigate}
+                onOpen={() => setReviewCard(m)}
                 className={`border-b border-light-outline dark:border-dark-outline ${
                   idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''
                 } ${idx % 5 === 0 ? 'lg:border-l-0' : 'lg:border-l'} ${idx >= 5 ? 'lg:border-b-0' : ''} ${
@@ -578,7 +605,7 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
 
       {/* Expandable Tareas de Integración Table matching unified navy-header card design */}
       <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-        <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+        <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">
               Tareas de Integración ({filteredTasks.length})
@@ -587,24 +614,7 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
               {totalRuns} ejecuciones en total registradas. Las tareas con varias corridas se consolidan en filas desplegables.
             </p>
           </div>
-          {multiRunTasks.length > 0 && (
-            <button
-              type="button"
-              onClick={toggleExpandAll}
-              className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy font-label text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
-            >
-              {allExpanded ? 'Contraer todo' : `Desplegar todo (${multiRunTasks.length})`}
-            </button>
-          )}
-        </div>
-
-        <div className="p-3 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            <strong className="text-light-title dark:text-dark-title">{filteredTasks.length}</strong> tareas ·{' '}
-            <strong className="text-light-title dark:text-dark-title">{totalRuns}</strong> ejecuciones en total registradas
-          </p>
-
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
             <div className="relative flex-1 sm:flex-none sm:w-64">
               <Search className="w-3.5 h-3.5 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
@@ -612,9 +622,18 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 placeholder="Buscar por tarea, cuenta, servidor o fecha..."
-                className="w-full min-h-[36px] pl-8 pr-3 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                className="w-full min-h-[34px] pl-8 pr-3 rounded-btn bg-white text-slate-800 placeholder:text-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-focus-ring"
               />
             </div>
+            {multiRunTasks.length > 0 && (
+              <button
+                type="button"
+                onClick={toggleExpandAll}
+                className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy font-label text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+              >
+                {allExpanded ? 'Contraer todo' : `Desplegar todo (${multiRunTasks.length})`}
+              </button>
+            )}
           </div>
         </div>
 
@@ -1339,6 +1358,23 @@ export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisF
       </section>
 
       {/* Right-side Slide-over Detail Drawer */}
+      <ReviewLoadModal
+        card={reviewCard}
+        onClose={() => setReviewCard(null)}
+        onPickRow={(row) => {
+          setCuenta(row.cuenta);
+          setServidor(row.servidor);
+          setCubo(row.cubo);
+          setTareaFilter(row.tarea);
+          setSearch('');
+          setPage(1);
+          setPageInput('1');
+          setReviewCard(null);
+          onNotify(`Filtrado por ${row.cuenta} · ${row.servidor}.`);
+          document.getElementById('filtros-analisis')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
+
       <TaskDetailDrawer
         key={`${detailTask?.id ?? 'none'}-${detailRunId ?? 'all'}`}
         task={detailTask}
