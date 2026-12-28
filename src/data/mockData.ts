@@ -45,12 +45,6 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'MONITOREO',
     items: [
       {
-        id: 'comparativo',
-        label: 'Comparativo',
-        icon: 'compare_arrows',
-        roles: ['Superadministrador', 'Administrador', 'Soporte'],
-      },
-      {
         id: 'tiempos-cargas',
         label: 'Tiempos de Cargas',
         icon: 'schedule',
@@ -60,6 +54,12 @@ export const NAV_SECTIONS: NavSection[] = [
         id: 'cubos-detenidos',
         label: 'Cubos/tareas detenidos',
         icon: 'pause_circle',
+        roles: ['Superadministrador', 'Administrador', 'Soporte'],
+      },
+      {
+        id: 'comparativo',
+        label: 'Comparativo',
+        icon: 'compare_arrows',
         roles: ['Superadministrador', 'Administrador', 'Soporte'],
       },
     ],

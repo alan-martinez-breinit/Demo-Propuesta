@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp, HelpCircle, LogOut, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { NAV_SECTIONS } from '../data/mockData';
 import { RouteId, UserRole } from '../types';
@@ -18,6 +19,72 @@ interface SidebarProps {
   userInitials: string;
   onOpenWelcome: () => void;
   onLogout: () => void;
+}
+
+/**
+ * Etiqueta flotante para el menú colapsado: aparece casi de inmediato, con fundido suave,
+ * y se dibuja en un portal para que el scroll del menú no la recorte.
+ */
+function CollapsedTip({
+  label,
+  enabled,
+  children,
+}: {
+  label: string;
+  enabled: boolean;
+  children: React.ReactNode;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<number | null>(null);
+  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!anchor) {
+      setVisible(false);
+      return;
+    }
+    const frame = requestAnimationFrame(() => setVisible(true));
+    return () => cancelAnimationFrame(frame);
+  }, [anchor]);
+
+  useEffect(() => () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+  }, []);
+
+  if (!enabled) return <>{children}</>;
+
+  const open = () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      const rect = wrapRef.current?.getBoundingClientRect();
+      if (rect) setAnchor({ x: rect.right + 12, y: rect.top + rect.height / 2 });
+    }, 80);
+  };
+
+  const close = () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    setAnchor(null);
+  };
+
+  return (
+    <div ref={wrapRef} className="relative" onMouseEnter={open} onMouseLeave={close} onFocus={open} onBlur={close}>
+      {children}
+      {anchor &&
+        createPortal(
+          <div
+            role="tooltip"
+            style={{ left: anchor.x, top: anchor.y }}
+            className={`fixed z-[80] -translate-y-1/2 pointer-events-none whitespace-nowrap rounded-btn border border-light-outline bg-white px-3 py-1.5 font-label text-xs font-semibold text-navy shadow-lg transition-all duration-200 ease-out ${
+              visible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-1'
+            }`}
+          >
+            {label}
+          </div>,
+          document.body
+        )}
+    </div>
+  );
 }
 
 export function Sidebar({
@@ -89,9 +156,10 @@ export function Sidebar({
 
                 return (
                   <li key={item.id}>
+                    <CollapsedTip label={item.label} enabled={!showLabels}>
                     <button
                       type="button"
-                      title={!showLabels ? item.label : undefined}
+                      aria-label={!showLabels ? item.label : undefined}
                       onClick={() => {
                         onSelectRoute(item.id);
                         if (isMobileDrawer) onCloseMobile();
@@ -133,6 +201,7 @@ export function Sidebar({
                         </span>
                       )}
                     </button>
+                    </CollapsedTip>
                   </li>
                 );
               })}
@@ -193,17 +262,19 @@ export function Sidebar({
         </nav>
 
         <div className="p-2 border-t border-navy-bright flex flex-col gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenWelcome}
-            title={collapsed ? 'Guía de bienvenida' : undefined}
-            className={`flex items-center gap-3 w-full min-h-[44px] ${
-              collapsed ? 'justify-center px-0' : 'px-3'
-            } rounded-btn text-white/95 hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors`}
-          >
-            <HelpCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
-            {!collapsed && <span className="font-label text-sm font-semibold truncate">Guía de bienvenida</span>}
-          </button>
+          <CollapsedTip label="Guía de bienvenida" enabled={collapsed}>
+            <button
+              type="button"
+              onClick={onOpenWelcome}
+              aria-label={collapsed ? 'Guía de bienvenida' : undefined}
+              className={`flex items-center gap-3 w-full min-h-[44px] ${
+                collapsed ? 'justify-center px-0' : 'px-3'
+              } rounded-btn text-white/95 hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors`}
+            >
+              <HelpCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+              {!collapsed && <span className="font-label text-sm font-semibold truncate">Guía de bienvenida</span>}
+            </button>
+          </CollapsedTip>
 
           {!collapsed && (
             <button
@@ -221,17 +292,19 @@ export function Sidebar({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={onLogout}
-            title={collapsed ? 'Cerrar sesión' : undefined}
-            className={`flex items-center gap-3 w-full min-h-[44px] ${
-              collapsed ? 'justify-center px-0' : 'px-3'
-            } rounded-btn text-white/95 hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors`}
-          >
-            <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
-            {!collapsed && <span className="font-label text-sm font-semibold truncate">Cerrar sesión</span>}
-          </button>
+          <CollapsedTip label="Cerrar sesión" enabled={collapsed}>
+            <button
+              type="button"
+              onClick={onLogout}
+              aria-label={collapsed ? 'Cerrar sesión' : undefined}
+              className={`flex items-center gap-3 w-full min-h-[44px] ${
+                collapsed ? 'justify-center px-0' : 'px-3'
+              } rounded-btn text-white/95 hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors`}
+            >
+              <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
+              {!collapsed && <span className="font-label text-sm font-semibold truncate">Cerrar sesión</span>}
+            </button>
+          </CollapsedTip>
         </div>
       </aside>
 

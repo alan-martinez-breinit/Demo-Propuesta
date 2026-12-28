@@ -24,6 +24,44 @@ interface LoadDetailModalProps {
 
 type DetailTab = 'tiempos' | 'log-carga' | 'log-stage';
 
+function DetailTile({
+  label,
+  value,
+  sub,
+  swatch,
+  bar,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  swatch?: string;
+  bar?: number;
+}) {
+  return (
+    <div className="p-2.5 rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface-container/50 dark:bg-dark-surface-container/40 min-w-0">
+      <div className="flex items-center gap-1.5">
+        {swatch && <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${swatch}`} aria-hidden="true" />}
+        <span className="font-label text-[10px] font-bold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+          {label}
+        </span>
+      </div>
+      <p className="font-mono text-sm font-bold text-light-title dark:text-dark-title tabular-nums mt-1 whitespace-nowrap">
+        {value}
+      </p>
+      {sub && (
+        <p className="font-mono text-[10px] leading-snug text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5 break-words">
+          {sub}
+        </p>
+      )}
+      {bar !== undefined && (
+        <div className="mt-2 h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+          <div style={{ width: `${bar}%` }} className="h-full rounded-full bg-navy/85 dark:bg-dark-primary" />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function LoadDetailModal({
   accountName,
   taskName,
@@ -164,22 +202,21 @@ export function LoadDetailModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto dca-scroll p-4 sm:p-5 flex flex-col gap-4">
+        <div className="flex-1 overflow-y-auto dca-scroll p-4 sm:p-5 flex flex-col gap-4 *:shrink-0">
           {activeTab === 'tiempos' ? (
             <>
-              {/* Visual Stacked Timeline + Stage Breakdown */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                {/* Left: Timeline Breakdown */}
-                <section className="lg:col-span-6 rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-4 flex flex-col gap-3">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-label text-[11px] font-bold uppercase tracking-wider text-navy dark:text-dark-primary">
-                      Línea de tiempo total
-                    </h3>
-                    <span className="font-mono text-base font-bold text-light-title dark:text-dark-title tabular-nums">
-                      {formatSec(execution.duracionSec)}
-                    </span>
-                  </div>
+              {/* Tiempo de cargas: barra proporcional + tarjetas */}
+              <section className="shrink-0 rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface overflow-hidden">
+                <div className="px-4 py-2.5 bg-light-surface-container/60 dark:bg-dark-surface-container/50 border-b border-light-outline dark:border-dark-outline flex items-baseline justify-between gap-2">
+                  <h3 className="font-label text-[11px] font-bold uppercase tracking-wider text-navy dark:text-dark-primary">
+                    Tiempo de cargas
+                  </h3>
+                  <span className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Total <span className="font-bold text-light-title dark:text-dark-title">{formatSec(execution.duracionSec)}</span>
+                  </span>
+                </div>
 
+                <div className="p-4 flex flex-col gap-3">
                   {/* Proportional Stacked Bar */}
                   <div className="w-full h-7 rounded-btn overflow-hidden flex bg-light-surface-container dark:bg-dark-surface-container border border-light-outline/60 dark:border-dark-outline">
                     <div
@@ -205,74 +242,44 @@ export function LoadDetailModal({
                     )}
                   </div>
 
-                  {/* Phase Legend Cards */}
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="p-2.5 rounded-btn bg-light-surface-container/50 dark:bg-dark-surface-container/40 border border-light-outline/70 dark:border-dark-outline">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <span className="w-2.5 h-2.5 rounded-sm bg-[#3b6ca8]" aria-hidden="true" />
-                        <span className="font-label text-[10px] font-bold uppercase tracking-wide text-light-on-surface-variant">
-                          Extracción
-                        </span>
-                      </div>
-                      <p className="font-mono text-sm font-bold text-light-title dark:text-dark-title tabular-nums">
-                        {formatSec(execution.extraccionSec)}{' '}
-                        <span className="text-[11px] font-normal text-light-on-surface-variant">
-                          ({extPct}%)
-                        </span>
-                      </p>
-                      <p className="font-mono text-[10px] text-light-on-surface-variant mt-0.5 truncate">
-                        {execution.extraccionRango}
-                      </p>
-                    </div>
-
-                    <div className="p-2.5 rounded-btn bg-light-surface-container/50 dark:bg-dark-surface-container/40 border border-light-outline/70 dark:border-dark-outline">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <span className="w-2.5 h-2.5 rounded-sm bg-navy" aria-hidden="true" />
-                        <span className="font-label text-[10px] font-bold uppercase tracking-wide text-light-on-surface-variant">
-                          Carga al cubo
-                        </span>
-                      </div>
-                      <p className="font-mono text-sm font-bold text-light-title dark:text-dark-title tabular-nums">
-                        {formatSec(execution.cargaCuboSec)}{' '}
-                        <span className="text-[11px] font-normal text-light-on-surface-variant">
-                          ({cubePct}%)
-                        </span>
-                      </p>
-                      <p className="font-mono text-[10px] text-light-on-surface-variant mt-0.5 truncate">
-                        {execution.cargaCuboRango}
-                      </p>
-                    </div>
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+                    <DetailTile label="Empezó" value={formatDates(execution.empezo)} />
+                    <DetailTile label="Terminó" value={formatDates(execution.termino)} />
+                    <DetailTile label="Total de la carga" value={formatSec(execution.duracionSec)} />
+                    <DetailTile
+                      label="Extracción"
+                      swatch="bg-[#3b6ca8]"
+                      value={formatSec(execution.extraccionSec)}
+                      sub={`${extPct}% · ${execution.extraccionRango}`}
+                    />
+                    <DetailTile
+                      label="Carga al cubo"
+                      swatch="bg-navy"
+                      value={formatSec(execution.cargaCuboSec)}
+                      sub={`${cubePct}% · ${execution.cargaCuboRango}`}
+                    />
                   </div>
-                </section>
+                </div>
+              </section>
 
-                {/* Right: Horizontal Bar Chart for Stage Breakdown */}
-                <section className="lg:col-span-6 rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-4 flex flex-col gap-2.5">
+              {/* Distribución del stage (queries) */}
+              <section className="shrink-0 rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface overflow-hidden">
+                <div className="px-4 py-2.5 bg-light-surface-container/60 dark:bg-dark-surface-container/50 border-b border-light-outline dark:border-dark-outline">
                   <h3 className="font-label text-[11px] font-bold uppercase tracking-wider text-navy dark:text-dark-primary">
-                    Distribución del Stage (Querys)
+                    Distribución del stage (queries)
                   </h3>
-                  <div className="flex flex-col gap-2">
-                    {execution.stageBreakdown.map((item) => {
-                      const pct = Math.max(0, (item.seconds / maxStageSec) * 100);
-                      return (
-                        <div key={item.label} className="grid grid-cols-[150px_1fr_42px] sm:grid-cols-[175px_1fr_44px] items-center gap-2.5">
-                          <span className="text-[11.5px] text-light-on-surface dark:text-dark-on-surface truncate">
-                            {item.label}
-                          </span>
-                          <div className="h-2.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
-                            <div
-                              style={{ width: `${item.seconds > 0 ? Math.max(4, pct) : 0}%` }}
-                              className="h-full rounded-full bg-navy/85 dark:bg-dark-primary transition-all"
-                            />
-                          </div>
-                          <span className="font-mono text-[11.5px] font-semibold text-right text-light-title dark:text-dark-title tabular-nums">
-                            {item.seconds} s
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              </div>
+                </div>
+                <div className="p-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5">
+                  {execution.stageBreakdown.map((item) => (
+                    <DetailTile
+                      key={item.label}
+                      label={item.label}
+                      value={`${item.seconds} s`}
+                      bar={item.seconds > 0 ? Math.max(4, (item.seconds / maxStageSec) * 100) : 0}
+                    />
+                  ))}
+                </div>
+              </section>
 
               {/* Tiempos del log */}
               <section className="rounded-btn border border-light-outline dark:border-dark-outline overflow-hidden">
