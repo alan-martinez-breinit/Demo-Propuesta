@@ -6,9 +6,7 @@ import {
   INITIAL_ALERTS,
   INITIAL_AUDIT_LOG,
   INITIAL_ETL_LOADS,
-  INITIAL_EVALUATIONS,
   INITIAL_NEWS,
-  INITIAL_NIGHT_BATCHES,
   INITIAL_REPORTS,
   INITIAL_STOPPED_CUBES,
   INITIAL_USERS,
@@ -24,9 +22,7 @@ import {
   AuditEntry,
   BugReport,
   EtlAlert,
-  LoadEvaluation,
   NewsItem,
-  NightBatch,
   ReportStatus,
   RouteId,
   StoppedCube,
@@ -48,8 +44,18 @@ import {
   PARTIAL_TASKS,
 } from './components/StoppedCubesView';
 import type { AnalisisRef } from './components/StoppedCubesView';
-import { CargasNocheView, EvaluacionCargaView } from './components/EvaluationViews';
-import { CuentasView, RolesView, UsuariosView } from './components/AdminViews';
+import { CargasNocheView } from './components/EvaluationViews';
+import { EvaluacionCargaBreadcrumb, EvaluacionCargaView } from './components/EvaluacionCargaView';
+import { EvaluacionCargaFilters } from './components/EvaluacionCargaFilters';
+import { useEvaluacionCargaState } from './components/evaluacionCargaState';
+import { CargasNocheFilters } from './components/CargasNocheFilters';
+import { useCargasNocheState } from './components/cargasNocheState';
+import { CuentasView, RolesView } from './components/AdminViews';
+import { UsuariosView } from './components/UsuariosView';
+import { UsuariosFilters } from './components/UsuariosFilters';
+import type { UsuarioPatch } from './components/UsuarioEditModal';
+import { filterUsers, useUsuariosState } from './components/usuariosState';
+import { downloadCsv } from './utils/downloadCsv';
 import {
   BitacoraView,
   ConfiguracionView,
@@ -70,8 +76,6 @@ interface PersistedState {
   userEmail: string;
   alerts: EtlAlert[];
   stoppedCubes: StoppedCube[];
-  evaluations: LoadEvaluation[];
-  nightBatches: NightBatch[];
   users: AppUser[];
   auditLog: AuditEntry[];
   news: NewsItem[];
@@ -125,15 +129,19 @@ export default function App() {
   const [cubosFilter, setCubosFilter] = useState<CubosFilter>('todos');
   const [cubosSort, setCubosSort] = useState<CubosSort>('impacto');
   const [cubosQuery, setCubosQuery] = useState<string>('');
+  const evaluacionCarga = useEvaluacionCargaState();
+  const cargasNoche = useCargasNocheState();
   const [analisisPreset, setAnalisisPreset] = useState<AnalisisRef | null>(null);
 
   const [userName, setUserName] = useState<string>(saved.userName ?? 'Carlos Mendoza');
   const [userEmail, setUserEmail] = useState<string>(saved.userEmail ?? 'c.mendoza@dca-bitam.mx');
   const [alerts, setAlerts] = useState<EtlAlert[]>(saved.alerts ?? INITIAL_ALERTS);
   const [stoppedCubes, setStoppedCubes] = useState<StoppedCube[]>(saved.stoppedCubes ?? INITIAL_STOPPED_CUBES);
-  const [evaluations, setEvaluations] = useState<LoadEvaluation[]>(saved.evaluations ?? INITIAL_EVALUATIONS);
-  const [nightBatches, setNightBatches] = useState<NightBatch[]>(saved.nightBatches ?? INITIAL_NIGHT_BATCHES);
-  const [users, setUsers] = useState<AppUser[]>(saved.users ?? INITIAL_USERS);
+  const [users, setUsers] = useState<AppUser[]>(
+    // Lo guardado en el navegador se completa con los campos nuevos de los datos de ejemplo.
+    saved.users?.map((u) => ({ ...INITIAL_USERS.find((i) => i.id === u.id), ...u })) ?? INITIAL_USERS,
+  );
+  const usuarios = useUsuariosState();
   const [auditLog, setAuditLog] = useState<AuditEntry[]>(saved.auditLog ?? INITIAL_AUDIT_LOG);
   const [news, setNews] = useState<NewsItem[]>(saved.news ?? INITIAL_NEWS);
   const [reports, setReports] = useState<BugReport[]>(saved.reports ?? INITIAL_REPORTS);
@@ -152,8 +160,6 @@ export default function App() {
       userEmail,
       alerts,
       stoppedCubes,
-      evaluations,
-      nightBatches,
       users,
       auditLog,
       news,
@@ -173,8 +179,6 @@ export default function App() {
     userEmail,
     alerts,
     stoppedCubes,
-    evaluations,
-    nightBatches,
     users,
     auditLog,
     news,
@@ -226,22 +230,6 @@ export default function App() {
     notify(`Alerta ${id} marcada como ${nextState}.`);
   };
 
-  const handleUpdateEvaluationStatus = (id: string, estado: LoadEvaluation['estado']) => {
-    setEvaluations((prev) => prev.map((ev) => (ev.id === id ? { ...ev, estado } : ev)));
-    recordAudit('Evaluación de Carga', 'Cambio de estado', `Evaluación ${id} actualizada a ${estado}.`);
-    notify(`Evaluación ${id}: ${estado}.`);
-  };
-
-  const handleRerunBatch = (id: string) => {
-    setNightBatches((prev) => prev.map((b) => (b.id === id ? { ...b, estado: 'En curso' } : b)));
-    recordAudit('Cargas de noche', 'Reproceso', `Reproceso iniciado para ${id}.`);
-    notify(`Reprocesando lote nocturno ${id}...`);
-    window.setTimeout(() => {
-      setNightBatches((prev) => prev.map((b) => (b.id === id ? { ...b, estado: 'Éxito' } : b)));
-      notify(`Lote ${id} completado con éxito.`);
-    }, 1100);
-  };
-
   const handleAddUser = (data: Omit<AppUser, 'id' | 'ultimoAcceso'>) => {
     const newUser: AppUser = {
       ...data,
@@ -264,10 +252,9 @@ export default function App() {
     );
   };
 
-  const handleChangeUserRole = (id: string, rol: UserRole) => {
-    setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, rol } : u)));
-    recordAudit('Usuarios', 'Cambio de rol', `Usuario ${id} actualizado a ${rol}.`);
-    notify(`Rol actualizado a ${rol}.`);
+  const handleUpdateUser = (id: string, patch: UsuarioPatch) => {
+    setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, ...patch } : u)));
+    recordAudit('Usuarios', 'Edición de usuario', `Actualizado ${patch.nombre} (${patch.rol}).`);
   };
 
   const handleAddNews = (item: Omit<NewsItem, 'id' | 'fecha'>) => {
@@ -310,8 +297,6 @@ export default function App() {
     localStorage.removeItem(STORAGE_KEY);
     setAlerts(INITIAL_ALERTS);
     setStoppedCubes(INITIAL_STOPPED_CUBES);
-    setEvaluations(INITIAL_EVALUATIONS);
-    setNightBatches(INITIAL_NIGHT_BATCHES);
     setUsers(INITIAL_USERS);
     setAuditLog(INITIAL_AUDIT_LOG);
     setNews(INITIAL_NEWS);
@@ -371,7 +356,21 @@ export default function App() {
           URL.revokeObjectURL(url);
           notify(`Excel (${activeRoute}) descargado correctamente.`);
         }
-      : undefined;
+      : activeRoute === 'usuarios'
+        ? () => {
+            downloadCsv('usuarios.csv', [
+              ['Nombre', 'Correo', 'Rol', 'Estatus', 'Alta'],
+              ...filterUsers(users, usuarios.filters).map((u) => [
+                u.nombre,
+                u.correo,
+                u.rol,
+                u.activo ? 'Activo' : 'Inactivo',
+                u.alta ?? '',
+              ]),
+            ]);
+            notify('Excel de usuarios descargado correctamente.');
+          }
+        : undefined;
 
   const headerFilters =
     activeRoute === 'dashboard' ? (
@@ -478,6 +477,10 @@ export default function App() {
       tasksCount={PARTIAL_TASKS.length}
     />
   );
+
+  const evaluacionSubFilters = <EvaluacionCargaFilters state={evaluacionCarga} />;
+
+  const cargasNocheSubFilters = <CargasNocheFilters state={cargasNoche} />;
 
   const tiemposSubFilters =
     activeRoute === 'tiempos-cargas' ? (
@@ -624,7 +627,22 @@ export default function App() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onNavigateHome={() => setActiveRoute('dashboard')}
           headerFilters={headerFilters}
-          subFilters={activeRoute === 'cubos-detenidos' ? cubosSubFilters : tiemposSubFilters}
+          breadcrumbTrail={
+            activeRoute === 'evaluacion-carga' && evaluacionCarga.openClient ? (
+              <EvaluacionCargaBreadcrumb state={evaluacionCarga} />
+            ) : undefined
+          }
+          subFilters={
+            activeRoute === 'cubos-detenidos'
+              ? cubosSubFilters
+              : activeRoute === 'evaluacion-carga'
+                ? evaluacionSubFilters
+                : activeRoute === 'cargas-noche'
+                  ? cargasNocheSubFilters
+                  : activeRoute === 'usuarios'
+                    ? <UsuariosFilters state={usuarios} />
+                    : tiemposSubFilters
+          }
         />
 
         {/* Main Content Container (max 1680px) */}
@@ -690,22 +708,21 @@ export default function App() {
           )}
 
           {activeRoute === 'evaluacion-carga' && (
-            <EvaluacionCargaView
-              evaluations={evaluations}
-              onUpdateStatus={handleUpdateEvaluationStatus}
-            />
+            <EvaluacionCargaView state={evaluacionCarga} />
           )}
 
           {activeRoute === 'cargas-noche' && (
-            <CargasNocheView batches={nightBatches} onRerunBatch={handleRerunBatch} />
+            <CargasNocheView state={cargasNoche} onOpenAnalysis={() => setActiveRoute('analisis-filtrado')} />
           )}
 
           {activeRoute === 'usuarios' && (
             <UsuariosView
               users={users}
+              state={usuarios}
               onAddUser={handleAddUser}
               onToggleActive={handleToggleUserActive}
-              onChangeUserRole={handleChangeUserRole}
+              onUpdateUser={handleUpdateUser}
+              onNotify={notify}
             />
           )}
 

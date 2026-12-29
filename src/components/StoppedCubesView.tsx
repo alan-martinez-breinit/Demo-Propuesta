@@ -165,8 +165,8 @@ export function CubosDetenidosFilters({
         />
       </div>
 
-      <div className="flex items-center gap-2 min-w-0 overflow-x-auto">
-        <div role="group" aria-label="Filtrar por tipo" className="inline-flex p-0.5 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline shrink-0">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0 w-full sm:w-auto">
+        <div role="group" aria-label="Filtrar por tipo" className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto p-0.5 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline shrink-0">
           {filterOptions.map((opt) => {
             const active = filter === opt.id;
             return (
@@ -175,7 +175,7 @@ export function CubosDetenidosFilters({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onFilterChange(opt.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[26px] rounded-[6px] font-label text-[11px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                className={`inline-flex flex-wrap items-center justify-center gap-x-1 px-1.5 sm:px-2.5 py-1 min-h-[26px] rounded-[6px] font-label text-[11px] font-semibold text-center leading-tight sm:whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   active
                     ? 'bg-light-primary text-white shadow-sm'
                     : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-title dark:hover:text-dark-title'
@@ -188,7 +188,7 @@ export function CubosDetenidosFilters({
           })}
         </div>
 
-        <label className="inline-flex items-center gap-1.5 text-[11px] font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+        <label className="flex sm:inline-flex items-center justify-between sm:justify-start gap-1.5 w-full sm:w-auto text-[11px] font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
           Ordenar
           <select
             value={sort}
@@ -334,20 +334,101 @@ export function CubosDetenidosView({
     }
   };
 
+  // Piezas de un cubo que se usan igual en la tabla (desde sm) y en la tarjeta (móvil).
+  const renderEstado = (r: CuboRow) =>
+    r.stopped ? (
+      r.stopped.estado === 'Detenido' ? (
+        <Chip tone="rose">Detenido</Chip>
+      ) : (
+        <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+          {r.stopped.estado === 'Reanudando' ? 'Iniciando…' : 'En operación'}
+        </span>
+      )
+    ) : (
+      <Chip tone="amber">Parcial</Chip>
+    );
+
+  const renderTareasAfectadas = (r: CuboRow) =>
+    r.stopped ? (
+      <span className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+        Desde {r.stopped.detenidoDesde} · {r.stopped.tiempoDetenidoMin} min
+      </span>
+    ) : (
+      <button
+        type="button"
+        aria-expanded={tareasOpen.has(r.key)}
+        onClick={() => toggleTareas(r.key)}
+        className="inline-flex items-center gap-1.5 min-h-[28px] text-sm text-light-title dark:text-dark-title hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+      >
+        <span className="font-mono tabular-nums">
+          {r.tareas.length} de {r.totalTareas}
+        </span>
+        tareas detenidas
+        <ChevronDown
+          className={`w-3.5 h-3.5 transition-transform duration-200 ${tareasOpen.has(r.key) ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+    );
+
+  const renderVerDetalles = (r: CuboRow, fullWidth: boolean) => (
+    <button
+      type="button"
+      onClick={() => onVerDetalles(ANALISIS_POR_CUBO[r.nombre])}
+      aria-label={`Ver detalles de ${r.nombre} en Análisis Filtrado`}
+      className={`${fullWidth ? 'flex w-full' : 'inline-flex'} items-center justify-center gap-1.5 min-h-[34px] px-3 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-title dark:text-dark-title font-label text-xs font-semibold hover:border-light-primary hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
+    >
+      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+      Ver detalles
+    </button>
+  );
+
+  // Cada tarea lleva su «Ver detalles»: por ahora abre el análisis de su cubo (no hay detalle por tarea en el demo).
+  const renderTareaVerDetalles = (r: CuboRow, t: CuboRow['tareas'][number]) => (
+    <button
+      type="button"
+      onClick={() => onVerDetalles(ANALISIS_POR_CUBO[r.nombre])}
+      aria-label={`Ver detalles de la tarea ${t.nombre} en Análisis Filtrado`}
+      className="inline-flex items-center justify-center gap-1.5 min-h-[30px] px-2.5 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-title dark:text-dark-title font-label text-xs font-semibold hover:border-light-primary hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+    >
+      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+      Ver detalles
+    </button>
+  );
+
+  const renderTareasList = (r: CuboRow) => (
+    <ul className="divide-y divide-light-outline dark:divide-dark-outline">
+      {r.tareas.map((t) => (
+        <li key={t.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              {t.id} · {t.motor}
+            </p>
+            <p className="text-sm font-semibold text-light-title dark:text-dark-title">{t.nombre}</p>
+            <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">{t.motivo}</p>
+          </div>
+          <div className="flex flex-col items-start sm:items-end gap-1.5 shrink-0">
+            <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+              Desde {t.desdeHora} · {t.minutos} min
+            </span>
+            {renderTareaVerDetalles(r, t)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="font-headline dca-fluid-title font-bold text-light-title dark:text-dark-title">
-            Cubos y Tareas Detenidos
-          </h1>
-          {cubes.length > 0 && (
+      <header className="flex flex-col gap-1.5">
+        {cubes.length > 0 && (
+          <div>
             <Chip tone="rose">
               <AlertTriangle className="w-3 h-3" aria-hidden="true" />
               Incidencia crítica
             </Chip>
-          )}
-        </div>
+          </div>
+        )}
         <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-2xl">
           Cubos que dejaron de cargar por completo y tareas con ritmo bajo frente a su historial, agrupados por cliente.
         </p>
@@ -449,7 +530,37 @@ export function CubosDetenidosView({
 
                 {isOpen && (
                   <div id={detailId} className="bg-light-surface-container/35 dark:bg-dark-surface-container/25 px-5 py-3">
-                    <div className="overflow-x-auto rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface">
+                    {/* Móvil: cada cubo es una tarjeta. La tabla solo se ve desde sm, porque en 350 px sus cuatro columnas no caben. */}
+                    <ul className="sm:hidden flex flex-col gap-2.5">
+                      {g.rows.map((r) => (
+                        <li
+                          key={r.key}
+                          className="rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-3.5 flex flex-col gap-3"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="font-mono text-sm font-bold text-light-title dark:text-dark-title break-all">{r.nombre}</p>
+                              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
+                                {r.stopped ? `${r.stopped.id} · ${r.stopped.motor}` : r.tareas[0].motor}
+                              </p>
+                            </div>
+                            <div className="shrink-0">{renderEstado(r)}</div>
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <span className="text-[10.5px] font-label font-semibold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                              Tareas afectadas
+                            </span>
+                            <div>{renderTareasAfectadas(r)}</div>
+                          </div>
+                          {renderVerDetalles(r, true)}
+                          {!r.stopped && tareasOpen.has(r.key) && (
+                            <div className="border-t border-light-outline dark:border-dark-outline pt-1">{renderTareasList(r)}</div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="hidden sm:block overflow-x-auto rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface">
                       <table className="w-full min-w-[620px] text-sm">
                         <thead>
                           <tr className="border-b border-light-outline dark:border-dark-outline text-left text-[11px] font-label font-semibold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -472,77 +583,29 @@ export function CubosDetenidosView({
                                       {stopped ? `${stopped.id} · ${stopped.motor}` : r.tareas[0].motor}
                                     </p>
                                   </td>
-                                  <td className="px-4 py-3">
-                                    {stopped ? (
-                                      stopped.estado === 'Detenido' ? (
-                                        <Chip tone="rose">Detenido</Chip>
-                                      ) : (
-                                        <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                                          {stopped.estado === 'Reanudando' ? 'Iniciando…' : 'En operación'}
-                                        </span>
-                                      )
-                                    ) : (
-                                      <Chip tone="amber">Parcial</Chip>
-                                    )}
-                                  </td>
-                                  <td className="px-4 py-3">
-                                    {stopped ? (
-                                      <span className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                                        Desde {stopped.detenidoDesde} · {stopped.tiempoDetenidoMin} min
-                                      </span>
-                                    ) : (
-                                      <button
-                                        type="button"
-                                        aria-expanded={open}
-                                        onClick={() => toggleTareas(r.key)}
-                                        className="inline-flex items-center gap-1.5 min-h-[28px] text-sm text-light-title dark:text-dark-title hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
-                                      >
-                                        <span className="font-mono tabular-nums">
-                                          {r.tareas.length} de {r.totalTareas}
-                                        </span>
-                                        tareas detenidas
-                                        <ChevronDown
-                                          className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-                                          aria-hidden="true"
-                                        />
-                                      </button>
-                                    )}
-                                  </td>
-                                  <td className="px-4 py-3 text-right">
-                                    <button
-                                      type="button"
-                                      onClick={() => onVerDetalles(ANALISIS_POR_CUBO[r.nombre])}
-                                      aria-label={`Ver detalles de ${r.nombre} en Análisis Filtrado`}
-                                      className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-title dark:text-dark-title font-label text-xs font-semibold hover:border-light-primary hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                                    >
-                                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                                      Ver detalles
-                                    </button>
-                                  </td>
+                                  <td className="px-4 py-3">{renderEstado(r)}</td>
+                                  <td className="px-4 py-3">{renderTareasAfectadas(r)}</td>
+                                  <td className="px-4 py-3 text-right">{renderVerDetalles(r, false)}</td>
                                 </tr>
 
-                                {!stopped && open && (
-                                  <tr className="border-b border-light-outline dark:border-dark-outline last:border-b-0 bg-light-surface-container/40 dark:bg-dark-surface-container/30">
-                                    <td colSpan={4} className="px-4 py-1">
-                                      <ul className="divide-y divide-light-outline dark:divide-dark-outline">
-                                        {r.tareas.map((t) => (
-                                          <li key={t.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
-                                            <div className="min-w-0 flex-1">
-                                              <p className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                                                {t.id} · {t.motor}
-                                              </p>
-                                              <p className="text-sm font-semibold text-light-title dark:text-dark-title">{t.nombre}</p>
-                                              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">{t.motivo}</p>
-                                            </div>
-                                            <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">
-                                              Desde {t.desdeHora} · {t.minutos} min
-                                            </span>
-                                          </li>
-                                        ))}
-                                      </ul>
+                                {!stopped && open && r.tareas.map((t) => (
+                                  <tr
+                                    key={`${r.key}-${t.id}`}
+                                    className="border-b border-light-outline dark:border-dark-outline bg-light-surface-container/40 dark:bg-dark-surface-container/30 align-middle"
+                                  >
+                                    <td className="pl-10 pr-4 py-2.5 min-w-0">
+                                      <p className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                                        {t.id} · {t.motor}
+                                      </p>
+                                      <p className="text-sm font-semibold text-light-title dark:text-dark-title">{t.nombre}</p>
                                     </td>
+                                    <td className="px-4 py-2.5 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">{t.motivo}</td>
+                                    <td className="px-4 py-2.5 font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">
+                                      Desde {t.desdeHora} · {t.minutos} min
+                                    </td>
+                                    <td className="px-4 py-2.5 text-right">{renderTareaVerDetalles(r, t)}</td>
                                   </tr>
-                                )}
+                                ))}
                               </React.Fragment>
                             );
                           })}

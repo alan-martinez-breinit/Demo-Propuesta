@@ -171,11 +171,11 @@ export function TaskDetailDrawer({ task, initialRunId, onClose }: TaskDetailDraw
   const derivedStageFile =
     activeRun.archivoStage ?? activeRun.archivoLog.replace('log_', 'stage_');
   const derivedBitamStatus =
-    activeRun.estatusBitam ?? (activeRun.estatus === 'Exitoso' ? 'finished' : 'failed');
+    activeRun.estatusBitam ?? (activeRun.estatus !== 'No exitoso' ? 'finished' : 'failed');
   const derivedCodigoCausa =
-    activeRun.codigoCausa ?? (activeRun.estatus === 'Exitoso' ? '—' : 'ERR-ETL-01');
+    activeRun.codigoCausa ?? (activeRun.estatus !== 'No exitoso' ? '—' : 'ERR-ETL-01');
   const derivedErrorMessage =
-    activeRun.estatus === 'Exitoso' ? '—' : activeRun.mensaje;
+    activeRun.estatus !== 'No exitoso' ? '—' : activeRun.mensaje;
 
   return (
     <div
@@ -306,7 +306,7 @@ export function TaskDetailDrawer({ task, initialRunId, onClose }: TaskDetailDraw
               label="Estatus"
               value={activeRun.estatus}
               mono={false}
-              tone={activeRun.estatus === 'Exitoso' ? 'ok' : 'err'}
+              tone={activeRun.estatus !== 'No exitoso' ? 'ok' : 'err'}
             />
             <Field label="Estatus en BITAM" value={derivedBitamStatus} />
             <Field label="Causas de falla" value={activeRun.causaFalla} mono={false} full />
@@ -371,8 +371,8 @@ export function TaskDetailDrawer({ task, initialRunId, onClose }: TaskDetailDraw
                         <p>[{derivedIsoDate}] INFO  Tarea: {task.proceso} (ID {derivedTareaId})</p>
                         <p>[{derivedIsoDate}] INFO  Rango: {desde} a {hasta}</p>
                         <p>[{derivedIsoDate}] INFO  Extraídos={activeRun.extraidos} Borrados={activeRun.borrados} Insertados={activeRun.insertados}</p>
-                        <p className={activeRun.estatus === 'Exitoso' ? 'text-emerald-400' : 'text-rose-400'}>
-                          [{derivedIsoDate}] {activeRun.estatus === 'Exitoso' ? 'OK' : 'ERR'}    Estado final: {derivedBitamStatus} ({activeRun.duracion})
+                        <p className={activeRun.estatus !== 'No exitoso' ? 'text-emerald-400' : 'text-rose-400'}>
+                          [{derivedIsoDate}] {activeRun.estatus !== 'No exitoso' ? 'OK' : 'ERR'}    Estado final: {derivedBitamStatus} ({activeRun.duracion})
                         </p>
                       </>
                     ) : (

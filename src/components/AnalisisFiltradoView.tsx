@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowUpDown,
   Check,
   ChevronDown,
@@ -29,6 +30,7 @@ import {
 } from 'recharts';
 import { KpiCell } from '../data/dashboardData';
 import {
+  EstatusFiltrado,
   FILTERED_HISTORICAL,
   FILTERED_REVIEW_LOADS,
   FILTERED_STATUS_BREAKDOWN,
@@ -57,6 +59,7 @@ interface AnalisisFiltradoViewProps {
 
 const COLOR_SUCCESS = '#1e8e68';
 const COLOR_FAILURE = '#c94a58';
+const COLOR_ALERT = '#84cc16';
 const COLOR_NAVY_LINE = '#092f87';
 const COLOR_NAVY_LINE_DARK = '#73c3f1';
 
@@ -179,7 +182,7 @@ export function AnalisisFiltradoView({
     if (initialFilter) onInitialFilterApplied?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [estatus, setEstatus] = useState<'Todos' | 'Exitoso' | 'No exitoso'>('Todos');
+  const [estatus, setEstatus] = useState<'Todos' | EstatusFiltrado>('Todos');
   const [fechaInicio, setFechaInicio] = useState('');
   const [fechaFin, setFechaFin] = useState('');
   const [comparacion, setComparacion] = useState('Día anterior');
@@ -405,11 +408,12 @@ export function AnalisisFiltradoView({
               <div className="relative">
                 <select
                   value={estatus}
-                  onChange={(e) => { setEstatus(e.target.value as 'Todos' | 'Exitoso' | 'No exitoso'); setPage(1); }}
+                  onChange={(e) => { setEstatus(e.target.value as 'Todos' | EstatusFiltrado); setPage(1); }}
                   className={selectClass}
                 >
                   <option value="Todos">Todos los estatus</option>
                   <option value="Exitoso">Exitoso</option>
+                  <option value="Exitoso Alerta">Exitoso Alerta</option>
                   <option value="No exitoso">No exitoso</option>
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-light-on-surface-variant pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" aria-hidden="true" />
@@ -484,14 +488,14 @@ export function AnalisisFiltradoView({
               DESGLOSE POR ESTATUS
             </span>
           </div>
-          <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 sm:grid-cols-3">
+          <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 sm:grid-cols-4">
             {FILTERED_STATUS_BREAKDOWN.map((m, idx) => (
               <CompactKpiCell
                 key={m.label}
                 cell={m}
                 onNavigate={onNavigate}
-                className={`${idx === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
-                  idx === 2 ? 'col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l border-light-outline dark:border-dark-outline' : ''
+                className={`${idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
+                  idx >= 2 ? 'border-t sm:border-t-0 border-light-outline dark:border-dark-outline' : ''} ${idx >= 1 ? 'sm:border-l border-light-outline dark:border-dark-outline' : ''
                 }`}
               />
             ))}
@@ -564,17 +568,22 @@ export function AnalisisFiltradoView({
                 Qué porcentaje de las tareas del período terminó en cada estatus.
               </p>
               <div className="w-full h-5 sm:h-6 rounded-[4px] overflow-hidden flex gap-0.5 bg-light-surface-container dark:bg-dark-surface-container">
-                <div className="h-full" style={{ width: '82.1%', backgroundColor: COLOR_SUCCESS }} />
-                <div className="h-full" style={{ width: '17.9%', backgroundColor: COLOR_FAILURE }} />
+                <div className="h-full" style={{ width: '80.2%', backgroundColor: COLOR_SUCCESS }} />
+                <div className="h-full" style={{ width: '2.3%', backgroundColor: COLOR_ALERT }} />
+                <div className="h-full" style={{ width: '17.4%', backgroundColor: COLOR_FAILURE }} />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-[2px]" style={{ backgroundColor: COLOR_SUCCESS }} />
-                  Exitoso: <strong>1,661</strong> (82.1%)
+                  Exitoso: <strong>1,661</strong> (80.2%)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-[2px]" style={{ backgroundColor: COLOR_ALERT }} />
+                  Exitoso Alerta: <strong>48</strong> (2.3%)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-[2px]" style={{ backgroundColor: COLOR_FAILURE }} />
-                  No exitoso: <strong>361</strong> (17.9%)
+                  No exitoso: <strong>361</strong> (17.4%)
                 </span>
               </div>
             </div>
@@ -692,12 +701,16 @@ export function AnalisisFiltradoView({
                       </div>
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-pill border text-[10.5px] font-semibold whitespace-nowrap shrink-0 ${
-                          task.estatus === 'Exitoso'
+                          task.estatus === 'Exitoso Alerta'
+                            ? 'bg-lime-50 border-lime-200 text-lime-800 dark:bg-lime-950/40 dark:border-lime-800 dark:text-lime-300'
+                            : task.estatus === 'Exitoso'
                             ? 'bg-emerald-50 border-emerald-200 text-[#187556] dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300'
                             : 'bg-rose-50 border-rose-200 text-[#b43c4b] dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300'
                         }`}
                       >
-                        {task.estatus === 'Exitoso' ? (
+                        {task.estatus === 'Exitoso Alerta' ? (
+<AlertTriangle className="w-3 h-3" aria-hidden="true" />
+) : task.estatus === 'Exitoso' ? (
                           <Check className="w-3 h-3" aria-hidden="true" />
                         ) : (
                           <AlertCircle className="w-3 h-3" aria-hidden="true" />
@@ -810,7 +823,9 @@ export function AnalisisFiltradoView({
                               isRunSelected
                                 ? 'bg-blue-100 dark:bg-sky-900/45 border-l-[3px] border-l-navy dark:border-l-dark-primary'
                                 : `bg-light-surface-container/50 dark:bg-dark-surface-container/40 border-l-[3px] ${
-                                    run.estatus === 'Exitoso'
+                                    run.estatus === 'Exitoso Alerta'
+                                      ? 'border-l-[#84cc16]'
+                                      : run.estatus === 'Exitoso'
                                       ? 'border-l-[#1e8e68]'
                                       : 'border-l-[#c94a58]'
                                   }`
@@ -819,12 +834,16 @@ export function AnalisisFiltradoView({
                             <div className="flex items-center justify-between gap-2">
                               <span
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-pill border text-[10.5px] font-semibold ${
-                                  run.estatus === 'Exitoso'
+                                  run.estatus === 'Exitoso Alerta'
+                                    ? 'bg-lime-50/80 border-lime-200 text-lime-800 dark:bg-lime-950/30 dark:border-lime-800 dark:text-lime-300'
+                                    : run.estatus === 'Exitoso'
                                     ? 'bg-emerald-50/80 border-emerald-200 text-[#187556] dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-300'
                                     : 'bg-rose-50/80 border-rose-200 text-[#b43c4b] dark:bg-rose-950/30 dark:border-rose-800 dark:text-rose-300'
                                 }`}
                               >
-                                {run.estatus === 'Exitoso' ? (
+                                {run.estatus === 'Exitoso Alerta' ? (
+<AlertTriangle className="w-3 h-3" aria-hidden="true" />
+) : run.estatus === 'Exitoso' ? (
                                   <Check className="w-3 h-3" aria-hidden="true" />
                                 ) : (
                                   <AlertCircle className="w-3 h-3" aria-hidden="true" />
@@ -990,12 +1009,16 @@ export function AnalisisFiltradoView({
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-pill border text-[11px] font-semibold ${
-                              task.estatus === 'Exitoso'
+                              task.estatus === 'Exitoso Alerta'
+                                ? 'bg-lime-50 border-lime-200 text-lime-800 dark:bg-lime-950/40 dark:border-lime-800 dark:text-lime-300'
+                                : task.estatus === 'Exitoso'
                                 ? 'bg-emerald-50 border-emerald-200 text-[#187556] dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300'
                                 : 'bg-rose-50 border-rose-200 text-[#b43c4b] dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300'
                             }`}
                           >
-                            {task.estatus === 'Exitoso' ? (
+                            {task.estatus === 'Exitoso Alerta' ? (
+<AlertTriangle className="w-3 h-3" aria-hidden="true" />
+) : task.estatus === 'Exitoso' ? (
                               <Check className="w-3 h-3" aria-hidden="true" />
                             ) : (
                               <AlertCircle className="w-3 h-3" aria-hidden="true" />
@@ -1061,7 +1084,9 @@ export function AnalisisFiltradoView({
                               isRunSelected
                                 ? 'bg-blue-100 dark:bg-sky-900/45 border-l-[3px] border-l-navy dark:border-l-dark-primary'
                                 : `bg-light-surface-container/45 dark:bg-dark-surface-container/40 hover:bg-light-surface-container/80 dark:hover:bg-dark-surface-container/60 ${
-                                    run.estatus === 'Exitoso'
+                                    run.estatus === 'Exitoso Alerta'
+                                      ? 'border-l-[3px] border-l-[#84cc16]'
+                                      : run.estatus === 'Exitoso'
                                       ? 'border-l-[3px] border-l-[#1e8e68]'
                                       : 'border-l-[3px] border-l-[#c94a58]'
                                   }`
@@ -1078,12 +1103,16 @@ export function AnalisisFiltradoView({
                             <td className="py-2 px-3 whitespace-nowrap">
                               <span
                                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-pill border text-[11px] font-semibold ${
-                                  run.estatus === 'Exitoso'
+                                  run.estatus === 'Exitoso Alerta'
+                                    ? 'bg-lime-50/70 border-lime-200 text-lime-800 dark:bg-lime-950/30 dark:border-lime-800 dark:text-lime-300'
+                                    : run.estatus === 'Exitoso'
                                     ? 'bg-emerald-50/70 border-emerald-200 text-[#187556] dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-300'
                                     : 'bg-rose-50/70 border-rose-200 text-[#b43c4b] dark:bg-rose-950/30 dark:border-rose-800 dark:text-rose-300'
                                 }`}
                               >
-                                {run.estatus === 'Exitoso' ? (
+                                {run.estatus === 'Exitoso Alerta' ? (
+<AlertTriangle className="w-3 h-3" aria-hidden="true" />
+) : run.estatus === 'Exitoso' ? (
                                   <Check className="w-3 h-3" aria-hidden="true" />
                                 ) : (
                                   <AlertCircle className="w-3 h-3" aria-hidden="true" />

@@ -5,10 +5,8 @@ import {
   DealershipAccount,
   EtlAlert,
   EtlLoad,
-  LoadEvaluation,
   NavSection,
   NewsItem,
-  NightBatch,
   StoppedCube,
   UserPreferences,
 } from '../types';
@@ -454,62 +452,6 @@ export const INITIAL_STOPPED_CUBES: StoppedCube[] = [
   },
 ];
 
-export const INITIAL_EVALUATIONS: LoadEvaluation[] = [
-  {
-    id: 'EV-01',
-    concesionario: 'Automotriz del Norte',
-    periodo: 'Semana 52 · Dic 2026',
-    puntualidad: 98,
-    integridad: 99,
-    completitud: 100,
-    estado: 'Aprobada',
-    notas: 'Cargas dentro de SLA durante los 7 días.',
-    evaluador: 'Carlos Mendoza',
-  },
-  {
-    id: 'EV-02',
-    concesionario: 'Motors Monterrey Sur',
-    periodo: 'Semana 52 · Dic 2026',
-    puntualidad: 82,
-    integridad: 96,
-    completitud: 98,
-    estado: 'Observaciones',
-    notas: 'Revisar índices en origen DMS para reducir tiempo de extracción.',
-    evaluador: 'Laura Pérez',
-  },
-  {
-    id: 'EV-03',
-    concesionario: 'Concesionaria del Valle',
-    periodo: 'Semana 52 · Dic 2026',
-    puntualidad: 71,
-    integridad: 85,
-    completitud: 76,
-    estado: 'Pendiente',
-    notas: 'En espera de rotación de credenciales ODBC.',
-    evaluador: 'Carlos Mendoza',
-  },
-  {
-    id: 'EV-04',
-    concesionario: 'Automotriz Bajío León',
-    periodo: 'Semana 52 · Dic 2026',
-    puntualidad: 95,
-    integridad: 97,
-    completitud: 99,
-    estado: 'Aprobada',
-    notas: 'Desempeño estable tras actualización del conector.',
-    evaluador: 'Laura Pérez',
-  },
-];
-
-export const INITIAL_NIGHT_BATCHES: NightBatch[] = [
-  { id: 'NOC-01', tarea: 'Extracción Ventas Nacionales', inicio: '22:00', fin: '23:18', duracionMin: 78, registros: 1420500, estado: 'Éxito' },
-  { id: 'NOC-02', tarea: 'Consolidación Inventarios', inicio: '23:20', fin: '00:44', duracionMin: 84, registros: 984200, estado: 'Éxito' },
-  { id: 'NOC-03', tarea: 'Cálculo de Comisiones y KPIs', inicio: '00:45', fin: '02:12', duracionMin: 87, registros: 642800, estado: 'Advertencia' },
-  { id: 'NOC-04', tarea: 'Actualización Cubo Posventa', inicio: '02:15', fin: '03:28', duracionMin: 73, registros: 735100, estado: 'Éxito' },
-  { id: 'NOC-05', tarea: 'Depuración Staging y Respaldo', inicio: '03:30', fin: '04:05', duracionMin: 35, registros: 318000, estado: 'Éxito' },
-  { id: 'NOC-06', tarea: 'Publicación Tableros Ejecutivos', inicio: '04:10', fin: '04:39', duracionMin: 29, registros: 124500, estado: 'Éxito' },
-];
-
 export const INITIAL_USERS: AppUser[] = [
   {
     id: 'USR-01',
@@ -519,6 +461,8 @@ export const INITIAL_USERS: AppUser[] = [
     departamento: 'Dirección de Datos',
     activo: true,
     ultimoAcceso: 'Hoy · 07:05',
+    alta: '02/03/2026',
+    cuentas: ['Bours', 'Cajeme', 'Campechana', 'Charur', 'Plasencia'],
   },
   {
     id: 'USR-02',
@@ -528,6 +472,8 @@ export const INITIAL_USERS: AppUser[] = [
     departamento: 'Operaciones ETL',
     activo: true,
     ultimoAcceso: 'Hoy · 06:52',
+    alta: '14/05/2026',
+    cuentas: ['Cajeme', 'Vanguardia', 'CHESA', 'Difrenosa', 'Grupo Rio', 'Plasencia'],
   },
   {
     id: 'USR-03',
@@ -537,6 +483,8 @@ export const INITIAL_USERS: AppUser[] = [
     departamento: 'Mesa de Servicio',
     activo: true,
     ultimoAcceso: 'Hoy · 06:40',
+    alta: '21/07/2026',
+    cuentas: ['Grupo CAR', 'HONDA TEC'],
   },
   {
     id: 'USR-04',
@@ -546,6 +494,8 @@ export const INITIAL_USERS: AppUser[] = [
     departamento: 'Calidad de Información',
     activo: true,
     ultimoAcceso: 'Ayer · 19:22',
+    alta: '09/09/2026',
+    cuentas: ['Autosur', 'PEREGRINA', 'Carmen Motors', 'GRUPO Tersa'],
   },
   {
     id: 'USR-05',
@@ -555,6 +505,8 @@ export const INITIAL_USERS: AppUser[] = [
     departamento: 'Guardia Nocturna',
     activo: false,
     ultimoAcceso: 'Hace 4 días',
+    alta: '18/10/2026',
+    cuentas: ['Chev del Rio'],
   },
 ];
 

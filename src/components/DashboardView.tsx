@@ -40,6 +40,8 @@ type StatusTab = 'estatus' | 'causas' | 'hora';
 // Calm, low-saturation institutional palette
 const COLOR_SUCCESS = '#1e8e68';
 const COLOR_FAILURE = '#c94a58';
+// «Exitoso Alerta»: lima, el mismo tono que usa el proyecto real para su punto de alerta.
+const COLOR_ALERT = '#84cc16';
 const COLOR_NAVY_LINE = '#092f87';
 const COLOR_NAVY_LINE_DARK = '#73c3f1';
 const COLOR_BAR_PRIMARY = '#1e56a0';
@@ -134,8 +136,10 @@ export function DashboardView({
 
   const snapshot = useMemo(() => getDashboardSnapshot(period, client), [period, client]);
 
-  const totalBar = snapshot.exitosoCount + snapshot.noExitosoCount || 1;
+  // «Exitoso Alerta» es cifra aparte: ni suma en Exitoso ni en No Exitoso, pero sí es parte de lo terminado.
+  const totalBar = snapshot.exitosoCount + snapshot.exitosoAlertaCount + snapshot.noExitosoCount || 1;
   const okPct = ((snapshot.exitosoCount / totalBar) * 100).toFixed(1);
+  const alertPct = ((snapshot.exitosoAlertaCount / totalBar) * 100).toFixed(1);
   const errPct = ((snapshot.noExitosoCount / totalBar) * 100).toFixed(1);
 
   const axisColor = isDark ? '#94a3b8' : '#64748b';
@@ -206,15 +210,15 @@ export function DashboardView({
               DESGLOSE POR ESTATUS
             </span>
           </div>
-          <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 sm:grid-cols-3">
+          <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 sm:grid-cols-4">
             {snapshot.statusBreakdown.map((m, idx) => (
               <KpiBlock
                 key={m.label}
                 cell={m}
                 onNavigate={onNavigate}
-                className={`${idx === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
-                  idx === 2 ? 'col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l border-light-outline dark:border-dark-outline' : ''
-                }`}
+                className={`${idx >= 1 ? 'sm:border-l border-light-outline dark:border-dark-outline' : ''} ${
+                  idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''
+                } ${idx >= 2 ? 'border-t sm:border-t-0 border-light-outline dark:border-dark-outline' : ''}`}
               />
             ))}
           </div>
@@ -328,6 +332,11 @@ export function DashboardView({
                   />
                   <div
                     className="h-full transition-all duration-300"
+                    style={{ width: `${alertPct}%`, backgroundColor: COLOR_ALERT }}
+                    title={`Exitoso Alerta: ${alertPct}%`}
+                  />
+                  <div
+                    className="h-full transition-all duration-300"
                     style={{ width: `${errPct}%`, backgroundColor: COLOR_FAILURE }}
                     title={`No exitoso: ${errPct}%`}
                   />
@@ -338,6 +347,12 @@ export function DashboardView({
                     <span className="w-2.5 h-2.5 rounded-[2px]" style={{ backgroundColor: COLOR_SUCCESS }} aria-hidden="true" />
                     <span>
                       Exitoso: <strong>{snapshot.exitosoCount.toLocaleString('es-MX')}</strong> ({okPct}%)
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <span className="w-2.5 h-2.5 rounded-[2px]" style={{ backgroundColor: COLOR_ALERT }} aria-hidden="true" />
+                    <span>
+                      Exitoso Alerta: <strong>{snapshot.exitosoAlertaCount.toLocaleString('es-MX')}</strong> ({alertPct}%)
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 tabular-nums">

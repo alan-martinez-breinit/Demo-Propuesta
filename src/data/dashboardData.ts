@@ -7,7 +7,7 @@ export interface KpiDelta {
 
 export interface KpiCell {
   label: string;
-  dot: 'red' | 'green' | 'amber' | 'neutral';
+  dot: 'red' | 'green' | 'amber' | 'neutral' | 'alert';
   value: string;
   delta?: KpiDelta;
   subText: string;
@@ -54,6 +54,8 @@ export interface DashboardSnapshot {
   rangeText: string;
   successRate: number;
   exitosoCount: number;
+  // «Exitoso Alerta»: cifra aparte de Exitoso y No Exitoso; en la tasa de éxito cuenta como cargada.
+  exitosoAlertaCount: number;
   noExitosoCount: number;
   totalTerminadas: number;
   totalCuentas: number;
@@ -92,18 +94,19 @@ export const CLIENT_OPTIONS = [
 const DIA_ANTERIOR_SNAPSHOT: DashboardSnapshot = {
   periodLabel: 'Día anterior',
   rangeText: '27 Dic 2026, 20:00 a 28 Dic 2026',
-  successRate: 80.3,
+  successRate: 80.9,
   exitosoCount: 1023,
+  exitosoAlertaCount: 37,
   noExitosoCount: 251,
-  totalTerminadas: 1023,
+  totalTerminadas: 1060,
   totalCuentas: 36,
   totalCubos: 75,
   topMetrics: [
     {
       label: 'TASA DE ÉXITO',
       dot: 'red',
-      value: '80.3%',
-      delta: { text: '↘ -3.0 pp', tone: 'bad' },
+      value: '80.9%',
+      delta: { text: '↘ -2.7 pp', tone: 'bad' },
       subText: 'sobre terminadas — ',
       linkLabel: 'ver detalle',
       linkRoute: 'analisis-filtrado',
@@ -119,10 +122,10 @@ const DIA_ANTERIOR_SNAPSHOT: DashboardSnapshot = {
     {
       label: 'TOTAL EJECUCIONES',
       dot: 'neutral',
-      value: '1,274',
-      delta: { text: '↘ -1,238 (-49.3%)', tone: 'neutral' },
+      value: '1,311',
+      delta: { text: '↘ -1,242 (-48.6%)', tone: 'neutral' },
       subText: '',
-      prevText: 'antes 2,512',
+      prevText: 'antes 2,553',
     },
     {
       label: 'CUENTAS CON FALLAS',
@@ -143,6 +146,14 @@ const DIA_ANTERIOR_SNAPSHOT: DashboardSnapshot = {
       delta: { text: '↘ -1,070 (-51.1%)', tone: 'bad' },
       subText: '',
       prevText: 'antes 2,093',
+    },
+    {
+      label: 'EXITOSO ALERTA',
+      dot: 'alert',
+      value: '37',
+      delta: { text: '↘ -4 (-9.8%)', tone: 'good' },
+      subText: '',
+      prevText: 'antes 41',
     },
     {
       label: 'NO EXITOSO',
@@ -399,8 +410,9 @@ export function getDashboardSnapshot(period: PeriodKey, client: string): Dashboa
 
   const fmt = (n: number) => Math.round(n * factor).toLocaleString('es-MX');
   const rateShift = period === '7-dias' ? 4.2 : period === '30-dias' ? 5.8 : client === 'Todos los clientes' ? 0 : -11.4;
-  const rate = Math.max(20, Math.min(99, +(80.3 + rateShift).toFixed(1)));
+  const rate = Math.max(20, Math.min(99, +(80.9 + rateShift).toFixed(1)));
   const exitoso = Math.max(1, Math.round(1023 * factor));
+  const exitosoAlerta = Math.max(1, Math.round(37 * factor));
   const noExitoso = Math.max(1, Math.round(251 * factor * (client === 'Todos los clientes' ? (period === '7-dias' ? 0.78 : period === '30-dias' ? 0.7 : 1) : 1.3)));
 
   return {
@@ -414,8 +426,9 @@ export function getDashboardSnapshot(period: PeriodKey, client: string): Dashboa
           : '27 Dic 2026, 20:00 a 28 Dic 2026',
     successRate: rate,
     exitosoCount: exitoso,
+    exitosoAlertaCount: exitosoAlerta,
     noExitosoCount: noExitoso,
-    totalTerminadas: exitoso,
+    totalTerminadas: exitoso + exitosoAlerta,
     topMetrics: [
       {
         ...DIA_ANTERIOR_SNAPSHOT.topMetrics[0],
@@ -432,7 +445,7 @@ export function getDashboardSnapshot(period: PeriodKey, client: string): Dashboa
       },
       {
         ...DIA_ANTERIOR_SNAPSHOT.topMetrics[2],
-        value: fmt(1274),
+        value: fmt(1311),
         prevText: `antes ${fmt(1405)}`,
       },
       {
@@ -442,8 +455,9 @@ export function getDashboardSnapshot(period: PeriodKey, client: string): Dashboa
     ],
     statusBreakdown: [
       { ...DIA_ANTERIOR_SNAPSHOT.statusBreakdown[0], value: exitoso.toLocaleString('es-MX') },
-      { ...DIA_ANTERIOR_SNAPSHOT.statusBreakdown[1], value: noExitoso.toLocaleString('es-MX') },
-      DIA_ANTERIOR_SNAPSHOT.statusBreakdown[2],
+      { ...DIA_ANTERIOR_SNAPSHOT.statusBreakdown[1], value: exitosoAlerta.toLocaleString('es-MX') },
+      { ...DIA_ANTERIOR_SNAPSHOT.statusBreakdown[2], value: noExitoso.toLocaleString('es-MX') },
+      DIA_ANTERIOR_SNAPSHOT.statusBreakdown[3],
     ],
     topAccounts:
       client === 'Todos los clientes'

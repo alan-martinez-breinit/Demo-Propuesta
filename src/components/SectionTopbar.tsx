@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Download, Home, Menu, Moon, RefreshCw, Sun } from 'lucide-react';
 import { RouteId } from '../types';
 
@@ -16,6 +16,8 @@ interface SectionTopbarProps {
   onNavigateHome: () => void;
   headerFilters?: React.ReactNode;
   subFilters?: React.ReactNode;
+  /** Miga extra a la derecha de «breadcrumbLabel» (p. ej. Clientes > cliente). */
+  breadcrumbTrail?: React.ReactNode;
 }
 
 function formatCountdown(seconds: number): string {
@@ -38,15 +40,33 @@ export function SectionTopbar({
   onNavigateHome,
   headerFilters,
   subFilters,
+  breadcrumbTrail,
 }: SectionTopbarProps) {
   const [countdown, setCountdown] = useState(178); // 2:58 matching screenshot
   const [refreshing, setRefreshing] = useState(false);
+  // «Pegado»: la página ya se desplazó y la barra quedó fija arriba (sticky en top 0).
+  const headerRef = useRef<HTMLElement>(null);
+  const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
       setCountdown((prev) => (prev <= 1 ? 180 : prev - 1));
     }, 1000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const checkStuck = () => {
+      const top = headerRef.current?.getBoundingClientRect().top ?? 0;
+      setStuck(window.scrollY > 0 && top <= 0);
+    };
+    checkStuck();
+    window.addEventListener('scroll', checkStuck, { passive: true });
+    window.addEventListener('resize', checkStuck);
+    return () => {
+      window.removeEventListener('scroll', checkStuck);
+      window.removeEventListener('resize', checkStuck);
+    };
   }, []);
 
   const handleRefresh = () => {
@@ -57,7 +77,12 @@ export function SectionTopbar({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-sm border-b border-light-outline dark:border-dark-outline">
+    <header
+      ref={headerRef}
+      className={`sticky top-0 z-30 backdrop-blur-sm border-b border-light-outline dark:border-dark-outline dark:bg-dark-surface/95 ${
+        stuck && !isDark ? 'bg-slate-200/95' : 'bg-light-surface/95'
+      }`}
+    >
       {/* Main Row */}
       <div className="max-w-[1680px] mx-auto px-3 sm:px-4 md:px-6 min-h-[56px] lg:min-h-[64px] py-2 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Mobile menu + Title + status */}
@@ -159,9 +184,16 @@ export function SectionTopbar({
                   <span>Dashboard</span>
                 </button>
                 <ChevronRight className="w-3 h-3 text-light-on-surface-variant/60" aria-hidden="true" />
-                <span className="font-semibold text-[#0e3d73] dark:text-dark-title">
+                <span
+                  className={
+                    breadcrumbTrail
+                      ? 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                      : 'font-semibold text-[#0e3d73] dark:text-dark-title'
+                  }
+                >
                   {breadcrumbLabel}
                 </span>
+                {breadcrumbTrail}
               </nav>
             ) : (
               <div />

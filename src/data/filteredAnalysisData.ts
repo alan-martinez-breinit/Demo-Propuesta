@@ -1,8 +1,11 @@
 import { KpiCell } from './dashboardData';
 
+// «Exitoso Alerta»: cargó bien pero el Log Stage trae fecha incorrecta. Va aparte: no suma en Exitoso ni en No exitoso.
+export type EstatusFiltrado = 'Exitoso' | 'Exitoso Alerta' | 'No exitoso';
+
 export interface TaskRun {
   id: string;
-  estatus: 'Exitoso' | 'No exitoso';
+  estatus: EstatusFiltrado;
   causaFalla: string;
   cuandoCorrio: string;
   cuandoCorrioIso?: string;
@@ -35,7 +38,7 @@ export interface IntegrationTask {
   dms?: string;
   equipo?: string;
   php?: string;
-  estatus: 'Exitoso' | 'No exitoso';
+  estatus: EstatusFiltrado;
   causaFalla: string;
   cuandoCorrio: string;
   rangoCarga: string;
@@ -49,8 +52,8 @@ export const FILTERED_TOP_METRICS: KpiCell[] = [
   {
     label: 'TASA DE ÉXITO',
     dot: 'red',
-    value: '82.1%',
-    delta: { text: '↘ -1.2 pp', tone: 'bad' },
+    value: '82.6%',
+    delta: { text: '↘ -1.1 pp', tone: 'bad' },
     subText: 'sobre terminadas — ',
     linkLabel: 'ver detalle',
     linkRoute: 'analisis-filtrado',
@@ -66,10 +69,10 @@ export const FILTERED_TOP_METRICS: KpiCell[] = [
   {
     label: 'TOTAL EJECUCIONES',
     dot: 'neutral',
-    value: '2,022',
-    delta: { text: '↘ -490 (-19.5%)', tone: 'neutral' },
+    value: '2,070',
+    delta: { text: '↘ -494 (-19.3%)', tone: 'neutral' },
     subText: '',
-    prevText: 'antes 2,512',
+    prevText: 'antes 2,564',
   },
   {
     label: 'SERVIDORES CON FALLAS',
@@ -91,6 +94,14 @@ export const FILTERED_STATUS_BREAKDOWN: KpiCell[] = [
     delta: { text: '↘ -432 (-20.6%)', tone: 'bad' },
     subText: '',
     prevText: 'antes 2,093',
+  },
+  {
+    label: 'EXITOSO ALERTA',
+    dot: 'alert',
+    value: '48',
+    delta: { text: '↘ -4 (-7.7%)', tone: 'good' },
+    subText: '',
+    prevText: 'antes 52',
   },
   {
     label: 'NO EXITOSO',
@@ -683,8 +694,8 @@ export const INTEGRATION_TASKS: IntegrationTask[] = [
     servidor: 'Kumi Gallo',
     cubo: 'Inventario Refacciones',
     erp: 'DCA TXT',
-    estatus: 'Exitoso',
-    causaFalla: '—',
+    estatus: 'Exitoso Alerta',
+    causaFalla: 'Falla Log Stage Valor de Fecha Incorrecto',
     cuandoCorrio: '28 Dic 2026 · 09:02',
     rangoCarga: '01 Dic 2026 a 28 Dic 2026',
     extraidos: 1332,
@@ -693,8 +704,8 @@ export const INTEGRATION_TASKS: IntegrationTask[] = [
     runs: [
       {
         id: 'RUN-10A',
-        estatus: 'Exitoso',
-        causaFalla: '—',
+        estatus: 'Exitoso Alerta',
+        causaFalla: 'Falla Log Stage Valor de Fecha Incorrecto',
         cuandoCorrio: '28 Dic 2026 · 09:02',
         rangoCarga: '01 Dic 2026 a 28 Dic 2026',
         extraidos: 1332,
@@ -702,7 +713,7 @@ export const INTEGRATION_TASKS: IntegrationTask[] = [
         insertados: 1332,
         duracion: '1 min 26 s',
         archivoLog: 'log_kumi_gallo_0902.txt',
-        mensaje: 'Sin errores reportados.',
+        mensaje: 'Carga correcta en BITAM; el Log Stage trae una fecha incorrecta.',
       },
     ],
   },

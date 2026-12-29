@@ -76,28 +76,6 @@ export interface StoppedCube {
   estado: 'Detenido' | 'Reanudando' | 'Activo';
 }
 
-export interface LoadEvaluation {
-  id: string;
-  concesionario: string;
-  periodo: string;
-  puntualidad: number;
-  integridad: number;
-  completitud: number;
-  estado: 'Aprobada' | 'Observaciones' | 'Pendiente';
-  notas: string;
-  evaluador: string;
-}
-
-export interface NightBatch {
-  id: string;
-  tarea: string;
-  inicio: string;
-  fin: string;
-  duracionMin: number;
-  registros: number;
-  estado: LoadStatus;
-}
-
 export interface AppUser {
   id: string;
   nombre: string;
@@ -106,6 +84,12 @@ export interface AppUser {
   departamento: string;
   activo: boolean;
   ultimoAcceso: string;
+  /** Fecha de alta, dd/mm/aaaa. */
+  alta?: string;
+  /** Vistas del menú que puede abrir; si falta, las de su rol. */
+  vistas?: RouteId[];
+  /** Cuentas de cliente que atiende. */
+  cuentas?: string[];
 }
 
 export interface DealershipAccount {
