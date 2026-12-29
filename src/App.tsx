@@ -31,6 +31,7 @@ import {
 } from './types';
 import { Sidebar } from './components/Sidebar';
 import { SectionTopbar } from './components/SectionTopbar';
+import { PerfilView } from './components/PerfilView';
 import { DashboardView } from './components/DashboardView';
 import { AnalisisFiltradoView } from './components/AnalisisFiltradoView';
 import { AlertasView } from './components/AlertasView';
@@ -78,7 +79,6 @@ import { filterUsers, useUsuariosState } from './components/usuariosState';
 import { downloadCsv } from './utils/downloadCsv';
 import {
   ConfiguracionView,
-  PerfilView,
 } from './components/RecordsAndAccountViews';
 import { LogoutScreen, Toast, WelcomeModal } from './components/Modals';
 import { formatDates } from './utils/formatDates';
@@ -116,6 +116,9 @@ function formatNowShort(): string {
   const now = new Date();
   return now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 }
+
+/** El usuario con la sesión iniciada en el demo. */
+const ID_SESION = 'USR-01';
 
 export default function App() {
   const saved = useMemo(() => loadState(), []);
@@ -417,8 +420,22 @@ export default function App() {
   const handleSaveProfile = (name: string, email: string) => {
     setUserName(name);
     setUserEmail(email);
+    setUsers((prev) => prev.map((u) => (u.id === ID_SESION ? { ...u, nombre: name, correo: email } : u)));
+    // Sus reportes siguen siendo suyos aunque cambie de correo.
+    setFeedback((prev) => prev.map((r) => (r.correo === userEmail ? { ...r, usuario: name, correo: email } : r)));
     recordAudit('Perfil', 'Actualización de datos', `Perfil actualizado para ${name}.`);
     notify('Perfil guardado correctamente.');
+  };
+
+  const handleAssignOwnClient = (nombre: string) => {
+    setUsers((prev) => prev.map((u) => (u.id === ID_SESION ? { ...u, cuentas: [...(u.cuentas ?? []), nombre] } : u)));
+    recordAudit('Perfil', 'Cliente asignado', `${nombre} quedó a cargo de ${userName}.`);
+    notify(`${nombre} se agregó a tus clientes.`);
+  };
+
+  const handleChangeOwnPassword = () => {
+    recordAudit('Perfil', 'Cambio de contraseña', 'Contraseña propia actualizada.');
+    notify('Tu contraseña se actualizó.');
   };
 
   const handleResetDemo = () => {
@@ -840,7 +857,9 @@ export default function App() {
                   ? 'Avisos que cada persona ve al entrar al sistema'
                   : activeRoute === 'reportes'
                     ? 'Lo que mandan los usuarios y quién pide ayuda para entrar'
-                    : undefined
+                    : activeRoute === 'perfil'
+                      ? 'Tu cuenta, tus clientes y tu acceso'
+                      : undefined
             }
             activeRoute={activeRoute}
             breadcrumbLabel={ROUTE_TITLES[activeRoute] || topbarTitle}
@@ -1003,7 +1022,11 @@ export default function App() {
                 userName={userName}
                 userEmail={userEmail}
                 currentRole={currentRole}
+                usuario={users.find((u) => u.id === ID_SESION)}
+                clientes={clientes}
                 onSaveProfile={handleSaveProfile}
+                onAssignClient={handleAssignOwnClient}
+                onChangePassword={handleChangeOwnPassword}
               />
             )}
 
