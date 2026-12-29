@@ -40,7 +40,14 @@ import { AnalisisFiltradoView } from './components/AnalisisFiltradoView';
 import { AlertasView } from './components/AlertasView';
 import { ComparativoView } from './components/ComparativoView';
 import { TiemposCargasView } from './components/TiemposCargasView';
-import { CubosDetenidosView } from './components/MonitoringViews';
+import {
+  CubosDetenidosFilters,
+  CubosDetenidosView,
+  CubosFilter,
+  CubosSort,
+  PARTIAL_TASKS,
+} from './components/StoppedCubesView';
+import type { AnalisisRef } from './components/StoppedCubesView';
 import { CargasNocheView, EvaluacionCargaView } from './components/EvaluationViews';
 import { CuentasView, RolesView, UsuariosView } from './components/AdminViews';
 import {
@@ -115,6 +122,10 @@ export default function App() {
   const [tiemposCubo, setTiemposCubo] = useState<string>('Todos los Cubos');
   const [tiemposFiltersOpenMobile, setTiemposFiltersOpenMobile] = useState<boolean>(false);
   const [dashboardClient, setDashboardClient] = useState<string>('Todos los clientes');
+  const [cubosFilter, setCubosFilter] = useState<CubosFilter>('todos');
+  const [cubosSort, setCubosSort] = useState<CubosSort>('impacto');
+  const [cubosQuery, setCubosQuery] = useState<string>('');
+  const [analisisPreset, setAnalisisPreset] = useState<AnalisisRef | null>(null);
 
   const [userName, setUserName] = useState<string>(saved.userName ?? 'Carlos Mendoza');
   const [userEmail, setUserEmail] = useState<string>(saved.userEmail ?? 'c.mendoza@dca-bitam.mx');
@@ -213,17 +224,6 @@ export default function App() {
     setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, estado: nextState } : a)));
     recordAudit('Alertas', 'Actualización de alerta', `${id} cambió a estado "${nextState}".`);
     notify(`Alerta ${id} marcada como ${nextState}.`);
-  };
-
-  const handleRestartCube = (id: string) => {
-    const target = stoppedCubes.find((c) => c.id === id);
-    setStoppedCubes((prev) => prev.map((c) => (c.id === id ? { ...c, estado: 'Reanudando' } : c)));
-    recordAudit('Cubos/tareas detenidos', 'Reanudación', `Se solicitó reanudar ${target?.nombre ?? id}.`);
-    notify(`Reanudando ${target?.nombre ?? id}...`);
-    window.setTimeout(() => {
-      setStoppedCubes((prev) => prev.map((c) => (c.id === id ? { ...c, estado: 'Activo' } : c)));
-      notify(`${target?.nombre ?? id} se encuentra operativo.`);
-    }, 1100);
   };
 
   const handleUpdateEvaluationStatus = (id: string, estado: LoadEvaluation['estado']) => {
@@ -460,6 +460,25 @@ export default function App() {
     setTiemposCubo('Todos los Cubos');
   };
 
+  const handleVerDetallesCubo = (ref: AnalisisRef) => {
+    setAnalisisPreset(ref);
+    setActiveRoute('analisis-filtrado');
+    notify(`Filtrado por ${ref.cuenta} · ${ref.cubo}.`);
+  };
+
+  const cubosSubFilters = (
+    <CubosDetenidosFilters
+      query={cubosQuery}
+      onQueryChange={setCubosQuery}
+      filter={cubosFilter}
+      onFilterChange={setCubosFilter}
+      sort={cubosSort}
+      onSortChange={setCubosSort}
+      cubesCount={stoppedCubes.length}
+      tasksCount={PARTIAL_TASKS.length}
+    />
+  );
+
   const tiemposSubFilters =
     activeRoute === 'tiempos-cargas' ? (
       <div className="flex flex-col gap-2 w-full xl:w-auto">
@@ -605,7 +624,7 @@ export default function App() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onNavigateHome={() => setActiveRoute('dashboard')}
           headerFilters={headerFilters}
-          subFilters={tiemposSubFilters}
+          subFilters={activeRoute === 'cubos-detenidos' ? cubosSubFilters : tiemposSubFilters}
         />
 
         {/* Main Content Container (max 1680px) */}
@@ -630,6 +649,8 @@ export default function App() {
               isDark={isDark}
               onNavigate={setActiveRoute}
               onNotify={notify}
+              initialFilter={analisisPreset}
+              onInitialFilterApplied={() => setAnalisisPreset(null)}
             />
           )}
 
@@ -655,7 +676,17 @@ export default function App() {
           )}
 
           {activeRoute === 'cubos-detenidos' && (
-            <CubosDetenidosView cubes={stoppedCubes} onRestartCube={handleRestartCube} />
+            <CubosDetenidosView
+              cubes={stoppedCubes}
+              onVerDetalles={handleVerDetallesCubo}
+              filter={cubosFilter}
+              query={cubosQuery}
+              sort={cubosSort}
+              onReset={() => {
+                setCubosFilter('todos');
+                setCubosQuery('');
+              }}
+            />
           )}
 
           {activeRoute === 'evaluacion-carga' && (

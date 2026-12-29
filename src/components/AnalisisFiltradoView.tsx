@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowUpDown,
@@ -44,11 +44,15 @@ import { TaskDetailDrawer } from './TaskDetailDrawer';
 import { TopBreakdownModal } from './TopBreakdownModal';
 import { DateField } from './DateField';
 import { ReviewLoadModal } from './ReviewLoadModal';
+import type { AnalisisRef } from './StoppedCubesView';
 
 interface AnalisisFiltradoViewProps {
   isDark: boolean;
   onNavigate: (route: RouteId) => void;
   onNotify: (msg: string) => void;
+  /** Filtro que llega de otra vista (p. ej. «Ver detalles» de Cubos/tareas detenidos). */
+  initialFilter?: AnalisisRef | null;
+  onInitialFilterApplied?: () => void;
 }
 
 const COLOR_SUCCESS = '#1e8e68';
@@ -156,13 +160,25 @@ const HOURLY_MINI = [
   { hora: '08h', exitoso: 261, noExitoso: 61 },
 ];
 
-export function AnalisisFiltradoView({ isDark, onNavigate, onNotify }: AnalisisFiltradoViewProps) {
-  // Multi-filter controls
+export function AnalisisFiltradoView({
+  isDark,
+  onNavigate,
+  onNotify,
+  initialFilter = null,
+  onInitialFilterApplied,
+}: AnalisisFiltradoViewProps) {
+  // Multi-filter controls. Si llega un filtro de otra vista, arranca ya filtrado por él.
   const [responsable, setResponsable] = useState('Todos');
-  const [cuenta, setCuenta] = useState('Todas');
-  const [servidor, setServidor] = useState('Todos');
-  const [cubo, setCubo] = useState('Todos');
-  const [tareaFilter, setTareaFilter] = useState('Todas');
+  const [cuenta, setCuenta] = useState(initialFilter?.cuenta ?? 'Todas');
+  const [servidor, setServidor] = useState(initialFilter?.servidor ?? 'Todos');
+  const [cubo, setCubo] = useState(initialFilter?.cubo ?? 'Todos');
+  const [tareaFilter, setTareaFilter] = useState(initialFilter?.tarea ?? 'Todas');
+
+  // El filtro externo solo aplica una vez: al montar la vista se limpia para que no se repita.
+  useEffect(() => {
+    if (initialFilter) onInitialFilterApplied?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [estatus, setEstatus] = useState<'Todos' | 'Exitoso' | 'No exitoso'>('Todos');
   const [fechaInicio, setFechaInicio] = useState('');
   const [fechaFin, setFechaFin] = useState('');

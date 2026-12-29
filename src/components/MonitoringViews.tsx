@@ -1,5 +1,4 @@
 import React from 'react';
-import { Play, RotateCcw } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -13,8 +12,8 @@ import {
   YAxis,
 } from 'recharts';
 import { COMPARATIVE_DATA, LOAD_DURATION_TREND } from '../data/mockData';
-import { EtlLoad, StoppedCube } from '../types';
-import { DcaCard, StatusPill } from './DcaCard';
+import { EtlLoad } from '../types';
+import { DcaCard } from './DcaCard';
 
 export function ComparativoView({ isDark }: { isDark: boolean }) {
   return (
@@ -191,69 +190,3 @@ export function TiemposCargasView({ loads, isDark }: { loads: EtlLoad[]; isDark:
   );
 }
 
-export function CubosDetenidosView({
-  cubes,
-  onRestartCube,
-}: {
-  cubes: StoppedCube[];
-  onRestartCube: (id: string) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-headline dca-fluid-title font-bold text-light-title dark:text-dark-title">
-          Cubos y Tareas Detenidos
-        </h1>
-        <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          Supervisa procesos detenidos en BITAM OLAP y reanuda su ejecución directamente.
-        </p>
-      </div>
-
-      <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-        {cubes.map((cube) => (
-          <DcaCard key={cube.id} className="p-5 flex flex-col gap-3">
-            <div className="flex items-start justify-between gap-2 pt-0.5">
-              <div className="min-w-0">
-                <p className="font-mono text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  {cube.id} · {cube.motor}
-                </p>
-                <h2 className="font-mono text-sm font-bold text-light-title dark:text-dark-title mt-0.5 truncate">
-                  {cube.nombre}
-                </h2>
-              </div>
-              <StatusPill status={cube.estado} />
-            </div>
-
-            <div className="text-sm text-light-on-surface dark:text-dark-on-surface">
-              <p className="font-semibold">{cube.concesionario}</p>
-              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                {cube.motivo}
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between pt-3 border-t border-light-outline dark:border-dark-outline text-xs">
-              <span className="font-mono text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                Desde {cube.detenidoDesde} · {cube.tiempoDetenidoMin}m
-              </span>
-              {cube.estado === 'Detenido' ? (
-                <button
-                  type="button"
-                  onClick={() => onRestartCube(cube.id)}
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-btn bg-light-primary text-white font-label text-xs font-semibold hover:bg-light-secondary transition-colors"
-                >
-                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Reanudar</span>
-                </button>
-              ) : (
-                <span className="inline-flex items-center gap-1 text-success dark:text-emerald-400 font-semibold">
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{cube.estado === 'Reanudando' ? 'Iniciando...' : 'En operación'}</span>
-                </span>
-              )}
-            </div>
-          </DcaCard>
-        ))}
-      </div>
-    </div>
-  );
-}
