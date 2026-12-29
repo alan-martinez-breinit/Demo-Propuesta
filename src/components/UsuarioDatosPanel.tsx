@@ -1,9 +1,10 @@
-import React, { useRef, useState } from 'react';
-import { CircleAlert, Eye, EyeOff, KeyRound } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { USER_ROLES } from '../data/rolesData';
+import { Campo, FilaInterruptor, describe } from './modalShared';
 import { useVistasDeRol } from './rolesContext';
 import type { UserRole } from '../types';
-import { HELP_CLASS, INPUT_CLASS, LABEL_CLASS, SECONDARY_BUTTON_CLASS, TEXT_BUTTON_CLASS, FOCUS_RING } from './usuarioEditStyles';
+import { HELP_CLASS, INPUT_CLASS, LABEL_CLASS, SECONDARY_BUTTON_CLASS, TEXT_BUTTON_CLASS } from './usuarioEditStyles';
 
 export interface DatosUsuario {
   nombre: string;
@@ -13,42 +14,6 @@ export interface DatosUsuario {
 }
 
 export type ErroresDatos = Partial<Record<'nombre' | 'correo' | 'password', string>>;
-
-const describe = (...ids: (string | false | undefined)[]) => ids.filter(Boolean).join(' ') || undefined;
-
-function Campo({
-  id,
-  label,
-  ayuda,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  ayuda?: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className={LABEL_CLASS}>
-        {label}
-      </label>
-      {children}
-      {ayuda && (
-        <p id={`${id}-ayuda`} className={HELP_CLASS}>
-          {ayuda}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} className="flex items-center gap-1.5 text-xs font-semibold text-error dark:text-rose-300">
-          <CircleAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function UsuarioDatosPanel({
   datos,
@@ -174,35 +139,13 @@ export function UsuarioDatosPanel({
         </Campo>
       )}
 
-      <div className="flex items-center justify-between gap-3 p-3 rounded-input border border-light-outline dark:border-dark-outline">
-        <div>
-          <span id="usuario-activo-titulo" className={LABEL_CLASS}>
-            Cuenta activa
-          </span>
-          <p id="usuario-activo-ayuda" className={HELP_CLASS}>
-            {datos.activo ? 'Puede iniciar sesión.' : 'No puede iniciar sesión.'}
-          </p>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <span aria-hidden="true" className="w-6 text-right text-xs font-semibold">
-            {datos.activo ? 'Sí' : 'No'}
-          </span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={datos.activo}
-            aria-labelledby="usuario-activo-titulo"
-            aria-describedby="usuario-activo-ayuda"
-            onClick={() => onChange({ activo: !datos.activo })}
-            className={`relative h-7 w-12 rounded-pill transition-colors ${datos.activo ? 'bg-success' : 'bg-slate-500'} ${FOCUS_RING}`}
-          >
-            <span
-              aria-hidden="true"
-              className={`absolute top-1 left-1 h-5 w-5 rounded-pill bg-white transition-transform ${datos.activo ? 'translate-x-5' : ''}`}
-            />
-          </button>
-        </div>
-      </div>
+      <FilaInterruptor
+        id="usuario-activo"
+        titulo="Cuenta activa"
+        detalle={datos.activo ? 'Puede iniciar sesión.' : 'No puede iniciar sesión.'}
+        encendido={datos.activo}
+        onToggle={() => onChange({ activo: !datos.activo })}
+      />
     </div>
   );
 }

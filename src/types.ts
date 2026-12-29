@@ -101,16 +101,19 @@ export interface AppUser {
   cuentas?: string[];
 }
 
-export interface DealershipAccount {
+export interface ClientAccount {
   id: string;
-  codigo: string;
   nombre: string;
-  grupo: string;
-  region: 'Norte' | 'Centro' | 'Bajío' | 'Occidente' | 'Sur';
-  conector: string;
-  estado: 'Conectado' | 'Intermitente' | 'Sin conexión';
-  ultimaSincronizacion: string;
-  cubosActivos: number;
+  /** Cuenta (correo) con la que BITAM nombra al cliente; '' si no tiene. */
+  correo: string;
+  top: 1 | 2 | 3;
+  activo: boolean;
+  dms: string[];
+  dmsSuspendidos: string[];
+  erpSuspendidos: string[];
+  tareasInactivas: number[];
+  /** Genera el catálogo de ejemplo; los clientes nuevos no tienen. */
+  semilla?: number;
 }
 
 export interface AuditEntry {

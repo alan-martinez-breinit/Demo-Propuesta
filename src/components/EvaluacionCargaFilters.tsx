@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import { ALL_DMS, ALL_RESPONSABLES, EVAL_CLIENTS } from '../data/evaluacionCargaData';
 import { DateField } from './DateField';
 import type { CubesMode, EvaluacionCargaState, EvaluacionFilters } from './evaluacionCargaState';
@@ -32,6 +32,8 @@ export function CompactMultiFilter({
   selected,
   onChange,
   width,
+  searchPlaceholder,
+  searchText = (option) => option,
 }: {
   label: string;
   allLabel: string;
@@ -39,9 +41,22 @@ export function CompactMultiFilter({
   selected: string[];
   onChange: (next: string[]) => void;
   width: string;
+  /** Con él aparecen el buscador y el botón para volver a todas las opciones. */
+  searchPlaceholder?: string;
+  /** Texto en el que se busca cada opción. */
+  searchText?: (option: string) => string;
 }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const needle = query.trim().toLowerCase();
+  const visible = needle ? options.filter((option) => searchText(option).toLowerCase().includes(needle)) : options;
+
+  // Al cerrar se olvida lo buscado.
+  useEffect(() => {
+    if (!open) setQuery('');
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -60,9 +75,18 @@ export function CompactMultiFilter({
   }
 
   return (
-    <div ref={wrapRef} className={`relative flex flex-col gap-1 min-w-0 w-full ${width}`}>
+    <div
+      ref={wrapRef}
+      className={`relative flex flex-col gap-1 min-w-0 w-full ${width}`}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !open) return;
+        event.preventDefault();
+        setOpen(false);
+        buttonRef.current?.focus();
+      }}
+    >
       <span className={LABEL_CLASS}>{label}</span>
-      <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((value) => !value)} className={CONTROL_CLASS}>
+      <button ref={buttonRef} type="button" aria-label={`${label}: ${summary}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((value) => !value)} className={CONTROL_CLASS}>
         <span className="truncate">{summary}</span>
         <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
@@ -70,9 +94,32 @@ export function CompactMultiFilter({
         <div
           role="group"
           aria-label={label}
-          className="absolute left-0 top-full mt-1 z-40 w-60 max-h-72 overflow-y-auto rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface shadow-lg py-1"
+          className={`absolute left-0 top-full mt-1 z-40 ${searchPlaceholder ? 'w-64' : 'w-60'} max-h-72 overflow-y-auto rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface shadow-lg py-1`}
         >
-          {options.map((option) => (
+          {searchPlaceholder && (
+            <div className="sticky -top-1 -mt-1 z-10 bg-light-surface dark:bg-dark-surface border-b border-light-outline dark:border-dark-outline">
+              <div className="relative p-2 pb-1">
+                <Search className="w-3.5 h-3.5 text-light-on-surface-variant absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label={searchPlaceholder}
+                  placeholder={searchPlaceholder}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  className="w-full min-h-[30px] pl-7 pr-2 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-[11.5px] font-medium text-light-title dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => onChange([])}
+                className="w-full min-h-[30px] px-3 text-left text-xs font-semibold text-light-primary dark:text-dark-title hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+              >
+                {allLabel}
+              </button>
+            </div>
+          )}
+          {visible.length === 0 && <p className="px-3 py-2 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Sin coincidencias.</p>}
+          {visible.map((option) => (
             <label
               key={option}
               className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-light-title dark:text-dark-title cursor-pointer hover:bg-light-surface-container dark:hover:bg-dark-surface-container"

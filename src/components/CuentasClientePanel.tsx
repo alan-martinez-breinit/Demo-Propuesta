@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { CUENTAS_CLIENTE } from '../data/usuariosData';
+import { useNombresClientes } from './clientesContext';
 import { CHECKBOX_CLASS, CHECK_ROW_CLASS, HELP_CLASS, INPUT_CLASS, TEXT_BUTTON_CLASS } from './usuarioEditStyles';
 
 /** Cuentas de cliente que atiende el usuario. Es una pestaña de «Editar usuario»: nada cambia hasta guardar. */
 export function CuentasClientePanel({ marcadas, onChange }: { marcadas: string[]; onChange: (cuentas: string[]) => void }) {
+  const clientes = useNombresClientes();
   const [busqueda, setBusqueda] = useState('');
   // Foto de las vinculadas al activar el filtro: así una cuenta no desaparece (ni pierde el foco) al desmarcarla.
   const [soloEstas, setSoloEstas] = useState<string[] | null>(null);
 
   const query = busqueda.trim().toLowerCase();
-  const visibles = CUENTAS_CLIENTE.filter(
+  const visibles = clientes.filter(
     (cuenta) => cuenta.toLowerCase().includes(query) && (!soloEstas || soloEstas.includes(cuenta)),
   );
 
@@ -55,7 +56,7 @@ export function CuentasClientePanel({ marcadas, onChange }: { marcadas: string[]
       </div>
 
       <p className={HELP_CLASS} aria-live="polite">
-        {marcadas.length} de {CUENTAS_CLIENTE.length} vinculadas · {visibles.length} en la lista
+        {marcadas.length} de {clientes.length} vinculadas · {visibles.length} en la lista
       </p>
 
       {visibles.length === 0 ? (

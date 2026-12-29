@@ -2,7 +2,6 @@ import {
   AppUser,
   AuditEntry,
   BugReport,
-  DealershipAccount,
   EtlAlert,
   EtlLoad,
   NavSection,
@@ -145,7 +144,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   'cargas-noche': 'Cargas de Noche',
   usuarios: 'Gestión de Usuarios',
   roles: 'Roles y Permisos',
-  cuentas: 'Cuentas de Concesionarios',
+  cuentas: 'Cuentas',
   bitacora: 'Bitácora de Actividad',
   noticias: 'Noticias y Avisos',
   reportes: 'Reportes de Incidencias',
@@ -492,16 +491,6 @@ export const INITIAL_USERS: AppUser[] = [
     alta: '18/10/2026',
     cuentas: ['Chev del Rio'],
   },
-];
-
-export const INITIAL_ACCOUNTS: DealershipAccount[] = [
-  { id: 'CTA-01', codigo: 'BIT-101', nombre: 'Automotriz del Norte', grupo: 'Grupo Norte', region: 'Norte', conector: 'ODBC SQL Server', estado: 'Conectado', ultimaSincronizacion: '06:42:18', cubosActivos: 6 },
-  { id: 'CTA-02', codigo: 'BIT-104', nombre: 'Motors Monterrey Sur', grupo: 'Grupo Regio', region: 'Norte', conector: 'API REST DMS', estado: 'Conectado', ultimaSincronizacion: '06:58:44', cubosActivos: 5 },
-  { id: 'CTA-03', codigo: 'BIT-108', nombre: 'Concesionaria del Valle', grupo: 'Grupo Central', region: 'Centro', conector: 'ODBC SQL Server', estado: 'Sin conexión', ultimaSincronizacion: 'Ayer · 06:41', cubosActivos: 4 },
-  { id: 'CTA-04', codigo: 'BIT-112', nombre: 'Automotriz Bajío León', grupo: 'Grupo Bajío', region: 'Bajío', conector: 'SFTP + ETL', estado: 'Conectado', ultimaSincronizacion: '06:47:02', cubosActivos: 6 },
-  { id: 'CTA-05', codigo: 'BIT-119', nombre: 'Autos Guadalajara Centro', grupo: 'Grupo Occidente', region: 'Occidente', conector: 'API REST DMS', estado: 'Conectado', ultimaSincronizacion: '06:55:12', cubosActivos: 5 },
-  { id: 'CTA-06', codigo: 'BIT-125', nombre: 'Distribuidora Mérida', grupo: 'Grupo Sureste', region: 'Sur', conector: 'ODBC SQL Server', estado: 'Intermitente', ultimaSincronizacion: '06:18:10', cubosActivos: 4 },
-  { id: 'CTA-07', codigo: 'BIT-131', nombre: 'Península Cancún Motors', grupo: 'Grupo Sureste', region: 'Sur', conector: 'VPN Túnel IPSec', estado: 'Sin conexión', ultimaSincronizacion: '06:39:42', cubosActivos: 3 },
 ];
 
 export const INITIAL_AUDIT_LOG: AuditEntry[] = [

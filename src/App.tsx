@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import {
   DEFAULT_PREFERENCES,
-  INITIAL_ACCOUNTS,
   INITIAL_ALERTS,
   INITIAL_AUDIT_LOG,
   INITIAL_ETL_LOADS,
@@ -26,6 +25,7 @@ import {
   RouteId,
   StoppedCube,
   UserPreferences,
+  ClientAccount,
   UserRole,
   VistasPorRol,
 } from './types';
@@ -50,7 +50,11 @@ import { EvaluacionCargaFilters } from './components/EvaluacionCargaFilters';
 import { useEvaluacionCargaState } from './components/evaluacionCargaState';
 import { CargasNocheFilters } from './components/CargasNocheFilters';
 import { useCargasNocheState } from './components/cargasNocheState';
-import { CuentasView } from './components/AdminViews';
+import { CuentasView } from './components/CuentasView';
+import { CatalogoBreadcrumb, CuentasFilters, TareasFilters } from './components/CuentasFilters';
+import { filterClientes, useCuentasState } from './components/cuentasState';
+import { NombresClientesContext } from './components/clientesContext';
+import { INITIAL_CLIENTES } from './data/cuentasData';
 import { RolesView } from './components/RolesView';
 import { VistasDeRolContext } from './components/rolesContext';
 import { USER_ROLES, VISTAS_POR_ROL_INICIAL, puedeVer } from './data/rolesData';
@@ -80,6 +84,7 @@ interface PersistedState {
   alerts: EtlAlert[];
   stoppedCubes: StoppedCube[];
   users: AppUser[];
+  clientes: ClientAccount[];
   auditLog: AuditEntry[];
   news: NewsItem[];
   reports: BugReport[];
@@ -145,6 +150,10 @@ export default function App() {
     }) ?? INITIAL_USERS,
   );
   const usuarios = useUsuariosState();
+  const [clientes, setClientes] = useState<ClientAccount[]>(saved.clientes ?? INITIAL_CLIENTES);
+  const cuentas = useCuentasState();
+  const nombresClientes = useMemo(() => clientes.map((c) => c.nombre), [clientes]);
+  const clienteEnCatalogo = clientes.find((c) => c.id === cuentas.catalogoDe);
   const [auditLog, setAuditLog] = useState<AuditEntry[]>(saved.auditLog ?? INITIAL_AUDIT_LOG);
   const [news, setNews] = useState<NewsItem[]>(saved.news ?? INITIAL_NEWS);
   const [reports, setReports] = useState<BugReport[]>(saved.reports ?? INITIAL_REPORTS);
@@ -164,6 +173,7 @@ export default function App() {
       alerts,
       stoppedCubes,
       users,
+      clientes,
       auditLog,
       news,
       reports,
@@ -183,6 +193,7 @@ export default function App() {
     alerts,
     stoppedCubes,
     users,
+    clientes,
     auditLog,
     news,
     reports,
@@ -223,6 +234,43 @@ export default function App() {
     setVistasPorRol((prev) => ({ ...prev, [rol]: vistas }));
     recordAudit('Roles', 'Cambio de vistas', `${rol} quedó con ${vistas.length} vistas.`);
     notify(`Vistas de ${rol} guardadas.`);
+  };
+
+  const handleSaveClient = (cliente: ClientAccount, desvinculados: string[]) => {
+    const anterior = clientes.find((c) => c.id === cliente.id)?.nombre ?? cliente.nombre;
+    setClientes((prev) => prev.map((c) => (c.id === cliente.id ? cliente : c)));
+    // Los usuarios guardan el nombre del cliente: se desvincula o se renombra con él.
+    setUsers((prev) =>
+      prev.map((u) => {
+        if (!u.cuentas?.includes(anterior)) return u;
+        const cuentas = desvinculados.includes(u.id)
+          ? u.cuentas.filter((n) => n !== anterior)
+          : u.cuentas.map((n) => (n === anterior ? cliente.nombre : n));
+        return { ...u, cuentas };
+      }),
+    );
+    recordAudit('Cuentas', 'Edición de cliente', `Actualizado ${cliente.nombre}.`);
+    notify('Cuenta actualizada.');
+  };
+
+  const handleCreateClient = (nuevo: Pick<ClientAccount, 'nombre' | 'correo' | 'top' | 'activo'>) => {
+    setClientes((prev) => [
+      ...prev,
+      { ...nuevo, id: `CLI-${Date.now()}`, dms: ['BPRO', 'MYSQL', 'TXT'], dmsSuspendidos: [], erpSuspendidos: [], tareasInactivas: [] },
+    ]);
+    recordAudit('Cuentas', 'Alta de cliente', `Registrado ${nuevo.nombre}.`);
+    notify(`Cliente ${nuevo.nombre} creado.`);
+  };
+
+  const handleToggleClient = (id: string) => {
+    const cliente = clientes.find((c) => c.id === id);
+    if (!cliente) return;
+    setClientes((prev) => prev.map((c) => (c.id === id ? { ...c, activo: !c.activo } : c)));
+    recordAudit('Cuentas', cliente.activo ? 'Cliente suspendido' : 'Cliente reactivado', cliente.nombre);
+  };
+
+  const handleSetTareasInactivas = (id: string, tareasInactivas: number[]) => {
+    setClientes((prev) => prev.map((c) => (c.id === id ? { ...c, tareasInactivas } : c)));
   };
 
   const handleRefresh = () => {
@@ -303,6 +351,8 @@ export default function App() {
     setAlerts(INITIAL_ALERTS);
     setStoppedCubes(INITIAL_STOPPED_CUBES);
     setUsers(INITIAL_USERS);
+    setClientes(INITIAL_CLIENTES);
+    cuentas.cerrarCatalogo();
     setAuditLog(INITIAL_AUDIT_LOG);
     setNews(INITIAL_NEWS);
     setReports(INITIAL_REPORTS);
@@ -335,7 +385,9 @@ export default function App() {
       ? 'Dashboard ETL'
       : activeRoute === 'analisis-filtrado'
         ? 'Análisis Filtrado ETL'
-        : ROUTE_TITLES[activeRoute] || 'DCA';
+        : activeRoute === 'cuentas' && clienteEnCatalogo
+          ? 'Catálogo de tareas'
+          : ROUTE_TITLES[activeRoute] || 'DCA';
 
   const handleGlobalExport =
     activeRoute === 'dashboard' || activeRoute === 'analisis-filtrado'
@@ -362,6 +414,23 @@ export default function App() {
           URL.revokeObjectURL(url);
           notify(`Excel (${activeRoute}) descargado correctamente.`);
         }
+      : activeRoute === 'cuentas'
+        ? () => {
+            downloadCsv('cuentas.csv', [
+              ['Cliente', 'Cuenta BITAM', 'Estatus', 'Top', 'Responsables'],
+              ...filterClientes(clientes, cuentas.filters).map((c) => [
+                c.nombre,
+                c.correo,
+                c.activo ? 'Activo' : 'Suspendido',
+                `Top ${c.top}`,
+                users
+                  .filter((u) => u.cuentas?.includes(c.nombre))
+                  .map((u) => u.nombre)
+                  .join(', '),
+              ]),
+            ]);
+            notify('Excel de cuentas descargado correctamente.');
+          }
       : activeRoute === 'usuarios'
         ? () => {
             downloadCsv('usuarios.csv', [
@@ -605,10 +674,15 @@ export default function App() {
 
   return (
     <VistasDeRolContext.Provider value={vistasDeRol}>
+    <NombresClientesContext.Provider value={nombresClientes}>
       <div className="min-h-screen flex flex-col lg:flex-row bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background">
         <Sidebar
           activeRoute={activeRoute}
-          onSelectRoute={setActiveRoute}
+          onSelectRoute={(ruta) => {
+            // Volver a «Cuentas» desde el menú siempre muestra la lista.
+            if (ruta === 'cuentas') cuentas.cerrarCatalogo();
+            setActiveRoute(ruta);
+          }}
           currentRole={currentRole}
           collapsed={sidebarCollapsed}
           onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
@@ -637,6 +711,8 @@ export default function App() {
             breadcrumbTrail={
               activeRoute === 'evaluacion-carga' && evaluacionCarga.openClient ? (
                 <EvaluacionCargaBreadcrumb state={evaluacionCarga} />
+              ) : activeRoute === 'cuentas' && clienteEnCatalogo ? (
+                <CatalogoBreadcrumb cliente={clienteEnCatalogo} onVolver={cuentas.cerrarCatalogo} />
               ) : undefined
             }
             subFilters={
@@ -648,7 +724,11 @@ export default function App() {
                     ? cargasNocheSubFilters
                     : activeRoute === 'usuarios'
                       ? <UsuariosFilters state={usuarios} />
-                      : tiemposSubFilters
+                      : activeRoute === 'cuentas'
+                        ? clienteEnCatalogo
+                          ? <TareasFilters state={cuentas} cliente={clienteEnCatalogo} />
+                          : <CuentasFilters state={cuentas} clientes={clientes} />
+                        : tiemposSubFilters
             }
           />
 
@@ -738,7 +818,16 @@ export default function App() {
             )}
 
             {activeRoute === 'cuentas' && (
-              <CuentasView accounts={INITIAL_ACCOUNTS} onNotify={notify} />
+              <CuentasView
+                clientes={clientes}
+                users={users}
+                state={cuentas}
+                onSaveClient={handleSaveClient}
+                onCreateClient={handleCreateClient}
+                onToggleClient={handleToggleClient}
+                onSetTareasInactivas={handleSetTareasInactivas}
+                onNotify={notify}
+              />
             )}
 
             {activeRoute === 'bitacora' && <BitacoraView entries={auditLog} />}
@@ -785,6 +874,7 @@ export default function App() {
 
         <Toast message={toast} onDismiss={() => setToast(null)} />
       </div>
+    </NombresClientesContext.Provider>
     </VistasDeRolContext.Provider>
   );
 }
