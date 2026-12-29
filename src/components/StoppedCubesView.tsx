@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, ChevronDown, Eye, Search } from 'lucide-react';
+import { ArrowUpDown, AlertTriangle, ChevronDown, Eye, Search } from 'lucide-react';
 import { StoppedCube } from '../types';
 import { DcaCard } from './DcaCard';
 
@@ -114,12 +114,12 @@ function Kpi({
         : 'text-light-title dark:text-dark-title';
   return (
     <DcaCard className="px-3.5 py-2.5 flex flex-col gap-1 min-w-0">
-      <span className="font-label text-[10px] font-semibold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+      <span className="font-label text-[10px] font-semibold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant sm:truncate">
         {label}
       </span>
-      <div className="flex items-baseline gap-2 min-w-0">
-        <span className={`font-mono text-lg font-bold tabular-nums leading-none ${valueClass}`}>{value}</span>
-        <span className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">{sub}</span>
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-2 min-w-0">
+        <span className={`whitespace-nowrap font-mono text-lg font-bold tabular-nums leading-none ${valueClass}`}>{value}</span>
+        <span className="text-[11px] leading-snug text-light-on-surface-variant dark:text-dark-on-surface-variant sm:truncate max-sm:[overflow-wrap:anywhere]">{sub}</span>
       </div>
     </DcaCard>
   );
@@ -145,15 +145,23 @@ export function CubosDetenidosFilters({
   cubesCount: number;
   tasksCount: number;
 }) {
-  const filterOptions: { id: CubosFilter; label: string; count: number }[] = [
-    { id: 'todos', label: 'Todos', count: cubesCount + tasksCount },
-    { id: 'cubos', label: 'Cubos detenidos', count: cubesCount },
-    { id: 'tareas', label: 'Tareas con ritmo bajo', count: tasksCount },
+  // En el teléfono cada tipo es un botón con su cifra arriba, en el color que tiene en el resumen.
+  const filterOptions: { id: CubosFilter; label: string; short: string; count: number; tone: string }[] = [
+    { id: 'todos', label: 'Todos', short: 'Todos', count: cubesCount + tasksCount, tone: 'max-sm:text-light-title dark:max-sm:text-dark-title' },
+    { id: 'cubos', label: 'Cubos detenidos', short: 'Cubos detenidos', count: cubesCount, tone: 'max-sm:text-[#b43c4b] dark:max-sm:text-rose-300' },
+    { id: 'tareas', label: 'Tareas con ritmo bajo', short: 'Ritmo bajo', count: tasksCount, tone: 'max-sm:text-amber-700 dark:max-sm:text-amber-300' },
   ];
+  const sortOptions = (
+    <>
+      <option value="impacto">Mayor tiempo</option>
+      <option value="nombre">Nombre (A–Z)</option>
+    </>
+  );
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full xl:w-auto">
-      <div className="relative w-full sm:w-60 xl:w-64 min-w-0">
+    <div className="flex flex-col md:flex-row md:items-center gap-2 w-full xl:w-auto">
+      <div className="flex gap-2 w-full md:w-auto md:flex-1 xl:flex-none xl:w-64 min-w-0">
+      <div className="relative flex-1 min-w-0">
         <Search className="w-3.5 h-3.5 text-light-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
         <input
           type="search"
@@ -161,12 +169,24 @@ export function CubosDetenidosFilters({
           onChange={(e) => onQueryChange(e.target.value)}
           aria-label="Buscar cliente, cubo o tarea"
           placeholder="Buscar cliente, cubo o tarea…"
-          className="w-full min-h-[32px] pl-8 pr-3 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs focus:outline-none focus:ring-2 focus:ring-focus-ring"
+          className="w-full min-h-11 sm:min-h-[32px] pl-8 pr-3 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-sm sm:text-xs text-ellipsis placeholder:text-xs focus:outline-none focus:ring-2 focus:ring-focus-ring"
         />
       </div>
+        <div className="relative shrink-0 sm:hidden">
+          <ArrowUpDown className="w-3.5 h-3.5 text-light-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+          <select
+            aria-label="Ordenar"
+            value={sort}
+            onChange={(e) => onSortChange(e.target.value as CubosSort)}
+            className="w-34 min-h-11 pl-7 pr-1 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs font-semibold text-light-title dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer"
+          >
+            {sortOptions}
+          </select>
+        </div>
+      </div>
 
-      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0 w-full sm:w-auto">
-        <div role="group" aria-label="Filtrar por tipo" className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto p-0.5 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline shrink-0">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap md:flex-nowrap sm:items-center gap-2 min-w-0 w-full sm:w-auto">
+        <div role="group" aria-label="Filtrar por tipo" className="grid grid-cols-3 gap-1.5 sm:gap-0 sm:inline-flex w-full sm:w-auto sm:p-0.5 sm:rounded-btn sm:bg-light-surface-container sm:dark:bg-dark-surface-container sm:border border-light-outline dark:border-dark-outline shrink-0">
           {filterOptions.map((opt) => {
             const active = filter === opt.id;
             return (
@@ -174,29 +194,36 @@ export function CubosDetenidosFilters({
                 key={opt.id}
                 type="button"
                 aria-pressed={active}
+                aria-label={`${opt.label}: ${opt.count}`}
                 onClick={() => onFilterChange(opt.id)}
-                className={`inline-flex flex-wrap items-center justify-center gap-x-1 px-1.5 sm:px-2.5 py-1 min-h-[26px] rounded-[6px] font-label text-[11px] font-semibold text-center leading-tight sm:whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                className={`flex flex-col sm:flex-row items-center justify-center gap-x-1 gap-y-0.5 px-1.5 sm:px-2.5 py-1.5 sm:py-1 min-h-14 sm:min-h-[26px] rounded-input sm:rounded-[6px] border sm:border-0 font-label text-[11px] font-semibold text-center leading-tight sm:whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   active
-                    ? 'bg-light-primary text-white shadow-sm'
-                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-title dark:hover:text-dark-title'
+                    ? 'bg-light-primary border-light-primary text-white shadow-sm'
+                    : 'max-sm:bg-light-surface dark:max-sm:bg-dark-surface border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-title dark:hover:text-dark-title'
                 }`}
               >
-                {opt.label}
-                <span className={`font-mono tabular-nums ${active ? 'text-white/85' : 'text-light-on-surface-variant'}`}>{opt.count}</span>
+                <span className="max-sm:hidden">{opt.label}</span>
+                <span
+                  className={`font-mono tabular-nums max-sm:order-first max-sm:text-lg max-sm:font-bold max-sm:leading-none ${
+                    active ? 'text-white/85 max-sm:text-white' : `text-light-on-surface-variant ${opt.tone}`
+                  }`}
+                >
+                  {opt.count}
+                </span>
+                <span className="sm:hidden">{opt.short}</span>
               </button>
             );
           })}
         </div>
 
-        <label className="flex sm:inline-flex items-center justify-between sm:justify-start gap-1.5 w-full sm:w-auto text-[11px] font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+        <label className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
           Ordenar
           <select
             value={sort}
             onChange={(e) => onSortChange(e.target.value as CubosSort)}
             className="min-h-[32px] pl-2 pr-6 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-[11px] font-semibold text-light-title dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer"
           >
-            <option value="impacto">Mayor tiempo</option>
-            <option value="nombre">Nombre (A–Z)</option>
+            {sortOptions}
           </select>
         </label>
       </div>
@@ -334,7 +361,7 @@ export function CubosDetenidosView({
     }
   };
 
-  // Piezas de un cubo que se usan igual en la tabla (desde sm) y en la tarjeta (móvil).
+  // Piezas de un cubo que se usan igual en la tabla (desde md) y en la tarjeta.
   const renderEstado = (r: CuboRow) =>
     r.stopped ? (
       r.stopped.estado === 'Detenido' ? (
@@ -358,7 +385,7 @@ export function CubosDetenidosView({
         type="button"
         aria-expanded={tareasOpen.has(r.key)}
         onClick={() => toggleTareas(r.key)}
-        className="inline-flex items-center gap-1.5 min-h-[28px] text-sm text-light-title dark:text-dark-title hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap min-h-11 md:min-h-[28px] text-sm text-light-title dark:text-dark-title hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
       >
         <span className="font-mono tabular-nums">
           {r.tareas.length} de {r.totalTareas}
@@ -376,7 +403,7 @@ export function CubosDetenidosView({
       type="button"
       onClick={() => onVerDetalles(ANALISIS_POR_CUBO[r.nombre])}
       aria-label={`Ver detalles de ${r.nombre} en Análisis Filtrado`}
-      className={`${fullWidth ? 'flex w-full' : 'inline-flex'} items-center justify-center gap-1.5 min-h-[34px] px-3 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-title dark:text-dark-title font-label text-xs font-semibold hover:border-light-primary hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
+      className={`${fullWidth ? 'flex w-full min-h-11' : 'inline-flex min-h-[34px]'} items-center justify-center gap-1.5 whitespace-nowrap px-3 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-title dark:text-dark-title font-label text-xs font-semibold hover:border-light-primary hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
     >
       <Eye className="w-3.5 h-3.5" aria-hidden="true" />
       Ver detalles
@@ -389,7 +416,7 @@ export function CubosDetenidosView({
       type="button"
       onClick={() => onVerDetalles(ANALISIS_POR_CUBO[r.nombre])}
       aria-label={`Ver detalles de la tarea ${t.nombre} en Análisis Filtrado`}
-      className="inline-flex items-center justify-center gap-1.5 min-h-[30px] px-2.5 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-title dark:text-dark-title font-label text-xs font-semibold hover:border-light-primary hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-11 md:min-h-[30px] px-2.5 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-title dark:text-dark-title font-label text-xs font-semibold hover:border-light-primary hover:text-light-primary dark:hover:text-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
     >
       <Eye className="w-3.5 h-3.5" aria-hidden="true" />
       Ver detalles
@@ -399,7 +426,7 @@ export function CubosDetenidosView({
   const renderTareasList = (r: CuboRow) => (
     <ul className="divide-y divide-light-outline dark:divide-dark-outline">
       {r.tareas.map((t) => (
-        <li key={t.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+        <li key={t.id} className="py-2.5 flex flex-col gap-1.5">
           <div className="min-w-0 flex-1">
             <p className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
               {t.id} · {t.motor}
@@ -407,7 +434,7 @@ export function CubosDetenidosView({
             <p className="text-sm font-semibold text-light-title dark:text-dark-title">{t.nombre}</p>
             <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">{t.motivo}</p>
           </div>
-          <div className="flex flex-col items-start sm:items-end gap-1.5 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
               Desde {t.desdeHora} · {t.minutos} min
             </span>
@@ -530,14 +557,14 @@ export function CubosDetenidosView({
 
                 {isOpen && (
                   <div id={detailId} className="bg-light-surface-container/35 dark:bg-dark-surface-container/25 px-5 py-3">
-                    {/* Móvil: cada cubo es una tarjeta. La tabla solo se ve desde sm, porque en 350 px sus cuatro columnas no caben. */}
-                    <ul className="sm:hidden flex flex-col gap-2.5">
+                    {/* Bajo md cada cubo es una tarjeta, porque las cuatro columnas de la tabla no caben. */}
+                    <ul className="md:hidden flex flex-col gap-2.5">
                       {g.rows.map((r) => (
                         <li
                           key={r.key}
                           className="rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-3.5 flex flex-col gap-3"
                         >
-                          <div className="flex items-start justify-between gap-3">
+                          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
                             <div className="min-w-0">
                               <p className="font-mono text-sm font-bold text-light-title dark:text-dark-title break-all">{r.nombre}</p>
                               <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
@@ -560,14 +587,14 @@ export function CubosDetenidosView({
                       ))}
                     </ul>
 
-                    <div className="hidden sm:block overflow-x-auto rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface">
+                    <div className="hidden md:block overflow-x-auto rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface">
                       <table className="w-full min-w-[620px] text-sm">
                         <thead>
                           <tr className="border-b border-light-outline dark:border-dark-outline text-left text-[11px] font-label font-semibold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                            <th scope="col" className="px-4 py-2.5 font-semibold">Cubo</th>
-                            <th scope="col" className="px-4 py-2.5 font-semibold">Estado</th>
-                            <th scope="col" className="px-4 py-2.5 font-semibold">Tareas afectadas</th>
-                            <th scope="col" className="px-4 py-2.5 font-semibold text-right">Acción</th>
+                            <th scope="col" className="px-2.5 xl:px-4 py-2.5 font-semibold">Cubo</th>
+                            <th scope="col" className="px-2.5 xl:px-4 py-2.5 font-semibold">Estado</th>
+                            <th scope="col" className="px-2.5 xl:px-4 py-2.5 font-semibold">Tareas afectadas</th>
+                            <th scope="col" className="px-2.5 xl:px-4 py-2.5 font-semibold text-right">Acción</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -577,15 +604,15 @@ export function CubosDetenidosView({
                             return (
                               <React.Fragment key={r.key}>
                                 <tr className="border-b border-light-outline dark:border-dark-outline align-middle">
-                                  <td className="px-4 py-3 min-w-0">
-                                    <p className="font-mono text-sm font-bold text-light-title dark:text-dark-title break-all">{r.nombre}</p>
+                                  <td className="px-2.5 xl:px-4 py-3">
+                                    <p className="font-mono text-sm font-bold text-light-title dark:text-dark-title whitespace-nowrap">{r.nombre}</p>
                                     <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
                                       {stopped ? `${stopped.id} · ${stopped.motor}` : r.tareas[0].motor}
                                     </p>
                                   </td>
-                                  <td className="px-4 py-3">{renderEstado(r)}</td>
-                                  <td className="px-4 py-3">{renderTareasAfectadas(r)}</td>
-                                  <td className="px-4 py-3 text-right">{renderVerDetalles(r, false)}</td>
+                                  <td className="px-2.5 xl:px-4 py-3">{renderEstado(r)}</td>
+                                  <td className="px-2.5 xl:px-4 py-3">{renderTareasAfectadas(r)}</td>
+                                  <td className="px-2.5 xl:px-4 py-3 text-right">{renderVerDetalles(r, false)}</td>
                                 </tr>
 
                                 {!stopped && open && r.tareas.map((t) => (
@@ -593,17 +620,17 @@ export function CubosDetenidosView({
                                     key={`${r.key}-${t.id}`}
                                     className="border-b border-light-outline dark:border-dark-outline bg-light-surface-container/40 dark:bg-dark-surface-container/30 align-middle"
                                   >
-                                    <td className="pl-10 pr-4 py-2.5 min-w-0">
-                                      <p className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                                    <td className="pl-6 pr-2.5 xl:pl-10 xl:pr-4 py-2.5">
+                                      <p className="font-mono text-[11px] whitespace-nowrap text-light-on-surface-variant dark:text-dark-on-surface-variant">
                                         {t.id} · {t.motor}
                                       </p>
                                       <p className="text-sm font-semibold text-light-title dark:text-dark-title">{t.nombre}</p>
                                     </td>
-                                    <td className="px-4 py-2.5 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">{t.motivo}</td>
-                                    <td className="px-4 py-2.5 font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">
+                                    <td className="px-2.5 xl:px-4 py-2.5 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">{t.motivo}</td>
+                                    <td className="px-2.5 xl:px-4 py-2.5 font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">
                                       Desde {t.desdeHora} · {t.minutos} min
                                     </td>
-                                    <td className="px-4 py-2.5 text-right">{renderTareaVerDetalles(r, t)}</td>
+                                    <td className="px-2.5 xl:px-4 py-2.5 text-right">{renderTareaVerDetalles(r, t)}</td>
                                   </tr>
                                 ))}
                               </React.Fragment>
