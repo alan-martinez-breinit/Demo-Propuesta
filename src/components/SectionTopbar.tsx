@@ -175,15 +175,17 @@ export function SectionTopbar({
             {activeRoute !== 'dashboard' ? (
               <nav
                 aria-label="Ruta de navegación"
-                className="flex items-center gap-1.5 text-[11.5px] font-label shrink-0"
+                className="flex flex-wrap items-center gap-1.5 whitespace-nowrap text-[11.5px] font-label shrink-0"
               >
                 <button
                   type="button"
                   onClick={onNavigateHome}
-                  className="inline-flex items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors"
+                  className={`inline-flex items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors ${
+                    breadcrumbTrail ? 'max-sm:p-1.5 max-sm:-m-1.5' : ''
+                  }`}
                 >
                   <Home className="w-3 h-3" aria-hidden="true" />
-                  <span>Dashboard</span>
+                  <span className={breadcrumbTrail ? 'max-sm:sr-only' : undefined}>Dashboard</span>
                 </button>
                 <ChevronRight className="w-3 h-3 text-light-on-surface-variant/60" aria-hidden="true" />
                 <span

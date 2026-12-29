@@ -113,12 +113,12 @@ export function CriterionDetailModal({ detail, onClose }: { detail: CriterionDet
           </div>
 
           <div className="rounded-card border border-light-outline dark:border-dark-outline overflow-x-auto">
-            <table className="w-full min-w-[420px] text-sm border-collapse">
+            <table className="w-full sm:min-w-[420px] text-sm border-collapse">
               <thead>
                 <tr className="border-b border-light-outline dark:border-dark-outline text-left text-xs font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  <th scope="col" className="px-4 py-2.5 font-semibold">Servidor</th>
-                  <th scope="col" className="px-3 py-2.5 font-semibold text-center">Calificación</th>
-                  <th scope="col" className="px-4 py-2.5 font-semibold">Detalle</th>
+                  <th scope="col" className="px-2.5 sm:px-4 py-2.5 font-semibold">Servidor</th>
+                  <th scope="col" className="px-1.5 sm:px-3 py-2.5 font-semibold text-center">Calificación</th>
+                  <th scope="col" className="px-2.5 sm:px-4 py-2.5 font-semibold">Detalle</th>
                 </tr>
               </thead>
               <tbody>
@@ -126,11 +126,11 @@ export function CriterionDetailModal({ detail, onClose }: { detail: CriterionDet
                   const points = server.points[detail.index];
                   return (
                     <tr key={server.name} className="border-b border-light-outline dark:border-dark-outline last:border-b-0 align-top">
-                      <td className="px-4 py-2.5 font-medium text-light-title dark:text-dark-title">{server.name}</td>
-                      <td className="px-3 py-2.5 text-center">
+                      <td className="px-2.5 sm:px-4 py-2.5 font-medium text-light-title dark:text-dark-title">{server.name}</td>
+                      <td className="px-1.5 sm:px-3 py-2.5 text-center">
                         <PointsCell points={points} />
                       </td>
-                      <td className="px-4 py-2.5 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      <td className="px-2.5 sm:px-4 py-2.5 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
                         {reasonCell(criterion, points)}
                       </td>
                     </tr>

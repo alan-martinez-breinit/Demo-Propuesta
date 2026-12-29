@@ -23,6 +23,7 @@ import {
 import { NotApplicableNote, PointsCell, pointsTone } from './EvaluacionCargaCells';
 import { CriterionDetailModal, type CriterionDetail } from './EvaluacionCriterionModal';
 import { EvaluacionDmsPage } from './EvaluacionDmsPage';
+import { EvaluacionPuntosMovil, FIXED_CELL, PointsViewSwitch } from './EvaluacionPuntosMovil';
 
 type ViewMode = 'lista' | 'tarjetas';
 
@@ -118,6 +119,7 @@ function SummaryCard({
   valueClass,
   active,
   onClick,
+  className = '',
 }: {
   label: string;
   value: string;
@@ -126,6 +128,7 @@ function SummaryCard({
   valueClass: string;
   active?: boolean;
   onClick?: () => void;
+  className?: string;
 }) {
   const body = (
     <>
@@ -140,7 +143,7 @@ function SummaryCard({
     </>
   );
   const base =
-    'flex flex-col gap-1 min-w-0 rounded-card bg-light-surface dark:bg-dark-surface border px-3 py-2 text-left shadow-[0_1px_3px_rgba(9,47,135,0.06),0_1px_2px_rgba(9,47,135,0.04)] dark:shadow-none';
+    `${className} flex flex-col gap-1 min-w-0 rounded-card bg-light-surface dark:bg-dark-surface border px-3 py-2 text-left shadow-[0_1px_3px_rgba(9,47,135,0.06),0_1px_2px_rgba(9,47,135,0.04)] dark:shadow-none`;
   if (!onClick) {
     return <div className={`${base} border-light-outline dark:border-dark-outline`}>{body}</div>;
   }
@@ -213,6 +216,8 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
     typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'tarjetas' : 'lista',
   );
   const [openCube, setOpenCube] = useState<string | null>(null);
+  // En el teléfono, los puntos salen por cubo; la tabla completa queda a un toque.
+  const [fullTable, setFullTable] = useState(false);
   const [hideNotApplicable, setHideNotApplicable] = useState(true);
   const [hideUnrated, setHideUnrated] = useState(true);
   // El número de la matriz cuyo «por qué salió» está abierto (null = ninguno).
@@ -314,7 +319,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className={`${activeRow ? 'hidden md:flex' : 'flex'} flex-wrap items-center gap-x-3 gap-y-1`}>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container text-[11px] font-semibold text-light-on-surface dark:text-dark-on-surface">
           <Gauge className="w-3 h-3" aria-hidden="true" />
           Escala de 10 pts
@@ -327,6 +332,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
       {!activeRow && (
         <div data-guia="rangos-calidad" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           <SummaryCard
+            className="col-span-2 lg:col-span-1"
             label="Total clientes"
             value={String(allRows.length)}
             unit={`cuentas · prom. ${formatScore(totalAverage)}`}
@@ -362,15 +368,15 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-label font-semibold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          <span>Rango de calidad:</span>
+        <div className={`${activeRow ? 'flex' : 'hidden lg:flex'} flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 text-[11px] font-label font-semibold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant`}>
+          <span className="max-sm:sr-only">Rango de calidad:</span>
           <span className="inline-flex items-center gap-1.5 normal-case tracking-normal"><span className="w-2 h-2 rounded-full bg-[#e11d48]" aria-hidden="true" />0–5 Crítico</span>
           <span className="inline-flex items-center gap-1.5 normal-case tracking-normal"><span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" />6–7 Regular</span>
           <span className="inline-flex items-center gap-1.5 normal-case tracking-normal"><span className="w-2 h-2 rounded-full bg-blue-500" aria-hidden="true" />8–9 Bueno</span>
           <span className="inline-flex items-center gap-1.5 normal-case tracking-normal"><span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />10 Excelente</span>
         </div>
         {!activeRow && (
-          <div role="group" aria-label="Vista" className="inline-flex p-0.5 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline">
+          <div role="group" aria-label="Vista" className="flex w-full sm:w-auto p-0.5 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline">
             {(
               [
                 { id: 'lista', label: 'Lista', icon: List },
@@ -385,7 +391,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                   type="button"
                   aria-pressed={active}
                   onClick={() => setView(option.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[30px] rounded-[6px] text-xs font-label font-semibold transition-colors ${
+                  className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-11 lg:min-h-[30px] rounded-[6px] text-xs font-label font-semibold transition-colors ${
                     active ? 'bg-light-primary text-white shadow-sm' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-title dark:hover:text-dark-title'
                   }`}
                 >
@@ -400,7 +406,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
 
       {!activeRow && (
         <DcaCard guia="calificaciones" className="overflow-hidden p-0">
-          <div className="px-5 py-3.5 border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 sm:px-5 py-3.5 border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="font-title text-sm font-bold text-light-title dark:text-dark-title">Calificación por cliente</h2>
               <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
@@ -417,8 +423,49 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
               No hay clientes con esos filtros.
             </p>
           ) : view === 'lista' ? (
-            <div className="overflow-x-auto">
+            <>
+            <ul aria-label="Calificación por cliente" className="lg:hidden divide-y divide-light-outline dark:divide-dark-outline">
+              {visibleRows.map((row) => {
+                const level = levelOf(row);
+                return (
+                  <li key={row.client.name} className="relative flex items-center gap-3 px-4 py-3 active:bg-light-surface-container dark:active:bg-dark-surface-container">
+                    <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+                      <h3 className="text-sm font-bold text-light-title dark:text-dark-title [overflow-wrap:anywhere]">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenClient(row.client.name)}
+                          className="text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus-ring"
+                        >
+                          {row.client.name}
+                          <span className="sr-only">, ver cubos</span>
+                        </button>
+                      </h3>
+                      <p className={`flex items-center gap-1.5 text-xs font-semibold ${LEVEL_PILL[level].textClass}`}>
+                        <span className={`w-1.5 h-1.5 shrink-0 rounded-full ${LEVEL_PILL[level].dot}`} aria-hidden="true" />
+                        {LEVEL_PILL[level].text}
+                      </p>
+                      <p className="text-xs text-light-on-surface dark:text-dark-on-surface">
+                        {row.cubesEvaluated} de {row.cubesTotal} cubos
+                        {row.criticalCubes > 0 && ` · ${row.criticalCubes} en nivel crítico`}
+                      </p>
+                      <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant [overflow-wrap:anywhere]">
+                        <span className="sr-only">DMS: </span>
+                        {row.client.dms.join(' · ')}
+                      </p>
+                    </div>
+                    <p className="shrink-0 min-w-11 text-right">
+                      <span className="sr-only">Calificación del día: </span>
+                      <span className={`block font-mono text-xl font-bold tabular-nums leading-tight ${LEVEL_PILL[level].textClass}`}>{scoreLabel(row)}</span>
+                      <span className="block text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">de 10</span>
+                    </p>
+                    <ChevronRight className="w-4 h-4 shrink-0 text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true" />
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="hidden lg:block overflow-x-auto">
               <table className="w-full min-w-[860px] text-sm">
+                <caption className="sr-only">Calificación del día por cliente</caption>
                 <thead>
                   <tr className="border-b border-light-outline dark:border-dark-outline text-left text-[11px] font-label font-semibold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     <th scope="col" className="px-5 py-2.5 font-semibold">Cliente</th>
@@ -456,7 +503,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                             type="button"
                             onClick={() => handleOpenClient(row.client.name)}
                             aria-label={`Ver cubos de ${row.client.name}`}
-                            className="inline-flex items-center gap-1 min-h-[34px] px-3 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-xs font-label font-semibold text-light-title dark:text-dark-title hover:border-light-primary hover:text-light-primary transition-colors"
+                            className="inline-flex items-center gap-1 whitespace-nowrap min-h-[34px] px-3 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-xs font-label font-semibold text-light-title dark:text-dark-title hover:border-light-primary hover:text-light-primary transition-colors"
                           >
                             Ver cubos
                             <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -468,23 +515,24 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                 </tbody>
               </table>
             </div>
+            </>
           ) : (
-            <div className="p-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <ul aria-label="Calificación por cliente" className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 xl:grid-cols-3 gap-2.5 p-2.5 sm:p-3 lg:gap-3 lg:p-4">
               {visibleRows.map((row) => {
                 const level = levelOf(row);
                 return (
-                  <div key={row.client.name} className="rounded-card border border-light-outline dark:border-dark-outline p-4 flex flex-col gap-3 bg-light-surface dark:bg-dark-surface">
-                    <div className="flex items-start justify-between gap-2">
+                  <li key={row.client.name} className="rounded-card border border-light-outline-variant dark:border-dark-outline-variant p-3.5 lg:p-4 flex flex-col gap-3 bg-light-surface dark:bg-dark-surface">
+                    <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5">
                       <div className="min-w-0">
-                        <p className="font-semibold text-sm text-light-title dark:text-dark-title truncate">{row.client.name}</p>
+                        <h3 className="font-semibold text-sm text-light-title dark:text-dark-title [overflow-wrap:anywhere]">{row.client.name}</h3>
                         <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">{clientSubtitle(row)}</p>
                       </div>
                       <LevelPill level={level} />
                     </div>
                     <DmsChips dms={row.client.dms} />
-                    <div className="flex items-center gap-3">
+                    <div className="mt-auto flex items-center gap-3">
                       <div className="flex-1"><ScoreBar score={row.score} level={level} /></div>
-                      <span className={`font-mono text-xs font-semibold tabular-nums ${LEVEL_PILL[level].textClass}`}>{scoreLabel(row)} / 10</span>
+                      <span className={`font-mono text-sm lg:text-xs font-semibold tabular-nums ${LEVEL_PILL[level].textClass}`}>{scoreLabel(row)} / 10</span>
                     </div>
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-light-outline dark:border-dark-outline">
                       <span className="font-mono text-xs tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -494,16 +542,16 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                         type="button"
                         onClick={() => handleOpenClient(row.client.name)}
                         aria-label={`Ver cubos de ${row.client.name}`}
-                        className="inline-flex items-center gap-1 min-h-[34px] px-3 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant text-xs font-label font-semibold text-light-title dark:text-dark-title hover:border-light-primary hover:text-light-primary transition-colors"
+                        className="inline-flex items-center gap-1 min-h-11 lg:min-h-[34px] px-4 lg:px-3 rounded-btn border border-slate-500 lg:border-light-outline-variant dark:lg:border-dark-outline-variant text-sm lg:text-xs font-label font-semibold text-light-title dark:text-dark-title hover:border-light-primary hover:text-light-primary transition-colors"
                       >
                         Ver cubos
                         <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </DcaCard>
       )}
@@ -511,9 +559,9 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
       {activeRow && activeClient && (
         <>
           <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
-            <DcaCard className="lg:col-span-5 p-5 flex flex-col justify-between gap-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
+            <DcaCard className="lg:col-span-5 p-4 md:p-5 flex flex-col justify-between gap-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-1 basis-44 items-center gap-3">
                   <span
                     aria-hidden="true"
                     className="flex size-11 shrink-0 items-center justify-center rounded-btn border border-light-primary/20 bg-light-primary/10 dark:bg-dark-primary/15 font-title text-xl font-semibold text-[#0e3d73] dark:text-dark-title"
@@ -521,19 +569,22 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                     {Array.from(activeClient.name)[0]?.toUpperCase() ?? '?'}
                   </span>
                   <div className="flex min-w-0 flex-col">
-                    <h3 className="font-title text-base font-bold text-light-title dark:text-dark-title truncate">{activeClient.name}</h3>
+                    <h3 className="font-title text-base font-bold text-light-title dark:text-dark-title [overflow-wrap:anywhere]">{activeClient.name}</h3>
                     <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
                       DMS: {activeClient.dms.join(', ')} · Calificando {activeRow.cubesEvaluated} de {activeRow.cubesTotal} cubos
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 whitespace-nowrap rounded-pill bg-light-surface-container dark:bg-dark-surface-container px-2.5 py-1 text-xs font-medium text-light-on-surface dark:text-dark-on-surface">
+                <span className="hidden md:inline-block shrink-0 whitespace-nowrap rounded-pill bg-light-surface-container dark:bg-dark-surface-container px-2.5 py-1 text-xs font-medium text-light-on-surface dark:text-dark-on-surface">
                   Por el momento
                 </span>
               </div>
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">Calificación del día</span>
+                  <span className="text-sm font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Calificación del día
+                    <span className="block md:hidden text-xs font-normal">Por el momento</span>
+                  </span>
                   <span className={`font-mono text-[22px] font-semibold tabular-nums ${LEVEL_PILL[levelOf(activeRow)].textClass}`}>
                     {scoreLabel(activeRow)}
                     <span className="text-xs font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant"> de 10 pts</span>
@@ -543,7 +594,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
               </div>
             </DcaCard>
 
-            <DcaCard className="lg:col-span-7 p-5 flex flex-col gap-4">
+            <DcaCard className="lg:col-span-7 p-4 md:p-5 flex flex-col gap-3 md:gap-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true" />
@@ -553,11 +604,11 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                   {activeClient.responsables.length} {activeClient.responsables.length === 1 ? 'persona' : 'personas'}
                 </span>
               </div>
-              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <ul className="grid grid-cols-2 gap-2">
                 {activeClient.responsables.map((name) => (
                   <li
                     key={name}
-                    className="flex items-center gap-3 rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface-container/60 dark:bg-dark-surface-container/60 p-3"
+                    className="flex min-w-0 items-center gap-2 md:gap-3 rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface-container/60 dark:bg-dark-surface-container/60 p-2 md:p-3"
                   >
                     <span
                       aria-hidden="true"
@@ -565,7 +616,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                     >
                       {name.split(' ').map((part) => part[0]).slice(0, 2).join('')}
                     </span>
-                    <span className="min-w-0 truncate text-sm font-medium text-light-title dark:text-dark-title">{name}</span>
+                    <span className="min-w-0 text-sm font-medium leading-tight text-light-title dark:text-dark-title [overflow-wrap:anywhere]">{name}</span>
                   </li>
                 ))}
               </ul>
@@ -573,14 +624,14 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
           </div>
 
           <DcaCard className="overflow-hidden p-0">
-            <div className="px-5 py-3 border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-4 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                <label className="inline-flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={hideNotApplicable} onChange={(e) => setHideNotApplicable(e.target.checked)} className="accent-[#0e3d73]" />
+            <div className="px-4 md:px-5 py-3 border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 md:gap-y-3">
+              <div className="flex flex-wrap items-center gap-x-4 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <label className="inline-flex items-center gap-2 min-h-11 md:min-h-0 cursor-pointer">
+                  <input type="checkbox" checked={hideNotApplicable} onChange={(e) => setHideNotApplicable(e.target.checked)} className="size-4 md:size-auto shrink-0 accent-[#0e3d73]" />
                   Ocultar filas donde todo es «No aplica»
                 </label>
-                <label className="inline-flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={hideUnrated} onChange={(e) => setHideUnrated(e.target.checked)} className="accent-[#0e3d73]" />
+                <label className="inline-flex items-center gap-2 min-h-11 md:min-h-0 cursor-pointer">
+                  <input type="checkbox" checked={hideUnrated} onChange={(e) => setHideUnrated(e.target.checked)} className="size-4 md:size-auto shrink-0 accent-[#0e3d73]" />
                   Ocultar cubos/DMS sin calificación
                 </label>
               </div>
@@ -596,11 +647,40 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                 Este cliente no tiene cubos que mostrar con estos filtros.
               </p>
             ) : (
-              <div className="overflow-x-auto dca-scroll">
-                <table className="w-full min-w-[640px] text-sm border-collapse">
+              <>
+              <PointsViewSwitch label="Por cubo" full={fullTable} onChange={setFullTable} />
+              {!fullTable && (
+                <div className="md:hidden border-t border-light-outline dark:border-dark-outline">
+                  <EvaluacionPuntosMovil
+                    average={{ title: 'Promedio de todos los cubos', score: footerOverall, points: CRITERIA.map((_, index) => totalOf(index)) }}
+                    rows={shownRows}
+                    sections={shownColumns.map((column, columnIndex) => ({
+                      key: `${column.cube}|${column.dms}`,
+                      title: column.cube,
+                      subtitle: column.dms,
+                      score: footerColumnScores[columnIndex],
+                      points: column.points,
+                      onOpen: (index) => setDetail({ cube: column.cube, evaluation: column.evaluation, index }),
+                      action: { label: `Ver servidores de ${column.dms}`, onClick: () => openDmsDetail(column.cube, column.dms) },
+                    }))}
+                  />
+                </div>
+              )}
+              {fullTable && shownColumns.length > 2 && (
+                <p className="md:hidden px-4 pb-2 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Desliza hacia los lados para ver todos los cubos.
+                </p>
+              )}
+              <div
+                role="region"
+                aria-label="Tabla de puntos por criterio y cubo"
+                tabIndex={0}
+                className={`${fullTable ? 'block' : 'hidden'} md:block overflow-x-auto dca-scroll max-md:border-t border-light-outline dark:border-dark-outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring`}
+              >
+                <table className="w-full md:min-w-[640px] text-sm max-md:text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-light-outline dark:border-dark-outline text-xs font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      <th scope="col" rowSpan={2} className="px-5 py-2.5 text-left font-semibold align-bottom">Puntos de criterio</th>
+                      <th scope="col" rowSpan={2} className={`${FIXED_CELL} px-3 md:px-5 py-2.5 text-left font-semibold align-bottom max-md:text-slate-600 dark:max-md:text-slate-300`}>Puntos de criterio</th>
                       <th scope="col" rowSpan={2} className="px-3 py-2.5 text-center font-semibold align-bottom">Totales</th>
                       {groups.map((group) => {
                         const open = openCube === group.cube;
@@ -640,8 +720,8 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                       const total = totalOf(index);
                       return (
                         <tr key={CRITERIA[index]} className="border-b border-light-outline dark:border-dark-outline last:border-b-0">
-                          <td className="px-5 py-2.5 text-light-title dark:text-dark-title">
-                            <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-2">{String(index + 1).padStart(2, '0')}</span>
+                          <td className={`${FIXED_CELL} max-md:w-32 max-md:min-w-32 px-3 md:px-5 py-2.5 text-light-title dark:text-dark-title`}>
+                            <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant max-md:text-slate-600 dark:max-md:text-slate-300 mr-2">{String(index + 1).padStart(2, '0')}</span>
                             {CRITERIA[index]}
                           </td>
                           <td className="px-3 py-2.5 text-center">
@@ -665,7 +745,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                   </tbody>
                   <tfoot>
                     <tr className="border-t-2 border-light-outline dark:border-dark-outline bg-light-surface-container/60 dark:bg-dark-surface-container/60">
-                      <th scope="row" className="px-5 py-3 text-left text-sm font-semibold text-light-title dark:text-dark-title">
+                      <th scope="row" className={`${FIXED_CELL} px-3 md:px-5 py-3 text-left text-sm max-md:text-xs font-semibold text-light-title dark:text-dark-title`}>
                         Calificación (de 10)
                       </th>
                       <td
@@ -693,6 +773,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                   </tfoot>
                 </table>
               </div>
+              </>
             )}
             <NotApplicableNote />
           </DcaCard>
@@ -712,7 +793,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
           )}
 
           {checklistCube && (
-            <DcaCard className="overflow-hidden p-0">
+            <DcaCard className={`overflow-hidden p-0 ${fullTable ? '' : 'max-md:hidden'}`}>
               <div className="px-5 py-3 border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h3 className="font-title text-sm font-bold text-light-title dark:text-dark-title">Lista de cotejo · {checklistCube.name}</h3>
@@ -736,7 +817,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
                 <p className="py-10 px-5 text-center text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Este cubo no tiene DMS evaluados.</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] text-xs">
+                  <table className="w-full md:min-w-[560px] text-xs">
                     <thead>
                       <tr className="border-b border-light-outline dark:border-dark-outline text-left font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                         <th scope="col" className="px-5 py-2.5 font-semibold">Criterio</th>
