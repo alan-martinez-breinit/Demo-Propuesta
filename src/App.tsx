@@ -169,7 +169,10 @@ export default function App() {
   const [auditLog, setAuditLog] = useState<AuditEntry[]>(saved.auditLog ?? INITIAL_AUDIT_LOG);
   const [noticias, setNoticias] = useState<NewsItem[]>(saved.noticias ?? INITIAL_NOTICIAS);
   const noticiasVista = useNoticiasState();
-  const [feedback, setFeedback] = useState<FeedbackReport[]>(saved.feedback ?? INITIAL_FEEDBACK);
+  // A lo guardado se le suman los ejemplos nuevos (en el demo no se borran reportes).
+  const [feedback, setFeedback] = useState<FeedbackReport[]>(() =>
+    saved.feedback ? [...saved.feedback, ...INITIAL_FEEDBACK.filter((r) => !saved.feedback?.some((g) => g.id === r.id))] : INITIAL_FEEDBACK,
+  );
   const [solicitudes, setSolicitudes] = useState<AccessRequest[]>(saved.solicitudes ?? INITIAL_SOLICITUDES);
   const reportesVista = useReportesState();
   const [preferences, setPreferences] = useState<UserPreferences>(saved.preferences ?? DEFAULT_PREFERENCES);
@@ -867,7 +870,7 @@ export default function App() {
                       : activeRoute === 'noticias'
                         ? <NoticiasFilters state={noticiasVista} />
                       : activeRoute === 'reportes'
-                        ? <ReportesFilters state={reportesVista} seccion={seccionReportes} reportes={feedback} />
+                        ? <ReportesFilters state={reportesVista} seccion={seccionReportes} reportes={feedback} solicitudes={solicitudes} />
                       : activeRoute === 'bitacora'
                         ? <BitacoraFilters state={bitacora} usuarios={usuariosDeBitacora} />
                       : activeRoute === 'cuentas'
@@ -1022,7 +1025,22 @@ export default function App() {
           currentRole={currentRole}
         />
 
-        <BotReportes modulo={moduloActual} ruta={`/${activeRoute}`} usuario={userName} rol={currentRole} onEnviar={handleSendReport} />
+        <BotReportes
+          modulo={moduloActual}
+          ruta={`/${activeRoute}`}
+          usuario={userName}
+          rol={currentRole}
+          misReportes={feedback.filter((r) => r.correo === userEmail)}
+          onEnviar={handleSendReport}
+          onVerReportes={
+            puedeVer('reportes', currentRole, vistasPorRol[currentRole])
+              ? () => {
+                  reportesVista.setSeccion('feedback');
+                  setActiveRoute('reportes');
+                }
+              : undefined
+          }
+        />
 
         <Toast message={toast} onDismiss={() => setToast(null)} />
       </div>

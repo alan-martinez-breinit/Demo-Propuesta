@@ -101,3 +101,11 @@
 .dark .dca-scroll::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.3);
 }
+
+/* Entrada suave de los mensajes del asistente. */
+@keyframes burbuja {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

@@ -36,12 +36,36 @@ export const SIGUIENTES: Record<FeedbackStatus, { estatus: FeedbackStatus; accio
 export const DETALLE_MINIMO = 3;
 export const DETALLE_MAXIMO = 2000;
 
-/** Lo que ofrece el bot al preguntar «¿Qué te pasó?». */
-export const OPCIONES_BOT: { tipo: FeedbackType; titulo: string; ayuda: string; ejemplo: string }[] = [
-  { tipo: 'error', titulo: 'Un error en pantalla', ayuda: 'Algo se rompió, no abre o muestra un mensaje de error.', ejemplo: '¿Qué estabas haciendo y qué error salió?' },
-  { tipo: 'lenta', titulo: 'Una carga lenta', ayuda: 'Una pantalla o una lista tarda demasiado en cargar.', ejemplo: '¿Qué pantalla tardó y más o menos cuánto?' },
-  { tipo: 'dato', titulo: 'Un dato que no cuadra', ayuda: 'Una cifra o una lista no coincide con lo que esperabas.', ejemplo: '¿Qué cifra o lista no cuadra y con qué la comparas?' },
-  { tipo: 'otra', titulo: 'Otra molestia', ayuda: 'Cualquier otra cosa que te estorbe o se pueda mejorar.', ejemplo: 'Cuéntanos qué te molestó o qué mejorarías.' },
+/** Lo que ofrece el bot: cada tipo, con lo que pregunta y frases para empezar. */
+export const OPCIONES_BOT: { tipo: FeedbackType; titulo: string; ayuda: string; pregunta: string; frases: string[] }[] = [
+  {
+    tipo: 'error',
+    titulo: 'Un error en pantalla',
+    ayuda: 'No abre o muestra un mensaje',
+    pregunta: '¿Qué estabas haciendo y qué error salió?',
+    frases: ['La pantalla se queda en blanco.', 'Sale un mensaje de error.', 'Un botón no responde.'],
+  },
+  {
+    tipo: 'lenta',
+    titulo: 'Una carga lenta',
+    ayuda: 'Algo tarda demasiado',
+    pregunta: '¿Qué tardó y más o menos cuánto?',
+    frases: ['La tabla tarda en aparecer.', 'El Excel tarda en descargarse.', 'Tarda al cambiar un filtro.'],
+  },
+  {
+    tipo: 'dato',
+    titulo: 'Un dato que no cuadra',
+    ayuda: 'Una cifra o lista no coincide',
+    pregunta: '¿Qué dato no cuadra y con qué lo comparas?',
+    frases: ['No coincide con BITAM.', 'Faltan registros.', 'La fecha sale mal.'],
+  },
+  {
+    tipo: 'otra',
+    titulo: 'Otra molestia',
+    ayuda: 'Algo que estorba o se puede mejorar',
+    pregunta: 'Cuéntame qué te molestó o qué mejorarías.',
+    frases: ['Sería útil poder…', 'Me confunde…', 'En el celular se ve mal.'],
+  },
 ];
 
 /** Datos técnicos del equipo en el momento del reporte. */
@@ -79,6 +103,7 @@ const LAURA: Persona = { usuario: 'Laura Pérez', correo: 'l.perez@dca-bitam.mx'
 const JAVIER: Persona = { usuario: 'Javier Torres', correo: 'j.torres@dca-bitam.mx', rol: 'Soporte Senior' };
 const SOFIA: Persona = { usuario: 'Sofía Ramírez', correo: 's.ramirez@dca-bitam.mx', rol: 'Administrador' };
 const DIEGO: Persona = { usuario: 'Diego Morales', correo: 'd.morales@dca-bitam.mx', rol: 'Soporte Junior' };
+const CARLOS: Persona = { usuario: 'Carlos Mendoza', correo: 'c.mendoza@dca-bitam.mx', rol: 'Superadministrador' };
 
 export const INITIAL_FEEDBACK: FeedbackReport[] = [
   {
@@ -187,6 +212,40 @@ export const INITIAL_FEEDBACK: FeedbackReport[] = [
     historial: [
       { estatus: 'nuevo', anterior: null, usuario: DIEGO.usuario, momento: '2026-12-18T18:21:00' },
       { estatus: 'resuelto', anterior: 'nuevo', usuario: 'Carlos Mendoza', momento: '2026-12-21T11:05:00' },
+    ],
+  },
+  {
+    id: 40,
+    ...CARLOS,
+    tipo: 'dato',
+    modulo: 'Comparativo',
+    ruta: '/comparativo',
+    detalle: 'El total de cargas de ayer en Comparativo no coincide con el del Dashboard.',
+    automatico: false,
+    estatus: 'revision',
+    momento: '2026-12-24T11:20:00',
+    datos: equipo('/comparativo', '1920 × 945'),
+    incidente: null,
+    historial: [
+      { estatus: 'nuevo', anterior: null, usuario: CARLOS.usuario, momento: '2026-12-24T11:20:00' },
+      { estatus: 'revision', anterior: 'nuevo', usuario: CARLOS.usuario, momento: '2026-12-24T13:05:00' },
+    ],
+  },
+  {
+    id: 39,
+    ...CARLOS,
+    tipo: 'otra',
+    modulo: 'Usuarios',
+    ruta: '/usuarios',
+    detalle: 'Sería útil descargar la lista de usuarios ya filtrada.',
+    automatico: false,
+    estatus: 'resuelto',
+    momento: '2026-12-15T10:00:00',
+    datos: null,
+    incidente: null,
+    historial: [
+      { estatus: 'nuevo', anterior: null, usuario: CARLOS.usuario, momento: '2026-12-15T10:00:00' },
+      { estatus: 'resuelto', anterior: 'nuevo', usuario: CARLOS.usuario, momento: '2026-12-17T09:30:00' },
     ],
   },
 ];

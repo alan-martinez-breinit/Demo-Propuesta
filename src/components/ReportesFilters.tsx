@@ -1,34 +1,43 @@
-import { Search } from 'lucide-react';
 import { TIPOS_REPORTE } from '../data/reportesData';
-import type { FeedbackReport, FeedbackType } from '../types';
+import type { AccessRequest, FeedbackReport, FeedbackType } from '../types';
 import { BarraFiltros } from './BarraFiltros';
-import { CompactMultiFilter, CONTROL_CLASS, LABEL_CLASS } from './EvaluacionCargaFilters';
+import { CompactMultiFilter } from './EvaluacionCargaFilters';
 import { hayFiltrosReportes, type EstatusAcceso, type ReportesState, type SeccionReportes } from './reportesState';
 
 const ESTATUS_ACCESO: Record<EstatusAcceso, string> = { nueva: 'Nuevas', atendida: 'Atendidas' };
 
 /** Filtros de Reportes, para el topbar; cambian según la sección. */
-export function ReportesFilters({ state, seccion, reportes }: { state: ReportesState; seccion: SeccionReportes; reportes: FeedbackReport[] }) {
+export function ReportesFilters({
+  state,
+  seccion,
+  reportes,
+  solicitudes,
+}: {
+  state: ReportesState;
+  seccion: SeccionReportes;
+  reportes: FeedbackReport[];
+  solicitudes: AccessRequest[];
+}) {
   const { filters, patchFilters, clearFilters } = state;
   const tipos = Object.keys(TIPOS_REPORTE) as FeedbackType[];
   const acceso = Object.keys(ESTATUS_ACCESO) as EstatusAcceso[];
   const modulos = [...new Set(reportes.map((r) => r.modulo))].sort((a, b) => a.localeCompare(b, 'es'));
+  // Quienes aparecen en la sección que se está viendo; el filtro guarda correos.
+  const correos = new Map((seccion === 'feedback' ? reportes : solicitudes).map((r) => [r.usuario, r.correo]));
+  const nombres = [...correos.keys()].sort((a, b) => a.localeCompare(b, 'es'));
   return (
     <BarraFiltros
       principal={
-        <label className="flex flex-col gap-1">
-          <span className={LABEL_CLASS}>Buscar</span>
-          <span className="relative block">
-            <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-light-on-surface-variant pointer-events-none" aria-hidden="true" />
-            <input
-              type="search"
-              placeholder={seccion === 'feedback' ? 'Texto, usuario o número' : 'Usuario, correo o mensaje'}
-              value={filters.busqueda}
-              onChange={(e) => patchFilters({ busqueda: e.target.value })}
-              className={`${CONTROL_CLASS} pl-7`}
-            />
-          </span>
-        </label>
+        <CompactMultiFilter
+          label="Usuario"
+          allLabel="Todos los usuarios"
+          options={nombres}
+          selected={nombres.filter((nombre) => filters.usuarios.includes(correos.get(nombre) ?? ''))}
+          onChange={(elegidos) => patchFilters({ usuarios: elegidos.flatMap((nombre) => correos.get(nombre) ?? []) })}
+          searchPlaceholder="Buscar usuario o correo"
+          searchText={(nombre) => `${nombre} ${correos.get(nombre) ?? ''}`}
+          width=""
+        />
       }
       usados={(seccion === 'feedback' ? [filters.tipos.length, filters.modulos.length] : [filters.acceso.length]).filter(Boolean).length}
       hayFiltros={hayFiltrosReportes(filters, seccion)}
