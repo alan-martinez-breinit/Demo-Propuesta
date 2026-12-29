@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp, HelpCircle, LogOut, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { NAV_SECTIONS } from '../data/mockData';
@@ -85,6 +85,98 @@ function CollapsedTip({
           </div>,
           document.body
         )}
+    </div>
+  );
+}
+
+/**
+ * El nombre de quien tiene la sesión: al tocarlo aparece «Cerrar sesión» encima.
+ * El nombre no se mueve, así un doble toque no cierra la sesión sin querer.
+ */
+function MenuUsuario({
+  userName,
+  userInitials,
+  currentRole,
+  collapsed = false,
+  onLogout,
+}: {
+  userName: string;
+  userInitials: string;
+  currentRole: UserRole;
+  collapsed?: boolean;
+  onLogout: () => void;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  const idAcciones = useId();
+
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (event: PointerEvent) => {
+      if (!caja.current?.contains(event.target as Node)) setAbierto(false);
+    };
+    document.addEventListener('pointerdown', fuera);
+    return () => document.removeEventListener('pointerdown', fuera);
+  }, [abierto]);
+
+  return (
+    // DOM: primero el nombre (así Tab pasa de él a la acción); en pantalla la acción va arriba.
+    <div
+      ref={caja}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !abierto) return;
+        event.preventDefault();
+        setAbierto(false);
+        boton.current?.focus();
+      }}
+      className="flex flex-col-reverse gap-1"
+    >
+      <CollapsedTip label={userName} enabled={collapsed}>
+        <button
+          ref={boton}
+          type="button"
+          aria-expanded={abierto}
+          aria-controls={idAcciones}
+          aria-label={collapsed ? `${userName}, ${currentRole}` : undefined}
+          onClick={() => setAbierto((a) => !a)}
+          className={`flex items-center gap-3 w-full rounded-btn bg-navy/60 border border-navy-bright hover:bg-navy/80 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            collapsed ? 'justify-center min-h-[44px] p-1' : 'p-2.5'
+          }`}
+        >
+          <span className="w-9 h-9 rounded-pill bg-accent text-navy font-label text-xs font-bold flex items-center justify-center shrink-0">
+            {userInitials}
+          </span>
+          {!collapsed && (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block font-title text-sm font-semibold text-white truncate">{userName}</span>
+                <span className="block font-body text-xs text-accent truncate">{currentRole}</span>
+              </span>
+              <ChevronUp className={`w-4 h-4 shrink-0 text-white/80 transition-transform motion-reduce:transition-none ${abierto ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </>
+          )}
+        </button>
+      </CollapsedTip>
+
+      <div id={idAcciones} hidden={!abierto}>
+        <CollapsedTip label="Cerrar sesión" enabled={collapsed}>
+          <button
+            type="button"
+            onClick={() => {
+              setAbierto(false);
+              onLogout();
+            }}
+            aria-label={collapsed ? 'Cerrar sesión' : undefined}
+            className={`flex items-center gap-3 w-full min-h-[44px] ${
+              collapsed ? 'justify-center px-0' : 'px-3'
+            } rounded-btn bg-white text-navy shadow-sm hover:bg-info-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
+          >
+            <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
+            {!collapsed && <span className="font-label text-sm font-semibold truncate">Cerrar sesión</span>}
+          </button>
+        </CollapsedTip>
+      </div>
     </div>
   );
 }
@@ -279,35 +371,13 @@ export function Sidebar({
             </button>
           </CollapsedTip>
 
-          {!collapsed && (
-            <button
-              type="button"
-              onClick={() => onSelectRoute('perfil')}
-              className="flex items-center gap-3 p-2.5 rounded-btn bg-navy/60 border border-navy-bright hover:bg-navy/80 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <div className="w-9 h-9 rounded-pill bg-accent text-navy font-label text-xs font-bold flex items-center justify-center shrink-0">
-                {userInitials}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-title text-sm font-semibold text-white truncate">{userName}</p>
-                <p className="font-body text-xs text-accent truncate">{currentRole}</p>
-              </div>
-            </button>
-          )}
-
-          <CollapsedTip label="Cerrar sesión" enabled={collapsed}>
-            <button
-              type="button"
-              onClick={onLogout}
-              aria-label={collapsed ? 'Cerrar sesión' : undefined}
-              className={`flex items-center gap-3 w-full min-h-[44px] ${
-                collapsed ? 'justify-center px-0' : 'px-3'
-              } rounded-btn text-white/95 hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors`}
-            >
-              <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
-              {!collapsed && <span className="font-label text-sm font-semibold truncate">Cerrar sesión</span>}
-            </button>
-          </CollapsedTip>
+          <MenuUsuario
+            userName={userName}
+            userInitials={userInitials}
+            currentRole={currentRole}
+            collapsed={collapsed}
+            onLogout={onLogout}
+          />
         </div>
       </aside>
 
@@ -364,34 +434,15 @@ export function Sidebar({
             <span className="font-label text-sm font-semibold">Guía de bienvenida</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              onSelectRoute('perfil');
-              onCloseMobile();
-            }}
-            className="flex items-center gap-3 p-3 rounded-btn bg-navy/60 border border-navy-bright text-left"
-          >
-            <div className="w-9 h-9 rounded-pill bg-accent text-navy font-label text-xs font-bold flex items-center justify-center shrink-0">
-              {userInitials}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="font-title text-sm font-semibold text-white truncate">{userName}</p>
-              <p className="font-body text-xs text-accent truncate">{currentRole}</p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
+          <MenuUsuario
+            userName={userName}
+            userInitials={userInitials}
+            currentRole={currentRole}
+            onLogout={() => {
               onCloseMobile();
               onLogout();
             }}
-            className="flex items-center gap-3 w-full min-h-[44px] px-3 rounded-btn text-white hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-left"
-          >
-            <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
-            <span className="font-label text-sm font-semibold">Cerrar sesión</span>
-          </button>
+          />
         </footer>
       </aside>
     </>

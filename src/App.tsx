@@ -472,6 +472,27 @@ export default function App() {
     .map((p) => p[0]?.toUpperCase() || '')
     .join('') || 'CM';
 
+  const tiemposFilterOptions = useMemo(() => {
+    const responsables = new Set<string>();
+    const cuentas = new Set<string>();
+    const servidores = new Set<string>();
+    const cubos = new Set<string>();
+    LOAD_ACCOUNTS_DATA.forEach((acc) => {
+      cuentas.add(acc.cuenta);
+      acc.tasks.forEach((t) => {
+        responsables.add(t.responsable);
+        servidores.add(t.servidor);
+        cubos.add(t.cubo);
+      });
+    });
+    return {
+      responsables: ['Todos', ...Array.from(responsables).sort()],
+      cuentas: ['Todas las Cuentas', ...Array.from(cuentas).sort()],
+      servidores: ['Todos los Servidores', ...Array.from(servidores).sort()],
+      cubos: ['Todos los Cubos', ...Array.from(cubos).sort()],
+    };
+  }, []);
+
   if (loggedOut) {
     return <LogoutScreen userName={userName} onReconnect={() => setLoggedOut(false)} />;
   }
@@ -649,27 +670,6 @@ export default function App() {
         <ChevronDown className="w-3.5 h-3.5 text-light-on-surface-variant pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" aria-hidden="true" />
       </div>
     ) : undefined;
-
-  const tiemposFilterOptions = useMemo(() => {
-    const responsables = new Set<string>();
-    const cuentas = new Set<string>();
-    const servidores = new Set<string>();
-    const cubos = new Set<string>();
-    LOAD_ACCOUNTS_DATA.forEach((acc) => {
-      cuentas.add(acc.cuenta);
-      acc.tasks.forEach((t) => {
-        responsables.add(t.responsable);
-        servidores.add(t.servidor);
-        cubos.add(t.cubo);
-      });
-    });
-    return {
-      responsables: ['Todos', ...Array.from(responsables).sort()],
-      cuentas: ['Todas las Cuentas', ...Array.from(cuentas).sort()],
-      servidores: ['Todos los Servidores', ...Array.from(servidores).sort()],
-      cubos: ['Todos los Cubos', ...Array.from(cubos).sort()],
-    };
-  }, []);
 
   const activeTiemposFilterCount =
     (tiemposResponsable !== 'Todos' ? 1 : 0) +
