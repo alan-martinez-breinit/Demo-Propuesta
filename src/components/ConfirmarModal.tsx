@@ -6,12 +6,15 @@ export function ConfirmarModal({
   titulo,
   texto,
   accion,
+  peligro = false,
   onClose,
   onConfirm,
 }: {
   titulo: string;
   texto: string;
   accion: string;
+  /** La acción borra algo: botón rojo. */
+  peligro?: boolean;
   onClose: () => void;
   onConfirm: () => void;
 }) {
@@ -26,7 +29,7 @@ export function ConfirmarModal({
           <button type="button" data-foco-inicial="" onClick={onClose} className={SECONDARY_BUTTON_CLASS}>
             Cancelar
           </button>
-          <button type="button" onClick={onConfirm} className={PRIMARY_BUTTON_CLASS}>
+          <button type="button" onClick={onConfirm} className={peligro ? `${PRIMARY_BUTTON_CLASS} !bg-error hover:!bg-rose-800` : PRIMARY_BUTTON_CLASS}>
             {accion}
           </button>
         </div>

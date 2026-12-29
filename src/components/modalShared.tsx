@@ -53,18 +53,21 @@ export function EncabezadoModal({
   titulo,
   resumen,
   iniciales,
+  icono,
   onClose,
 }: {
   tituloId: string;
   titulo: string;
   resumen: string;
-  iniciales: string;
+  /** Letras del círculo, o un icono en su lugar. */
+  iniciales?: string;
+  icono?: React.ReactNode;
   onClose: () => void;
 }) {
   return (
     <header className="flex items-center gap-3 px-4 sm:px-6 pt-3 pb-2">
       <span aria-hidden="true" className="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-pill bg-light-primary/10 text-light-primary dark:bg-dark-surface-container dark:text-dark-title text-sm font-bold">
-        {iniciales}
+        {icono ?? iniciales}
       </span>
       <div className="flex-1 min-w-0">
         <h2 id={tituloId} className="font-title text-lg font-bold text-light-title dark:text-dark-title">
@@ -166,10 +169,12 @@ export function useSalidaConCambios(hayCambios: boolean) {
 }
 
 export function PieDeModal({
+  accion = 'Guardar cambios',
   cambios,
   salida,
   onCancelar,
 }: {
+  accion?: string;
   /** Nombres de las secciones con cambios. */
   cambios: string[];
   salida: ReturnType<typeof useSalidaConCambios>;
@@ -200,7 +205,7 @@ export function PieDeModal({
             Cancelar
           </button>
           <button type="submit" disabled={cambios.length === 0} className={PRIMARY_BUTTON_CLASS}>
-            Guardar cambios
+            {accion}
           </button>
         </div>
       )}

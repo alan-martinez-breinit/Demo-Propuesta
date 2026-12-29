@@ -126,14 +126,22 @@ export interface AuditEntry {
   detalle: string;
 }
 
+export type NewsKind = 'info' | 'advertencia' | 'critica';
+
+/** Aviso que cada persona ve al entrar, del primer al último día (los dos incluidos). */
 export interface NewsItem {
   id: string;
   titulo: string;
-  categoria: 'Mantenimiento' | 'Actualización' | 'Aviso operativo';
-  fecha: string;
-  autor: string;
-  contenido: string;
-  fijada: boolean;
+  texto: string;
+  tipo: NewsKind;
+  /** AAAA-MM-DD */
+  desde: string;
+  hasta: string;
+  /** Apagada no se muestra aunque esté en fechas. */
+  activa: boolean;
+  /** Roles y personas (ids) se suman; las dos listas vacías = todos. */
+  roles: UserRole[];
+  usuarios: string[];
 }
 
 export type ReportStatus = 'Abierto' | 'En progreso' | 'Cerrado';

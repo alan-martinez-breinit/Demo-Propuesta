@@ -8,8 +8,8 @@ const SCORE_VALUES = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 
 const CLIENT_OPTIONS = EVAL_CLIENTS.map((client) => client.name).sort((a, b) => a.localeCompare(b, 'es'));
 
-const LABEL_CLASS = 'text-[10px] font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant leading-none';
-const CONTROL_CLASS =
+export const LABEL_CLASS = 'text-[10px] font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant leading-none';
+export const CONTROL_CLASS =
   'w-full min-h-[30px] flex items-center justify-between gap-2 px-2 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-[11.5px] font-medium text-light-title dark:text-dark-title text-left focus:outline-none focus:ring-2 focus:ring-focus-ring';
 
 /** Cuántos filtros se apartan de su valor inicial (el cubo «Calificados» y el responsable «Todos» son los iniciales). */

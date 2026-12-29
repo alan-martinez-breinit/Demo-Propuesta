@@ -5,7 +5,6 @@ import {
   EtlAlert,
   EtlLoad,
   NavSection,
-  NewsItem,
   StoppedCube,
   UserPreferences,
 } from '../types';
@@ -146,7 +145,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   roles: 'Roles y Permisos',
   cuentas: 'Cuentas',
   bitacora: 'Bitácora',
-  noticias: 'Noticias y Avisos',
+  noticias: 'Noticias',
   reportes: 'Reportes de Incidencias',
   perfil: 'Perfil de Usuario',
   configuracion: 'Configuración',
@@ -498,36 +497,6 @@ export const INITIAL_AUDIT_LOG: AuditEntry[] = [
   { id: 'BIT-902', fecha: 'Hoy · 06:45', usuario: 'Javier Torres', rol: 'Soporte Senior', accion: 'Apertura de reporte', modulo: 'Reportes', detalle: 'Registró incidencia por credencial ODBC en Concesionaria del Valle.' },
   { id: 'BIT-903', fecha: 'Hoy · 06:30', usuario: 'Carlos Mendoza', rol: 'Superadministrador', accion: 'Actualización de aviso', modulo: 'Noticias', detalle: 'Publicó ventana de mantenimiento para nodo BITAM-02.' },
   { id: 'BIT-904', fecha: 'Ayer · 22:15', usuario: 'Sofía Ramírez', rol: 'Administrador', accion: 'Evaluación aprobada', modulo: 'Evaluación de Carga', detalle: 'Aprobó semana 52 de Automotriz del Norte (98%).' },
-];
-
-export const INITIAL_NEWS: NewsItem[] = [
-  {
-    id: 'NOT-01',
-    titulo: 'Ventana de mantenimiento programado · Nodo BITAM-02',
-    categoria: 'Mantenimiento',
-    fecha: '28 Dic 2026',
-    autor: 'Carlos Mendoza',
-    contenido: 'El domingo 3 de enero entre las 01:00 y 02:30 h se realizará la depuración de temporales y ampliación de almacenamiento en BITAM-02. Las cargas nocturnas se reanudarán automáticamente.',
-    fijada: true,
-  },
-  {
-    id: 'NOT-02',
-    titulo: 'Actualización del conector ODBC para Grupo Central',
-    categoria: 'Actualización',
-    fecha: '26 Dic 2026',
-    autor: 'Laura Pérez',
-    contenido: 'Se recomienda actualizar las credenciales de lectura antes del cierre de mes para evitar interrupciones en CUB_INVENTARIO.',
-    fijada: false,
-  },
-  {
-    id: 'NOT-03',
-    titulo: 'Nuevas métricas de puntualidad por región disponibles',
-    categoria: 'Aviso operativo',
-    fecha: '22 Dic 2026',
-    autor: 'Sofía Ramírez',
-    contenido: 'La vista Comparativo ahora integra la variación semanal de tiempos de carga frente al SLA definido por concesionario.',
-    fijada: false,
-  },
 ];
 
 export const INITIAL_REPORTS: BugReport[] = [

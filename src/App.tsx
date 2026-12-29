@@ -5,7 +5,6 @@ import {
   INITIAL_ALERTS,
   INITIAL_AUDIT_LOG,
   INITIAL_ETL_LOADS,
-  INITIAL_NEWS,
   INITIAL_REPORTS,
   INITIAL_STOPPED_CUBES,
   INITIAL_USERS,
@@ -52,6 +51,10 @@ import { CargasNocheFilters } from './components/CargasNocheFilters';
 import { useCargasNocheState } from './components/cargasNocheState';
 import { CuentasView } from './components/CuentasView';
 import { BitacoraView } from './components/BitacoraView';
+import { NoticiasView } from './components/NoticiasView';
+import { NoticiasFilters } from './components/NoticiasFilters';
+import { useNoticiasState } from './components/noticiasState';
+import { INITIAL_NOTICIAS } from './data/noticiasData';
 import { BitacoraFilters } from './components/BitacoraFilters';
 import { filtrarRegistros, useBitacoraState } from './components/bitacoraState';
 import { esFallido, EVENTOS, registrosDe } from './data/bitacoraData';
@@ -69,7 +72,6 @@ import { filterUsers, useUsuariosState } from './components/usuariosState';
 import { downloadCsv } from './utils/downloadCsv';
 import {
   ConfiguracionView,
-  NoticiasView,
   PerfilView,
   ReportesView,
 } from './components/RecordsAndAccountViews';
@@ -89,7 +91,7 @@ interface PersistedState {
   users: AppUser[];
   clientes: ClientAccount[];
   auditLog: AuditEntry[];
-  news: NewsItem[];
+  noticias: NewsItem[];
   reports: BugReport[];
   preferences: UserPreferences;
 }
@@ -159,7 +161,8 @@ export default function App() {
   const nombresClientes = useMemo(() => clientes.map((c) => c.nombre), [clientes]);
   const clienteEnCatalogo = clientes.find((c) => c.id === cuentas.catalogoDe);
   const [auditLog, setAuditLog] = useState<AuditEntry[]>(saved.auditLog ?? INITIAL_AUDIT_LOG);
-  const [news, setNews] = useState<NewsItem[]>(saved.news ?? INITIAL_NEWS);
+  const [noticias, setNoticias] = useState<NewsItem[]>(saved.noticias ?? INITIAL_NOTICIAS);
+  const noticiasVista = useNoticiasState();
   const [reports, setReports] = useState<BugReport[]>(saved.reports ?? INITIAL_REPORTS);
   const [preferences, setPreferences] = useState<UserPreferences>(saved.preferences ?? DEFAULT_PREFERENCES);
 
@@ -179,7 +182,7 @@ export default function App() {
       users,
       clientes,
       auditLog,
-      news,
+      noticias,
       reports,
       preferences,
     };
@@ -199,7 +202,7 @@ export default function App() {
     users,
     clientes,
     auditLog,
-    news,
+    noticias,
     reports,
     preferences,
   ]);
@@ -324,15 +327,26 @@ export default function App() {
     recordAudit('Usuarios', 'Edición de usuario', `Actualizado ${patch.nombre} (${patch.rol}).`);
   };
 
-  const handleAddNews = (item: Omit<NewsItem, 'id' | 'fecha'>) => {
-    const created: NewsItem = {
-      ...item,
-      id: `NOT-${String(news.length + 1).padStart(2, '0')}`,
-      fecha: '28 Dic 2026',
-    };
-    setNews((prev) => [created, ...prev]);
-    recordAudit('Noticias', 'Publicación de aviso', created.titulo);
-    notify('Aviso publicado.');
+  const handleSaveNews = (campos: Omit<NewsItem, 'id'>, id?: string) => {
+    setNoticias((prev) => (id ? prev.map((n) => (n.id === id ? { ...campos, id } : n)) : [{ ...campos, id: `NOT-${Date.now()}` }, ...prev]));
+    recordAudit('Noticias', id ? 'Edición de aviso' : 'Publicación de aviso', campos.titulo);
+    notify(id ? 'Noticia guardada.' : 'Noticia publicada.');
+  };
+
+  const handleToggleNews = (id: string) => {
+    const noticia = noticias.find((n) => n.id === id);
+    if (!noticia) return;
+    setNoticias((prev) => prev.map((n) => (n.id === id ? { ...n, activa: !n.activa } : n)));
+    recordAudit('Noticias', noticia.activa ? 'Aviso apagado' : 'Aviso encendido', noticia.titulo);
+    notify(noticia.activa ? 'Noticia apagada.' : 'Noticia encendida.');
+  };
+
+  const handleDeleteNews = (id: string) => {
+    const noticia = noticias.find((n) => n.id === id);
+    if (!noticia) return;
+    setNoticias((prev) => prev.filter((n) => n.id !== id));
+    recordAudit('Noticias', 'Aviso borrado', noticia.titulo);
+    notify('Noticia borrada.');
   };
 
   const handleAddReport = (data: Omit<BugReport, 'id' | 'fecha' | 'estado'>) => {
@@ -368,7 +382,7 @@ export default function App() {
     setClientes(INITIAL_CLIENTES);
     cuentas.cerrarCatalogo();
     setAuditLog(INITIAL_AUDIT_LOG);
-    setNews(INITIAL_NEWS);
+    setNoticias(INITIAL_NOTICIAS);
     setReports(INITIAL_REPORTS);
     setPreferences(DEFAULT_PREFERENCES);
     setUserName('Carlos Mendoza');
@@ -731,7 +745,13 @@ export default function App() {
         <div className="flex-1 flex flex-col min-w-0">
           <SectionTopbar
             title={topbarTitle}
-            subtitle={activeRoute === 'bitacora' ? 'Accesos, cambios de pantalla y acciones de cada usuario' : undefined}
+            subtitle={
+              activeRoute === 'bitacora'
+                ? 'Accesos, cambios de pantalla y acciones de cada usuario'
+                : activeRoute === 'noticias'
+                  ? 'Avisos que cada persona ve al entrar al sistema'
+                  : undefined
+            }
             activeRoute={activeRoute}
             breadcrumbLabel={ROUTE_TITLES[activeRoute] || topbarTitle}
             isDark={isDark}
@@ -757,6 +777,8 @@ export default function App() {
                     ? cargasNocheSubFilters
                     : activeRoute === 'usuarios'
                       ? <UsuariosFilters state={usuarios} />
+                      : activeRoute === 'noticias'
+                        ? <NoticiasFilters state={noticiasVista} />
                       : activeRoute === 'bitacora'
                         ? <BitacoraFilters state={bitacora} usuarios={usuariosDeBitacora} />
                       : activeRoute === 'cuentas'
@@ -868,7 +890,7 @@ export default function App() {
             {activeRoute === 'bitacora' && <BitacoraView registros={registrosBitacora} usuarios={usuariosDeBitacora} state={bitacora} />}
 
             {activeRoute === 'noticias' && (
-              <NoticiasView news={news} onAddNews={handleAddNews} />
+              <NoticiasView noticias={noticias} usuarios={users} state={noticiasVista} onSave={handleSaveNews} onToggle={handleToggleNews} onDelete={handleDeleteNews} />
             )}
 
             {activeRoute === 'reportes' && (
