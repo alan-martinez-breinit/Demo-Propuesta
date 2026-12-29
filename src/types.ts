@@ -1,4 +1,11 @@
-export type UserRole = 'Superadministrador' | 'Administrador' | 'Soporte';
+export type UserRole =
+  | 'Superadministrador'
+  | 'Administrador'
+  | 'Coordinador'
+  | 'Soporte Senior'
+  | 'Soporte Junior'
+  | 'Revisión Diaria'
+  | 'Backup';
 
 export type RouteId =
   | 'dashboard'
@@ -18,11 +25,13 @@ export type RouteId =
   | 'perfil'
   | 'configuracion';
 
+/** Qué vistas reparte cada rol a las personas que lo tienen. */
+export type VistasPorRol = Record<UserRole, RouteId[]>;
+
 export interface NavItem {
   id: RouteId;
   label: string;
   icon: string;
-  roles: UserRole[];
   badgeKey?: 'alertas' | 'reportes';
   badgeTone?: 'error' | 'accent';
 }

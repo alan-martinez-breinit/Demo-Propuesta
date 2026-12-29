@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { CircleAlert, Eye, EyeOff, KeyRound } from 'lucide-react';
-import { USER_ROLES, vistasDeRol } from '../data/usuariosData';
+import { USER_ROLES } from '../data/rolesData';
+import { useVistasDeRol } from './rolesContext';
 import type { UserRole } from '../types';
 import { HELP_CLASS, INPUT_CLASS, LABEL_CLASS, SECONDARY_BUTTON_CLASS, TEXT_BUTTON_CLASS, FOCUS_RING } from './usuarioEditStyles';
 
@@ -63,6 +64,7 @@ export function UsuarioDatosPanel({
   onPasswordChange: (password: string | null) => void;
   errores: ErroresDatos;
 }) {
+  const vistasDeRol = useVistasDeRol();
   const [verPassword, setVerPassword] = useState(false);
   // Al cancelar el cambio de contraseña, el foco regresa al botón que lo abrió.
   const devolverFoco = useRef(false);

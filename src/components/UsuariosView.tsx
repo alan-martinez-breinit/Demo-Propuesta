@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowDown, ArrowUp, Crown, Headset, KeyRound, Pencil, ShieldCheck, UserCheck, UserPlus, UserX, X } from 'lucide-react';
-import { USER_ROLES, inicialesDe, vistasDeRol } from '../data/usuariosData';
+import { ArrowDown, ArrowUp, ClipboardList, Crown, Headset, KeyRound, LifeBuoy, Network, Pencil, ShieldCheck, UserCheck, UserPlus, UserX, X } from 'lucide-react';
+import { USER_ROLES } from '../data/rolesData';
+import { inicialesDe } from '../data/usuariosData';
 import type { AppUser, UserRole } from '../types';
 import { DcaCard } from './DcaCard';
 import { UsuarioEditModal, type UsuarioPatch } from './UsuarioEditModal';
@@ -10,7 +11,11 @@ import { filterUsers, hasUsuarioFilters, type UsuariosState } from './usuariosSt
 const ROL_ICON: Record<UserRole, typeof Crown> = {
   Superadministrador: Crown,
   Administrador: ShieldCheck,
-  Soporte: Headset,
+  Coordinador: Network,
+  'Soporte Senior': Headset,
+  'Soporte Junior': Headset,
+  'Revisión Diaria': ClipboardList,
+  Backup: LifeBuoy,
 };
 
 const CHECKBOX_CLASS = 'w-4 h-4 accent-light-primary cursor-pointer';
@@ -317,7 +322,7 @@ function NuevoUsuarioModal({
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [departamento, setDepartamento] = useState('Operaciones ETL');
-  const [rol, setRol] = useState<UserRole>('Soporte');
+  const [rol, setRol] = useState<UserRole>('Soporte Junior');
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -329,7 +334,6 @@ function NuevoUsuarioModal({
       rol,
       activo: true,
       alta: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }),
-      vistas: vistasDeRol(rol),
       cuentas: [],
     });
   };

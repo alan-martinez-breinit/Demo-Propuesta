@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, FunnelX, Search, SlidersHorizontal } from 'lucide-react';
-import { USER_ROLES } from '../data/usuariosData';
+import { USER_ROLES } from '../data/rolesData';
 import { CompactSelect } from './EvaluacionCargaFilters';
 import { hasUsuarioFilters, type EstatusUsuario, type UsuarioFilters, type UsuariosState } from './usuariosState';
 

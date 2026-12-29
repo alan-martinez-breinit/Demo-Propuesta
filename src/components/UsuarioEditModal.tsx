@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { X } from 'lucide-react';
-import { inicialesDe, vistasDeRol } from '../data/usuariosData';
+import { inicialesDe } from '../data/usuariosData';
 import type { AppUser, RouteId, UserRole } from '../types';
 import { CuentasClientePanel } from './CuentasClientePanel';
+import { useVistasDeRol } from './rolesContext';
 import { UsuarioDatosPanel, type DatosUsuario, type ErroresDatos } from './UsuarioDatosPanel';
 import { UsuarioVistasPanel } from './UsuarioVistasPanel';
 import { FOCUS_RING, HELP_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './usuarioEditStyles';
@@ -33,6 +34,7 @@ export function UsuarioEditModal({
   onSave: (patch: UsuarioPatch, activo: boolean) => void;
   onNotify: (message: string) => void;
 }) {
+  const vistasDeRol = useVistasDeRol();
   const vistasIniciales = () => {
     const permitidas = vistasDeRol(usuario.rol);
     return (usuario.vistas ?? permitidas).filter((vista) => permitidas.includes(vista));
@@ -122,7 +124,7 @@ export function UsuarioEditModal({
     if (campo) return irA('datos', `usuario-${campo}`);
     if (activas.length === 0) return irA('vistas', 'tab-vistas');
     onSave(
-      { nombre: datos.nombre.trim(), correo: datos.correo.trim(), rol: datos.rol, vistas: activas, cuentas },
+      { nombre: datos.nombre.trim(), correo: datos.correo.trim(), rol: datos.rol, vistas: activas.length === permitidas.length ? undefined : activas, cuentas },
       datos.activo,
     );
     onNotify(password ? 'Usuario y contraseña actualizados (demo).' : 'Usuario actualizado.');
@@ -243,7 +245,7 @@ export function UsuarioEditModal({
           </p>
           {/* En el teléfono los dos botones comparten una fila. */}
           {confirmarSalida ? (
-            <div className="flex gap-2 w-full sm:w-auto *:flex-1 sm:*:flex-none">
+            <div key="confirmar" className="flex gap-2 w-full sm:w-auto *:flex-1 sm:*:flex-none">
               <button type="button" autoFocus onClick={seguirEditando} className={SECONDARY_BUTTON_CLASS}>
                 Seguir editando
               </button>
@@ -252,7 +254,7 @@ export function UsuarioEditModal({
               </button>
             </div>
           ) : (
-            <div className="flex gap-2 w-full sm:w-auto *:flex-1 sm:*:flex-none">
+            <div key="normal" className="flex gap-2 w-full sm:w-auto *:flex-1 sm:*:flex-none">
               <button type="button" onClick={onClose} className={SECONDARY_BUTTON_CLASS}>
                 Cancelar
               </button>

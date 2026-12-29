@@ -2,8 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp, HelpCircle, LogOut, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { NAV_SECTIONS } from '../data/mockData';
+import { puedeVer } from '../data/rolesData';
 import { RouteId, UserRole } from '../types';
 import { NavIcon } from './Icon';
+import { useVistasDeRol } from './rolesContext';
 
 interface SidebarProps {
   activeRoute: RouteId;
@@ -103,6 +105,7 @@ export function Sidebar({
   onLogout,
 }: SidebarProps) {
   const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set());
+  const vistas = useVistasDeRol()(currentRole);
 
   const toggleSection = (sectionId: string) => {
     setCollapsedSections((prev) => {
@@ -123,7 +126,7 @@ export function Sidebar({
     const showLabels = isMobileDrawer || !collapsed;
 
     return NAV_SECTIONS.map((section) => {
-      const visibleItems = section.items.filter((item) => item.roles.includes(currentRole));
+      const visibleItems = section.items.filter((item) => puedeVer(item.id, currentRole, vistas));
       if (visibleItems.length === 0) return null;
 
       const isSectionCollapsed = showLabels && collapsedSections.has(section.id);

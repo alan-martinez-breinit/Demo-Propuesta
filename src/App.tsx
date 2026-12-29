@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import {
   DEFAULT_PREFERENCES,
@@ -10,7 +10,6 @@ import {
   INITIAL_REPORTS,
   INITIAL_STOPPED_CUBES,
   INITIAL_USERS,
-  NAV_SECTIONS,
   ROUTE_TITLES,
 } from './data/mockData';
 import { CLIENT_OPTIONS, PeriodKey } from './data/dashboardData';
@@ -28,6 +27,7 @@ import {
   StoppedCube,
   UserPreferences,
   UserRole,
+  VistasPorRol,
 } from './types';
 import { Sidebar } from './components/Sidebar';
 import { SectionTopbar } from './components/SectionTopbar';
@@ -50,7 +50,10 @@ import { EvaluacionCargaFilters } from './components/EvaluacionCargaFilters';
 import { useEvaluacionCargaState } from './components/evaluacionCargaState';
 import { CargasNocheFilters } from './components/CargasNocheFilters';
 import { useCargasNocheState } from './components/cargasNocheState';
-import { CuentasView, RolesView } from './components/AdminViews';
+import { CuentasView } from './components/AdminViews';
+import { RolesView } from './components/RolesView';
+import { VistasDeRolContext } from './components/rolesContext';
+import { USER_ROLES, VISTAS_POR_ROL_INICIAL, puedeVer } from './data/rolesData';
 import { UsuariosView } from './components/UsuariosView';
 import { UsuariosFilters } from './components/UsuariosFilters';
 import type { UsuarioPatch } from './components/UsuarioEditModal';
@@ -70,7 +73,7 @@ const STORAGE_KEY = 'dca-etl-state-v1';
 
 interface PersistedState {
   isDark: boolean;
-  currentRole: UserRole;
+  vistasPorRol: VistasPorRol;
   sidebarCollapsed: boolean;
   userName: string;
   userEmail: string;
@@ -98,19 +101,14 @@ function formatNowShort(): string {
   return now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
-function routeAllowedForRole(route: RouteId, role: UserRole): boolean {
-  for (const section of NAV_SECTIONS) {
-    const item = section.items.find((i) => i.id === route);
-    if (item) return item.roles.includes(role);
-  }
-  return true;
-}
-
 export default function App() {
   const saved = useMemo(() => loadState(), []);
 
   const [isDark, setIsDark] = useState<boolean>(saved.isDark ?? false);
-  const [currentRole, setCurrentRole] = useState<UserRole>(saved.currentRole ?? 'Superadministrador');
+  const [currentRole, setCurrentRole] = useState<UserRole>('Superadministrador');
+  // La vista previa de otro rol no se guarda: al recargar se vuelve a Superadministrador.
+  const [vistasPorRol, setVistasPorRol] = useState<VistasPorRol>({ ...VISTAS_POR_ROL_INICIAL, ...saved.vistasPorRol });
+  const vistasDeRol = useCallback((rol: UserRole) => vistasPorRol[rol], [vistasPorRol]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(saved.sidebarCollapsed ?? false);
   const [activeRoute, setActiveRoute] = useState<RouteId>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
@@ -139,7 +137,12 @@ export default function App() {
   const [stoppedCubes, setStoppedCubes] = useState<StoppedCube[]>(saved.stoppedCubes ?? INITIAL_STOPPED_CUBES);
   const [users, setUsers] = useState<AppUser[]>(
     // Lo guardado en el navegador se completa con los campos nuevos de los datos de ejemplo.
-    saved.users?.map((u) => ({ ...INITIAL_USERS.find((i) => i.id === u.id), ...u })) ?? INITIAL_USERS,
+    saved.users?.map((u) => {
+      const ejemplo = INITIAL_USERS.find((i) => i.id === u.id);
+      // Un rol que ya no existe (el antiguo «Soporte») toma el del ejemplo.
+      const rol = USER_ROLES.includes(u.rol) ? u.rol : (ejemplo?.rol ?? 'Soporte Senior');
+      return { ...ejemplo, ...u, rol };
+    }) ?? INITIAL_USERS,
   );
   const usuarios = useUsuariosState();
   const [auditLog, setAuditLog] = useState<AuditEntry[]>(saved.auditLog ?? INITIAL_AUDIT_LOG);
@@ -154,7 +157,7 @@ export default function App() {
   useEffect(() => {
     const payload: PersistedState = {
       isDark,
-      currentRole,
+      vistasPorRol,
       sidebarCollapsed,
       userName,
       userEmail,
@@ -173,7 +176,7 @@ export default function App() {
     }
   }, [
     isDark,
-    currentRole,
+    vistasPorRol,
     sidebarCollapsed,
     userName,
     userEmail,
@@ -212,12 +215,14 @@ export default function App() {
   const handleRoleChange = (nextRole: UserRole) => {
     setCurrentRole(nextRole);
     recordAudit('Sistema', 'Cambio de rol', `Vista actualizada al perfil ${nextRole}.`, nextRole);
-    if (!routeAllowedForRole(activeRoute, nextRole)) {
-      setActiveRoute('dashboard');
-      notify(`Rol cambiado a ${nextRole}. Redirigido a Dashboard por permisos.`);
-    } else {
-      notify(`Rol activo: ${nextRole}. Menú lateral actualizado.`);
-    }
+    if (!puedeVer(activeRoute, nextRole, vistasPorRol[nextRole])) setActiveRoute('dashboard');
+    notify(`Menú como ${nextRole}. Recarga la página para volver a Superadministrador.`);
+  };
+
+  const handleSaveRoleViews = (rol: UserRole, vistas: RouteId[]) => {
+    setVistasPorRol((prev) => ({ ...prev, [rol]: vistas }));
+    recordAudit('Roles', 'Cambio de vistas', `${rol} quedó con ${vistas.length} vistas.`);
+    notify(`Vistas de ${rol} guardadas.`);
   };
 
   const handleRefresh = () => {
@@ -305,6 +310,7 @@ export default function App() {
     setUserName('Carlos Mendoza');
     setUserEmail('c.mendoza@dca-bitam.mx');
     setCurrentRole('Superadministrador');
+    setVistasPorRol(VISTAS_POR_ROL_INICIAL);
     setIsDark(false);
     setActiveRoute('dashboard');
     notify('Datos locales restablecidos al estado inicial.');
@@ -598,185 +604,187 @@ export default function App() {
     ) : undefined;
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background">
-      <Sidebar
-        activeRoute={activeRoute}
-        onSelectRoute={setActiveRoute}
-        currentRole={currentRole}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-        openAlertsCount={openAlertsCount}
-        openReportsCount={openReportsCount}
-        userName={userName}
-        userInitials={userInitials}
-        onOpenWelcome={() => setWelcomeOpen(true)}
-        onLogout={() => setLoggedOut(true)}
-      />
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <SectionTopbar
-          title={topbarTitle}
+    <VistasDeRolContext.Provider value={vistasDeRol}>
+      <div className="min-h-screen flex flex-col lg:flex-row bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background">
+        <Sidebar
           activeRoute={activeRoute}
-          breadcrumbLabel={ROUTE_TITLES[activeRoute] || topbarTitle}
-          isDark={isDark}
-          onToggleTheme={() => setIsDark((d) => !d)}
-          onRefresh={handleRefresh}
-          onExport={handleGlobalExport}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onNavigateHome={() => setActiveRoute('dashboard')}
-          headerFilters={headerFilters}
-          breadcrumbTrail={
-            activeRoute === 'evaluacion-carga' && evaluacionCarga.openClient ? (
-              <EvaluacionCargaBreadcrumb state={evaluacionCarga} />
-            ) : undefined
-          }
-          subFilters={
-            activeRoute === 'cubos-detenidos'
-              ? cubosSubFilters
-              : activeRoute === 'evaluacion-carga'
-                ? evaluacionSubFilters
-                : activeRoute === 'cargas-noche'
-                  ? cargasNocheSubFilters
-                  : activeRoute === 'usuarios'
-                    ? <UsuariosFilters state={usuarios} />
-                    : tiemposSubFilters
-          }
+          onSelectRoute={setActiveRoute}
+          currentRole={currentRole}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+          openAlertsCount={openAlertsCount}
+          openReportsCount={openReportsCount}
+          userName={userName}
+          userInitials={userInitials}
+          onOpenWelcome={() => setWelcomeOpen(true)}
+          onLogout={() => setLoggedOut(true)}
         />
 
-        {/* Main Content Container (max 1680px) */}
-        <main className="flex-1 w-full mx-auto p-2.5 sm:p-4 md:p-6 flex flex-col gap-4 sm:gap-5 max-w-[1680px]">
-          {activeRoute === 'dashboard' && (
-            <DashboardView
-              currentRole={currentRole}
-              onChangeRole={handleRoleChange}
-              isDark={isDark}
-              onToggleTheme={() => setIsDark((d) => !d)}
-              onRefresh={handleRefresh}
-              onNavigate={setActiveRoute}
-              onNotify={notify}
-              period={dashboardPeriod}
-              onChangePeriod={setDashboardPeriod}
-              client={dashboardClient}
-            />
-          )}
+        <div className="flex-1 flex flex-col min-w-0">
+          <SectionTopbar
+            title={topbarTitle}
+            activeRoute={activeRoute}
+            breadcrumbLabel={ROUTE_TITLES[activeRoute] || topbarTitle}
+            isDark={isDark}
+            onToggleTheme={() => setIsDark((d) => !d)}
+            onRefresh={handleRefresh}
+            onExport={handleGlobalExport}
+            onOpenMobileMenu={() => setMobileMenuOpen(true)}
+            onNavigateHome={() => setActiveRoute('dashboard')}
+            headerFilters={headerFilters}
+            breadcrumbTrail={
+              activeRoute === 'evaluacion-carga' && evaluacionCarga.openClient ? (
+                <EvaluacionCargaBreadcrumb state={evaluacionCarga} />
+              ) : undefined
+            }
+            subFilters={
+              activeRoute === 'cubos-detenidos'
+                ? cubosSubFilters
+                : activeRoute === 'evaluacion-carga'
+                  ? evaluacionSubFilters
+                  : activeRoute === 'cargas-noche'
+                    ? cargasNocheSubFilters
+                    : activeRoute === 'usuarios'
+                      ? <UsuariosFilters state={usuarios} />
+                      : tiemposSubFilters
+            }
+          />
 
-          {activeRoute === 'analisis-filtrado' && (
-            <AnalisisFiltradoView
-              isDark={isDark}
-              onNavigate={setActiveRoute}
-              onNotify={notify}
-              initialFilter={analisisPreset}
-              onInitialFilterApplied={() => setAnalisisPreset(null)}
-            />
-          )}
+          {/* Main Content Container (max 1680px) */}
+          <main className="flex-1 w-full mx-auto p-2.5 sm:p-4 md:p-6 flex flex-col gap-4 sm:gap-5 max-w-[1680px]">
+            {activeRoute === 'dashboard' && (
+              <DashboardView
+                currentRole={currentRole}
+                onChangeRole={handleRoleChange}
+                isDark={isDark}
+                onToggleTheme={() => setIsDark((d) => !d)}
+                onRefresh={handleRefresh}
+                onNavigate={setActiveRoute}
+                onNotify={notify}
+                period={dashboardPeriod}
+                onChangePeriod={setDashboardPeriod}
+                client={dashboardClient}
+              />
+            )}
 
-          {activeRoute === 'alertas' && (
-            <AlertasView
-              alerts={alerts}
-              onUpdateAlertState={handleUpdateAlertState}
-              onNavigate={setActiveRoute}
-              onNotify={notify}
-            />
-          )}
+            {activeRoute === 'analisis-filtrado' && (
+              <AnalisisFiltradoView
+                isDark={isDark}
+                onNavigate={setActiveRoute}
+                onNotify={notify}
+                initialFilter={analisisPreset}
+                onInitialFilterApplied={() => setAnalisisPreset(null)}
+              />
+            )}
 
-          {activeRoute === 'comparativo' && <ComparativoView dateKey={comparativoDateKey} />}
+            {activeRoute === 'alertas' && (
+              <AlertasView
+                alerts={alerts}
+                onUpdateAlertState={handleUpdateAlertState}
+                onNavigate={setActiveRoute}
+                onNotify={notify}
+              />
+            )}
 
-          {activeRoute === 'tiempos-cargas' && (
-            <TiemposCargasView
-              dateKey={tiemposDateKey}
-              responsable={tiemposResponsable}
-              cuentaFilter={tiemposCuenta}
-              servidorFilter={tiemposServidor}
-              cuboFilter={tiemposCubo}
-            />
-          )}
+            {activeRoute === 'comparativo' && <ComparativoView dateKey={comparativoDateKey} />}
 
-          {activeRoute === 'cubos-detenidos' && (
-            <CubosDetenidosView
-              cubes={stoppedCubes}
-              onVerDetalles={handleVerDetallesCubo}
-              filter={cubosFilter}
-              query={cubosQuery}
-              sort={cubosSort}
-              onReset={() => {
-                setCubosFilter('todos');
-                setCubosQuery('');
-              }}
-            />
-          )}
+            {activeRoute === 'tiempos-cargas' && (
+              <TiemposCargasView
+                dateKey={tiemposDateKey}
+                responsable={tiemposResponsable}
+                cuentaFilter={tiemposCuenta}
+                servidorFilter={tiemposServidor}
+                cuboFilter={tiemposCubo}
+              />
+            )}
 
-          {activeRoute === 'evaluacion-carga' && (
-            <EvaluacionCargaView state={evaluacionCarga} />
-          )}
+            {activeRoute === 'cubos-detenidos' && (
+              <CubosDetenidosView
+                cubes={stoppedCubes}
+                onVerDetalles={handleVerDetallesCubo}
+                filter={cubosFilter}
+                query={cubosQuery}
+                sort={cubosSort}
+                onReset={() => {
+                  setCubosFilter('todos');
+                  setCubosQuery('');
+                }}
+              />
+            )}
 
-          {activeRoute === 'cargas-noche' && (
-            <CargasNocheView state={cargasNoche} onOpenAnalysis={() => setActiveRoute('analisis-filtrado')} />
-          )}
+            {activeRoute === 'evaluacion-carga' && (
+              <EvaluacionCargaView state={evaluacionCarga} />
+            )}
 
-          {activeRoute === 'usuarios' && (
-            <UsuariosView
-              users={users}
-              state={usuarios}
-              onAddUser={handleAddUser}
-              onToggleActive={handleToggleUserActive}
-              onUpdateUser={handleUpdateUser}
-              onNotify={notify}
-            />
-          )}
+            {activeRoute === 'cargas-noche' && (
+              <CargasNocheView state={cargasNoche} onOpenAnalysis={() => setActiveRoute('analisis-filtrado')} />
+            )}
 
-          {activeRoute === 'roles' && (
-            <RolesView currentRole={currentRole} onChangeRole={handleRoleChange} />
-          )}
+            {activeRoute === 'usuarios' && (
+              <UsuariosView
+                users={users}
+                state={usuarios}
+                onAddUser={handleAddUser}
+                onToggleActive={handleToggleUserActive}
+                onUpdateUser={handleUpdateUser}
+                onNotify={notify}
+              />
+            )}
 
-          {activeRoute === 'cuentas' && (
-            <CuentasView accounts={INITIAL_ACCOUNTS} onNotify={notify} />
-          )}
+            {activeRoute === 'roles' && (
+              <RolesView vistasPorRol={vistasPorRol} users={users} onSave={handleSaveRoleViews} onPreview={handleRoleChange} />
+            )}
 
-          {activeRoute === 'bitacora' && <BitacoraView entries={auditLog} />}
+            {activeRoute === 'cuentas' && (
+              <CuentasView accounts={INITIAL_ACCOUNTS} onNotify={notify} />
+            )}
 
-          {activeRoute === 'noticias' && (
-            <NoticiasView news={news} onAddNews={handleAddNews} />
-          )}
+            {activeRoute === 'bitacora' && <BitacoraView entries={auditLog} />}
 
-          {activeRoute === 'reportes' && (
-            <ReportesView
-              reports={reports}
-              onAddReport={handleAddReport}
-              onUpdateReportStatus={handleUpdateReportStatus}
-              userName={userName}
-            />
-          )}
+            {activeRoute === 'noticias' && (
+              <NoticiasView news={news} onAddNews={handleAddNews} />
+            )}
 
-          {activeRoute === 'perfil' && (
-            <PerfilView
-              userName={userName}
-              userEmail={userEmail}
-              currentRole={currentRole}
-              onSaveProfile={handleSaveProfile}
-            />
-          )}
+            {activeRoute === 'reportes' && (
+              <ReportesView
+                reports={reports}
+                onAddReport={handleAddReport}
+                onUpdateReportStatus={handleUpdateReportStatus}
+                userName={userName}
+              />
+            )}
 
-          {activeRoute === 'configuracion' && (
-            <ConfiguracionView
-              isDark={isDark}
-              onToggleTheme={() => setIsDark((d) => !d)}
-              preferences={preferences}
-              onChangePreferences={setPreferences}
-              onResetDemo={handleResetDemo}
-            />
-          )}
-        </main>
+            {activeRoute === 'perfil' && (
+              <PerfilView
+                userName={userName}
+                userEmail={userEmail}
+                currentRole={currentRole}
+                onSaveProfile={handleSaveProfile}
+              />
+            )}
+
+            {activeRoute === 'configuracion' && (
+              <ConfiguracionView
+                isDark={isDark}
+                onToggleTheme={() => setIsDark((d) => !d)}
+                preferences={preferences}
+                onChangePreferences={setPreferences}
+                onResetDemo={handleResetDemo}
+              />
+            )}
+          </main>
+        </div>
+
+        <WelcomeModal
+          open={welcomeOpen}
+          onClose={() => setWelcomeOpen(false)}
+          currentRole={currentRole}
+        />
+
+        <Toast message={toast} onDismiss={() => setToast(null)} />
       </div>
-
-      <WelcomeModal
-        open={welcomeOpen}
-        onClose={() => setWelcomeOpen(false)}
-        currentRole={currentRole}
-      />
-
-      <Toast message={toast} onDismiss={() => setToast(null)} />
-    </div>
+    </VistasDeRolContext.Provider>
   );
 }
