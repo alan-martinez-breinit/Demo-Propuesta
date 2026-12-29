@@ -7,9 +7,11 @@ export function BarraFiltros({
   usados,
   hayFiltros,
   onLimpiar,
+  anchoPrincipal = 'md:w-64',
   children,
 }: {
   principal: React.ReactNode;
+  anchoPrincipal?: string;
   usados: number;
   hayFiltros: boolean;
   onLimpiar: () => void;
@@ -18,9 +20,9 @@ export function BarraFiltros({
   const [abierto, setAbierto] = useState(false);
   const id = useId();
   return (
-    <div className="flex flex-col md:flex-row md:items-end gap-2 w-full xl:w-auto">
+    <div className="flex flex-col md:flex-row md:flex-wrap md:items-end gap-2 w-full xl:w-auto">
       <div className="flex items-end gap-2">
-        <div className="flex-1 min-w-0 md:flex-none md:w-64">{principal}</div>
+        <div className={`flex-1 min-w-0 md:flex-none ${anchoPrincipal}`}>{principal}</div>
         <button
           type="button"
           aria-expanded={abierto}
@@ -34,7 +36,7 @@ export function BarraFiltros({
         </button>
       </div>
 
-      <div id={id} className={`${abierto ? 'flex' : 'hidden'} md:flex flex-wrap items-end gap-2`}>
+      <div id={id} className={`${abierto ? 'flex' : 'hidden'} md:contents flex-wrap items-end gap-2`}>
         {children}
         <button
           type="button"

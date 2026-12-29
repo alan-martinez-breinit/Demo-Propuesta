@@ -12,12 +12,12 @@ import {
   type NightRow,
 } from '../data/cargasNocheData';
 
-const NOTE = 'Una fila por servidor y tramo. La hora es la que empieza primero; el total cuenta todo el historial de ese tramo.';
+const NOTE = 'Cada servidor aparece una vez por tramo. La hora es la que empieza primero; el total cuenta todo el historial de ese tramo.';
 
 const BLUE_PILL = 'bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-950/40 dark:border-blue-800 dark:text-blue-300';
 const AMBER_PILL = 'bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-300';
 const PAGE_BUTTON =
-  'w-7 h-7 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center disabled:opacity-40 hover:border-navy transition-colors';
+  'w-11 h-11 lg:w-7 lg:h-7 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center disabled:opacity-40 hover:border-navy transition-colors';
 
 /** El tramo con su ícono y su color: la noche (azul) y la madrugada (ámbar). */
 function TramoPill({ beforeMidnight }: { beforeMidnight: boolean }) {
@@ -86,14 +86,54 @@ export function CargasNocheView({
             <button
               type="button"
               onClick={clearFilters}
-              className="min-h-[34px] px-3 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant text-xs font-label font-semibold text-light-title dark:text-dark-title hover:border-light-primary transition-colors"
+              className="min-h-11 lg:min-h-[34px] px-3 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant text-xs font-label font-semibold text-light-title dark:text-dark-title hover:border-light-primary transition-colors"
             >
               Limpiar filtros
             </button>
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto dca-scroll">
+            {/* Bajo lg la tabla no cabe: una tarjeta por servidor y tramo. */}
+            <ul aria-label="Servidores por hora de ejecución" className="lg:hidden grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 gap-2.5 p-2.5 pt-3.5 sm:p-3 sm:pt-4">
+              {pageRows.map((row) => (
+                <li key={row.id} className="flex flex-col gap-2.5 p-3 rounded-input border border-light-outline-variant dark:border-dark-outline-variant">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                      <h3 className="text-sm font-bold text-light-title dark:text-dark-title [overflow-wrap:anywhere]">{row.client}</h3>
+                      <TramoPill beforeMidnight={row.beforeMidnight} />
+                    </div>
+                    <p className="mt-0.5 text-[13px] text-light-on-surface dark:text-dark-on-surface">
+                      {row.server} · {row.dms}
+                    </p>
+                  </div>
+                  <div className="mt-auto flex flex-wrap items-end justify-between gap-3">
+                    <dl className="flex gap-5 whitespace-nowrap text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      <div>
+                        <dt>Primera hora</dt>
+                        <dd className="font-mono text-base font-semibold tabular-nums text-light-title dark:text-dark-title">
+                          {row.hours[0] === undefined ? '—' : hourText(row.hours[0])}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Ejecuciones</dt>
+                        <dd className="font-mono text-base font-semibold tabular-nums text-light-title dark:text-dark-title">{row.executions.toLocaleString('es-MX')}</dd>
+                      </div>
+                    </dl>
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-label={`Ver más: ${row.client}, servidor ${row.server}, ${TRAMO_LABELS[row.beforeMidnight ? 'before' : 'after']}`}
+                      onClick={() => setOpenId(row.id)}
+                      className="min-h-11 px-4 ml-auto shrink-0 rounded-btn border border-slate-500 text-sm font-semibold text-light-title dark:text-dark-title hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    >
+                      Ver más
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="hidden lg:block overflow-x-auto dca-scroll">
               <table className="w-full min-w-[820px] text-sm border-collapse">
                 <caption className="sr-only">Servidores por hora de ejecución, con todo el historial</caption>
                 <thead>
@@ -167,7 +207,7 @@ export function CargasNocheView({
                   <select
                     value={pageSize}
                     onChange={(event) => changePageSize(Number(event.target.value))}
-                    className="min-h-[30px] px-2 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant font-mono text-xs text-light-title dark:text-dark-title"
+                    className="min-h-11 lg:min-h-[30px] px-2 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant font-mono text-xs text-light-title dark:text-dark-title"
                   >
                     {NIGHT_PAGE_SIZES.map((size) => (
                       <option key={size} value={size}>

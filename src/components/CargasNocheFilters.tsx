@@ -1,5 +1,5 @@
-import { FunnelX } from 'lucide-react';
 import { NIGHT_ROWS, type NightTramo } from '../data/cargasNocheData';
+import { BarraFiltros } from './BarraFiltros';
 import { CompactMultiFilter, CompactSelect } from './EvaluacionCargaFilters';
 import { hasNightFilters, type CargasNocheState } from './cargasNocheState';
 
@@ -12,18 +12,26 @@ const SERVER_OPTIONS = uniqueSorted(NIGHT_ROWS.map((row) => row.server));
 /** Filtros de «Cargas de noche» para el topbar (cliente, DMS, servidor y tramo). El estado vive en cargasNocheState.ts. */
 export function CargasNocheFilters({ state }: { state: CargasNocheState }) {
   const { filters, patchFilters, clearFilters } = state;
-  const active = hasNightFilters(filters);
+  // Lo que queda plegado en el teléfono; el cliente siempre está a la vista.
+  const usados = Number(filters.dms.length > 0) + Number(filters.servidores.length > 0) + Number(filters.tramo !== 'all');
 
   return (
-    <div className="flex flex-wrap items-end gap-2">
-      <CompactMultiFilter
-        label="Cliente"
-        allLabel="Todos los clientes"
-        options={CLIENT_OPTIONS}
-        selected={filters.clientes}
-        onChange={(clientes) => patchFilters({ clientes })}
-        width="sm:w-[170px]"
-      />
+    <BarraFiltros
+      anchoPrincipal="md:w-42.5"
+      usados={usados}
+      hayFiltros={hasNightFilters(filters)}
+      onLimpiar={clearFilters}
+      principal={
+        <CompactMultiFilter
+          label="Cliente"
+          allLabel="Todos los clientes"
+          options={CLIENT_OPTIONS}
+          selected={filters.clientes}
+          onChange={(clientes) => patchFilters({ clientes })}
+          width="sm:w-full"
+        />
+      }
+    >
       <CompactMultiFilter
         label="DMS"
         allLabel="Todos los DMS"
@@ -50,15 +58,6 @@ export function CargasNocheFilters({ state }: { state: CargasNocheState }) {
         <option value="before">Antes de medianoche</option>
         <option value="after">Después de medianoche</option>
       </CompactSelect>
-      <button
-        type="button"
-        onClick={clearFilters}
-        disabled={!active}
-        className="min-h-[30px] inline-flex items-center gap-1.5 px-3 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-[11.5px] font-label font-semibold text-light-title dark:text-dark-title hover:border-light-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
-      >
-        <FunnelX className="w-3.5 h-3.5" aria-hidden="true" />
-        Limpiar filtros
-      </button>
-    </div>
+    </BarraFiltros>
   );
 }

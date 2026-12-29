@@ -17,9 +17,17 @@ export function CargasNocheDrawer({
 }) {
   const closeButton = useRef<HTMLButtonElement>(null);
 
+  // Aparte del teclado: `onClose` cambia en cada dibujo y el foco solo debe moverse al abrir y al cerrar.
+  const abierto = row?.id;
+  useEffect(() => {
+    if (!abierto) return;
+    const anterior = document.activeElement as HTMLElement | null;
+    closeButton.current?.focus();
+    return () => anterior?.focus();
+  }, [abierto]);
+
   useEffect(() => {
     if (!row) return;
-    closeButton.current?.focus();
     function handleKey(event: KeyboardEvent) {
       if (event.key === 'Escape') onClose();
     }
