@@ -30,16 +30,20 @@ export function BitacoraView({ registros, usuarios, state }: { registros: Regist
         {sinFechas ? '· hoy, en tiempo real' : `· ${diaLargo(rango.desde)} a ${diaLargo(rango.hasta)}`} · cada uno con su IP y navegador. Se conserva por un tiempo limitado.
       </p>
 
-      <BitacoraPresencia presencia={presenciaDe(usuarios, registros)} />
+      <div data-guia="presencia">
+        <BitacoraPresencia presencia={presenciaDe(usuarios, registros)} />
+      </div>
 
-      <section aria-label="Estadísticas de acceso" className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <section data-guia="accesos" aria-label="Estadísticas de acceso" className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <TendenciaCard registros={filtrarRegistros(registros, filters, tendencia)} dias={diasEntre(tendencia.desde, tendencia.hasta)} />
         <HorarioCard registros={filtrados} dias={diasEntre(rango.desde, rango.hasta)} />
         <UsuariosTraficoCard registros={filtrados} usuarios={enTrafico} onVerHistorial={setHistorialDe} />
         <SeccionesCard registros={filtrados} />
       </section>
 
-      <BitacoraTabla registros={filtrados} state={state} onVerHistorial={setHistorialDe} />
+      <div data-guia="historial">
+        <BitacoraTabla registros={filtrados} state={state} onVerHistorial={setHistorialDe} />
+      </div>
 
       {persona && (
         <HistorialUsuarioModal

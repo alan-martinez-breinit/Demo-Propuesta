@@ -434,7 +434,7 @@ export function CubosDetenidosView({
         </p>
       </header>
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2">
+      <div data-guia="detenidos-resumen" className="grid grid-cols-2 xl:grid-cols-4 gap-2">
         <Kpi
           label="Cubos detenidos"
           value={String(cubes.length)}
@@ -455,7 +455,7 @@ export function CubosDetenidosView({
         />
       </div>
 
-      <DcaCard className="overflow-hidden p-0">
+      <DcaCard guia="detenidos-lista" className="overflow-hidden p-0">
         <div className="px-5 py-3 border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
             <h2 className="font-title text-sm font-bold text-light-title dark:text-dark-title">Listado detallado por cliente</h2>

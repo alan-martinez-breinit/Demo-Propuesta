@@ -152,7 +152,7 @@ export function TiemposCargasView({
       </p>
 
       {/* Visual Rango de duración histogram selector */}
-      <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
+      <article data-guia="rangos" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
         <div className="bg-navy text-white px-3.5 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-title text-[13px] font-bold leading-snug">
             Distribución por rango de duración
@@ -243,7 +243,7 @@ export function TiemposCargasView({
       </article>
 
       {/* Unified Card 3: Cuentas en "{rango}" */}
-      <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
+      <article data-guia="cargas" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
         <div className="bg-navy text-white px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">

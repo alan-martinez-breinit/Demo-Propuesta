@@ -78,6 +78,7 @@ export function SectionTopbar({
 
   return (
     <header
+      data-guia-tope
       ref={headerRef}
       className={`sticky top-0 z-30 backdrop-blur-sm border-b border-light-outline dark:border-dark-outline dark:bg-dark-surface/95 ${
         stuck && !isDark ? 'bg-slate-200/95' : 'bg-light-surface/95'
@@ -90,6 +91,7 @@ export function SectionTopbar({
           <button
             type="button"
             onClick={onOpenMobileMenu}
+            data-guia="ayuda"
             aria-label="Abrir menú de navegación"
             className="lg:hidden inline-flex items-center justify-center min-h-[38px] min-w-[38px] rounded-btn bg-light-surface-container dark:bg-dark-surface-container text-light-title dark:text-dark-title border border-light-outline dark:border-dark-outline hover:bg-light-outline dark:hover:bg-dark-outline transition-colors shrink-0"
           >

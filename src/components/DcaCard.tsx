@@ -5,12 +5,15 @@ interface DcaCardProps {
   className?: string;
   stripe?: boolean;
   onClick?: () => void;
+  /** Nombre con el que la guía de bienvenida encuentra esta tarjeta. */
+  guia?: string;
 }
 
-export function DcaCard({ children, className = '', stripe = true, onClick }: DcaCardProps) {
+export function DcaCard({ children, className = '', stripe = true, onClick, guia }: DcaCardProps) {
   return (
     <article
       onClick={onClick}
+      data-guia={guia}
       className={`relative overflow-hidden rounded-card bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline shadow-[0_1px_3px_rgba(9,47,135,0.06),0_1px_2px_rgba(9,47,135,0.04)] dark:shadow-none ${className}`}
     >
       {stripe && <div className="dca-card-stripe absolute inset-x-0 top-0" aria-hidden="true" />}

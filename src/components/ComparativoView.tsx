@@ -584,7 +584,7 @@ export function ComparativoView({ dateKey }: ComparativoViewProps) {
       </p>
 
       {/* Unified Card 1: Compressed KPI Summary Strip */}
-      <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
+      <article data-guia="comparativo-resumen" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
         <div className="bg-navy text-white px-3.5 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-title text-[13px] font-bold leading-snug">
             Resumen comparativo del día
@@ -619,7 +619,7 @@ export function ComparativoView({ dateKey }: ComparativoViewProps) {
       </article>
 
       {/* Unified Card 2: Detalle por cuenta y cubo */}
-      <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
+      <article data-guia="comparativo-detalle" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
         <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">

@@ -325,7 +325,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
       </div>
 
       {!activeRow && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+        <div data-guia="rangos-calidad" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           <SummaryCard
             label="Total clientes"
             value={String(allRows.length)}
@@ -399,7 +399,7 @@ export function EvaluacionCargaView({ state }: { state: EvaluacionCargaState }) 
       </div>
 
       {!activeRow && (
-        <DcaCard className="overflow-hidden p-0">
+        <DcaCard guia="calificaciones" className="overflow-hidden p-0">
           <div className="px-5 py-3.5 border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="font-title text-sm font-bold text-light-title dark:text-dark-title">Calificación por cliente</h2>

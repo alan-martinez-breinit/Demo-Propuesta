@@ -52,7 +52,7 @@ export function ReportesView({
           · {esFeedback ? 'Fallas y molestias que mandan los usuarios desde el bot.' : 'Quien olvidó su contraseña pide ayuda desde el login.'}
         </p>
         {verSolicitudes && (
-          <div role="group" aria-label="Sección" className="grid grid-cols-2 md:flex gap-1 p-1 shrink-0 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
+          <div data-guia="bandejas" role="group" aria-label="Sección" className="grid grid-cols-2 md:flex gap-1 p-1 shrink-0 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
             {secciones.map(({ id, label, Icono, cuenta, rotulo }) => (
               <button
                 key={id}
@@ -87,7 +87,9 @@ export function ReportesView({
           </p>
         </DcaCard>
       ) : esFeedback ? (
-        <FeedbackTablero reportes={visibles as FeedbackReport[]} onAbrir={setAbierto} onCambiar={onCambiar} />
+        <div data-guia="seguimiento">
+          <FeedbackTablero reportes={visibles as FeedbackReport[]} onAbrir={setAbierto} onCambiar={onCambiar} />
+        </div>
       ) : (
         <SolicitudesAcceso solicitudes={visibles as AccessRequest[]} onAtender={onAtender} onIrAUsuarios={onIrAUsuarios} />
       )}

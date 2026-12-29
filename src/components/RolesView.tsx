@@ -98,7 +98,7 @@ export function RolesView({
         Elige qué vistas ve cada rol. En Usuarios se le puede quitar alguna a una persona, pero nunca darle una que su rol no tenga.
       </p>
 
-      <label className="flex flex-col gap-1 lg:hidden">
+      <label data-guia="roles-lista" className="flex flex-col gap-1 lg:hidden">
         <span className={LABEL_CLASS}>Rol</span>
         <select
           value={pendiente ?? rol}
@@ -114,7 +114,7 @@ export function RolesView({
       </label>
 
       <div className="grid grid-cols-1 lg:grid-cols-[16rem_minmax(0,1fr)] items-start gap-3">
-        <DcaCard className="hidden lg:block p-2">
+        <DcaCard guia="roles-lista" className="hidden lg:block p-2">
           <nav aria-label="Roles" className="flex flex-col gap-0.5">
             {USER_ROLES.map((item) => {
               const elegido = item === rol;
@@ -140,7 +140,7 @@ export function RolesView({
           </nav>
         </DcaCard>
 
-        <DcaCard className="p-4 sm:p-5">
+        <DcaCard guia="roles-detalle" className="p-4 sm:p-5">
           <section aria-labelledby="rol-titulo" className="@container flex flex-col gap-4">
             <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <div>

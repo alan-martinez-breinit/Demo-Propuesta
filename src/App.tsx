@@ -79,7 +79,9 @@ import type { UsuarioPatch } from './components/UsuarioEditModal';
 import { filterUsers, useUsuariosState } from './components/usuariosState';
 import { downloadCsv } from './utils/downloadCsv';
 import { ConfiguracionView } from './components/ConfiguracionView';
-import { LogoutScreen, Toast, WelcomeModal } from './components/Modals';
+import { LogoutScreen, Toast } from './components/Modals';
+import { GuiaBienvenida } from './components/GuiaBienvenida';
+import { useGuiaBienvenida } from './components/guiaState';
 import { formatDates } from './utils/formatDates';
 
 const STORAGE_KEY = 'dca-etl-state-v1';
@@ -132,7 +134,7 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(saved.sidebarCollapsed ?? false);
   const [activeRoute, setActiveRoute] = useState<RouteId>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
-  const [welcomeOpen, setWelcomeOpen] = useState<boolean>(false);
+  const guia = useGuiaBienvenida();
   const [loggedOut, setLoggedOut] = useState<boolean>(false);
   const [toast, setToast] = useState<string | null>(null);
   const [dashboardPeriod, setDashboardPeriod] = useState<PeriodKey>('dia-anterior');
@@ -493,8 +495,22 @@ export default function App() {
     };
   }, []);
 
+  const irA = (ruta: RouteId) => {
+    // Volver a «Cuentas» siempre muestra la lista.
+    if (ruta === 'cuentas') cuentas.cerrarCatalogo();
+    setActiveRoute(ruta);
+  };
+
   if (loggedOut) {
-    return <LogoutScreen userName={userName} onReconnect={() => setLoggedOut(false)} />;
+    return (
+      <LogoutScreen
+        userName={userName}
+        onReconnect={() => {
+          setLoggedOut(false);
+          guia.alVolverAIngresar();
+        }}
+      />
+    );
   }
 
   const topbarTitle =
@@ -828,11 +844,7 @@ export default function App() {
       <div className="min-h-screen flex flex-col lg:flex-row bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background">
         <Sidebar
           activeRoute={activeRoute}
-          onSelectRoute={(ruta) => {
-            // Volver a «Cuentas» desde el menú siempre muestra la lista.
-            if (ruta === 'cuentas') cuentas.cerrarCatalogo();
-            setActiveRoute(ruta);
-          }}
+          onSelectRoute={irA}
           currentRole={currentRole}
           collapsed={sidebarCollapsed}
           onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
@@ -842,7 +854,7 @@ export default function App() {
           openReportsCount={openReportsCount}
           userName={userName}
           userInitials={userInitials}
-          onOpenWelcome={() => setWelcomeOpen(true)}
+          onOpenWelcome={guia.abrir}
           onLogout={() => setLoggedOut(true)}
         />
 
@@ -902,7 +914,7 @@ export default function App() {
           />
 
           {/* Main Content Container (max 1680px) */}
-          <main className="flex-1 w-full mx-auto p-2.5 pb-20 sm:p-4 sm:pb-20 md:p-6 md:pb-20 flex flex-col gap-4 sm:gap-5 max-w-[1680px]">
+          <main data-guia="pantalla" className="flex-1 w-full mx-auto p-2.5 pb-20 sm:p-4 sm:pb-20 md:p-6 md:pb-20 flex flex-col gap-4 sm:gap-5 max-w-[1680px]">
             {activeRoute === 'dashboard' && (
               <DashboardView
                 currentRole={currentRole}
@@ -1043,11 +1055,19 @@ export default function App() {
           </main>
         </div>
 
-        <WelcomeModal
-          open={welcomeOpen}
-          onClose={() => setWelcomeOpen(false)}
-          currentRole={currentRole}
-        />
+        {guia.abierta && (
+          <GuiaBienvenida
+            nombre={userName}
+            rol={currentRole}
+            rutaActual={activeRoute}
+            onIr={irA}
+            onClose={guia.cerrar}
+            oculta={guia.oculta}
+            onOculta={guia.setOculta}
+            vistas={guia.vistas}
+            onVista={guia.marcarVista}
+          />
+        )}
 
         <BotReportes
           modulo={moduloActual}

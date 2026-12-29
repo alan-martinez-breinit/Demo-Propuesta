@@ -108,7 +108,7 @@ export function ConfiguracionView({
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5 lg:grid-cols-2">
-        <DcaCard className="flex flex-col">
+        <DcaCard guia="apariencia" className="flex flex-col">
           <Encabezado titulo="Apariencia" detalle="Cómo se ve la plataforma" />
           <fieldset className="flex flex-1 flex-col p-4 sm:p-5">
             <legend className="sr-only">Tema</legend>
@@ -139,7 +139,7 @@ export function ConfiguracionView({
           </fieldset>
         </DcaCard>
 
-        <DcaCard className="flex flex-col">
+        <DcaCard guia="avisos" className="flex flex-col">
           <Encabezado titulo="Notificaciones" detalle="Qué te avisamos y por dónde" />
           <div className="flex flex-1 flex-col gap-2.5 p-4 sm:p-5 [&>div]:flex-1">
             <FilaInterruptor

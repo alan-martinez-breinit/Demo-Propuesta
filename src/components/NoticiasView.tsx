@@ -55,7 +55,7 @@ export function NoticiasView({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div data-guia="noticias-barra" className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
           <strong className="text-light-title dark:text-dark-title">
             {visibles.length === noticias.length ? noticias.length : `${visibles.length} de ${noticias.length}`} noticias
@@ -105,7 +105,7 @@ export function NoticiasView({
       ) : (
         <>
           {actuales.length > 0 && (
-            <section aria-label="En pantalla y programadas" className="flex flex-col gap-2">
+            <section data-guia="noticias-activas" aria-label="En pantalla y programadas" className="flex flex-col gap-2">
               {titulo('En pantalla y programadas', actuales.length)}
               <ul className="flex flex-wrap gap-3">
                 {actuales.map((noticia) => (

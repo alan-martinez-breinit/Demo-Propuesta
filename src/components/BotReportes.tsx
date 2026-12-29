@@ -339,6 +339,7 @@ export function BotReportes({
         ref={boton}
         type="button"
         onClick={() => (abierto ? cerrar() : setAbierto(true))}
+        data-guia="bot"
         aria-expanded={abierto}
         aria-haspopup="dialog"
         aria-label={abierto ? 'Cerrar el asistente' : borrador ? 'Reportar un problema (tienes un borrador)' : 'Reportar un problema'}

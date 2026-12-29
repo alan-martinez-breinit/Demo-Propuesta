@@ -142,7 +142,7 @@ export function CuentasView({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div data-guia="cuentas-barra" className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
           <strong className="text-light-title dark:text-dark-title">
             {visibles.length === clientes.length ? clientes.length : `${visibles.length} de ${clientes.length}`} clientes
@@ -170,7 +170,7 @@ export function CuentasView({
         </DcaCard>
       ) : (
         <>
-          <DcaCard className="hidden lg:block">
+          <DcaCard guia="cuentas-tabla" className="hidden lg:block">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container text-[11px] uppercase tracking-wide font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -219,7 +219,7 @@ export function CuentasView({
           </DcaCard>
 
           {/* Bajo lg la tabla no cabe: una tarjeta por cliente. */}
-          <ul className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <ul data-guia="cuentas-tabla" className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {visibles.map((cliente) => (
               <li key={cliente.id}>
                 <DcaCard stripe={false} className="h-full p-3 flex flex-col gap-2.5">

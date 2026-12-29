@@ -328,7 +328,7 @@ export function AlertasView({ alerts, onUpdateAlertState, onNavigate, onNotify }
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
       {/* Unified Card 1: Categorías de alertas (compact collapsible on mobile, balanced 5-col grid on desktop) */}
-      <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
+      <article data-guia="tipos" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
         <div className="bg-navy text-white px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
           <div className="flex items-baseline gap-2.5 min-w-0">
             <h2 className="font-title text-[13px] sm:text-[13.5px] font-bold leading-snug whitespace-nowrap">
@@ -509,7 +509,7 @@ export function AlertasView({ alerts, onUpdateAlertState, onNavigate, onNotify }
       </article>
 
       {/* Unified Card 2: Active Category Alerts Detail */}
-      <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
+      <article data-guia="casos" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
         <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug truncate">

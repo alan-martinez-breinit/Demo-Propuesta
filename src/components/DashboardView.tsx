@@ -178,7 +178,7 @@ export function DashboardView({
 
       {/* Main Top Section: Compact KPI Matrix (2-col on mobile!) + Estatus y Fallas */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-4 items-start">
-        <article className="xl:col-span-8 overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
+        <article data-guia="resumen" className="xl:col-span-8 overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
           <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-title text-sm font-bold leading-snug">
@@ -275,7 +275,7 @@ export function DashboardView({
         </article>
 
         {/* Right Side: Calm Estatus y Fallas Card */}
-        <article className="xl:col-span-4 overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
+        <article data-guia="estatus" className="xl:col-span-4 overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
           <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-title text-sm font-bold leading-snug">
@@ -423,7 +423,7 @@ export function DashboardView({
       </section>
 
       {/* Row 2: Top 10 Cuentas & Top 10 Cubos Combo Charts */}
-      <section className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 items-stretch">
+      <section data-guia="rankings" className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 items-stretch">
         {/* Top 10 Cuentas */}
         <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
           <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
@@ -605,7 +605,7 @@ export function DashboardView({
       </section>
 
       {/* Row 3: Tendencia Histórica */}
-      <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
+      <article data-guia="tendencia" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
         <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">

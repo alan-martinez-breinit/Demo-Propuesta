@@ -361,6 +361,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onOpenWelcome}
+              data-guia="ayuda"
               aria-label={collapsed ? 'Guía de bienvenida' : undefined}
               className={`flex items-center gap-3 w-full min-h-[44px] ${
                 collapsed ? 'justify-center px-0' : 'px-3'

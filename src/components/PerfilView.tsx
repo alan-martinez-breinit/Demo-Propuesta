@@ -71,7 +71,7 @@ export function PerfilView({
 
   return (
     <>
-      <DcaCard stripe={false} className="shrink-0">
+      <DcaCard guia="perfil-datos" stripe={false} className="shrink-0">
         <div aria-hidden="true" className="h-20 sm:h-24" style={PORTADA} />
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-3 px-4 pb-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:px-6 sm:pb-5 xl:grid-cols-[auto_minmax(0,1fr)_auto]">
           <div className="relative justify-self-start self-start -mt-10 sm:-mt-12">
@@ -118,7 +118,7 @@ export function PerfilView({
       </DcaCard>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,21rem)]">
-        <DcaCard className="flex flex-col">
+        <DcaCard guia="perfil-clientes" className="flex flex-col">
           <header className={`flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 pt-4 pb-3 border-b ${BORDE}`}>
             <div>
               <h2 className={TITULO}>Clientes asignados</h2>
@@ -190,7 +190,7 @@ export function PerfilView({
           )}
         </DcaCard>
 
-        <DcaCard className="flex flex-col">
+        <DcaCard guia="perfil-permisos" className="flex flex-col">
           <header className={`px-4 sm:px-5 pt-4 pb-3 border-b ${BORDE}`}>
             <h2 className={TITULO}>Permisos</h2>
             <p className={HELP_CLASS}>

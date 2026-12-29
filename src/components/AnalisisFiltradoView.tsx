@@ -326,7 +326,7 @@ export function AnalisisFiltradoView({
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
       {/* Multi-Filter Bar matching unified navy-header card design */}
-      <article id="filtros-analisis" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col scroll-mt-4">
+      <article data-guia="filtros" id="filtros-analisis" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col scroll-mt-4">
         <div className="bg-navy text-white px-3 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between gap-2.5">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -629,7 +629,7 @@ export function AnalisisFiltradoView({
       </section>
 
       {/* Expandable Tareas de Integración Table matching unified navy-header card design */}
-      <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
+      <article data-guia="tareas" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
         <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">

@@ -79,7 +79,7 @@ export function CargasNocheView({
         </div>
       </div>
 
-      <DcaCard className="overflow-hidden p-0">
+      <DcaCard guia="noche-lista" className="overflow-hidden p-0">
         {visible.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
             <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ningún servidor coincide con esos filtros.</p>
