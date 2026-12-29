@@ -120,7 +120,7 @@ export function Toast({ message, onDismiss }: { message: string | null; onDismis
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-5 right-5 z-50 max-w-sm flex items-center gap-3 px-4 py-3 rounded-btn bg-navy text-white shadow-lg border border-navy-bright"
+      className="fixed bottom-20 right-4 sm:right-5 z-50 max-w-sm flex items-center gap-3 px-4 py-3 rounded-btn bg-navy text-white shadow-lg border border-navy-bright"
     >
       <CheckCircle2 className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
       <span className="font-body text-sm flex-1">{message}</span>

@@ -144,17 +144,47 @@ export interface NewsItem {
   usuarios: string[];
 }
 
-export type ReportStatus = 'Abierto' | 'En progreso' | 'Cerrado';
+export type FeedbackType = 'error' | 'lenta' | 'dato' | 'otra';
+export type FeedbackStatus = 'nuevo' | 'revision' | 'resuelto';
 
-export interface BugReport {
-  id: string;
-  titulo: string;
+export interface FeedbackEvent {
+  estatus: FeedbackStatus;
+  /** null = el envío del reporte. */
+  anterior: FeedbackStatus | null;
+  usuario: string;
+  /** AAAA-MM-DDTHH:MM:SS */
+  momento: string;
+}
+
+/** Falla o molestia que un usuario manda desde el bot de la plataforma. */
+export interface FeedbackReport {
+  id: number;
+  usuario: string;
+  correo: string;
+  rol: UserRole;
+  tipo: FeedbackType;
   modulo: string;
-  prioridad: 'Alta' | 'Media' | 'Baja';
-  estado: ReportStatus;
-  reportadoPor: string;
-  fecha: string;
-  descripcion: string;
+  ruta: string;
+  detalle: string;
+  /** El bot adjuntó el incidente que captó solo. */
+  automatico: boolean;
+  estatus: FeedbackStatus;
+  momento: string;
+  /** Datos técnicos captados, como pares nombre y valor. */
+  datos: [string, string][] | null;
+  incidente: [string, string][] | null;
+  historial: FeedbackEvent[];
+}
+
+/** Quien olvidó su contraseña y pidió ayuda desde el inicio de sesión. */
+export interface AccessRequest {
+  id: number;
+  usuario: string;
+  correo: string;
+  mensaje: string;
+  momento: string;
+  atendidaPor: string | null;
+  atendidaEn: string | null;
 }
 
 export interface UserPreferences {

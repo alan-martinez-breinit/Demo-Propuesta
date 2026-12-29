@@ -1,7 +1,6 @@
 import {
   AppUser,
   AuditEntry,
-  BugReport,
   EtlAlert,
   EtlLoad,
   NavSection,
@@ -146,7 +145,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   cuentas: 'Cuentas',
   bitacora: 'Bitácora',
   noticias: 'Noticias',
-  reportes: 'Reportes de Incidencias',
+  reportes: 'Reportes',
   perfil: 'Perfil de Usuario',
   configuracion: 'Configuración',
 };
@@ -497,39 +496,6 @@ export const INITIAL_AUDIT_LOG: AuditEntry[] = [
   { id: 'BIT-902', fecha: 'Hoy · 06:45', usuario: 'Javier Torres', rol: 'Soporte Senior', accion: 'Apertura de reporte', modulo: 'Reportes', detalle: 'Registró incidencia por credencial ODBC en Concesionaria del Valle.' },
   { id: 'BIT-903', fecha: 'Hoy · 06:30', usuario: 'Carlos Mendoza', rol: 'Superadministrador', accion: 'Actualización de aviso', modulo: 'Noticias', detalle: 'Publicó ventana de mantenimiento para nodo BITAM-02.' },
   { id: 'BIT-904', fecha: 'Ayer · 22:15', usuario: 'Sofía Ramírez', rol: 'Administrador', accion: 'Evaluación aprobada', modulo: 'Evaluación de Carga', detalle: 'Aprobó semana 52 de Automotriz del Norte (98%).' },
-];
-
-export const INITIAL_REPORTS: BugReport[] = [
-  {
-    id: 'REP-41',
-    titulo: 'Error ODBC recurrente en Concesionaria del Valle',
-    modulo: 'Cuentas',
-    prioridad: 'Alta',
-    estado: 'Abierto',
-    reportadoPor: 'Javier Torres',
-    fecha: 'Hoy · 06:45',
-    descripcion: 'El conector falla cada mañana al intentar autenticar contra la instancia SQL local.',
-  },
-  {
-    id: 'REP-42',
-    titulo: 'Lentitud en exportación CSV desde Análisis Filtrado',
-    modulo: 'Análisis Filtrado',
-    prioridad: 'Media',
-    estado: 'En progreso',
-    reportadoPor: 'Laura Pérez',
-    fecha: 'Ayer · 17:10',
-    descripcion: 'Al exportar más de 5,000 filas el navegador tarda más de 6 segundos.',
-  },
-  {
-    id: 'REP-43',
-    titulo: 'Diferencia de zona horaria en log de Cancún Motors',
-    modulo: 'Cargas de noche',
-    prioridad: 'Baja',
-    estado: 'Abierto',
-    reportadoPor: 'Diego Morales',
-    fecha: 'Hace 2 días',
-    descripcion: 'La marca de tiempo aparece con +1 hora respecto al horario del centro.',
-  },
 ];
 
 export const DEFAULT_PREFERENCES: UserPreferences = {

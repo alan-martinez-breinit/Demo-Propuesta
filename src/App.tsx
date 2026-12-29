@@ -5,9 +5,9 @@ import {
   INITIAL_ALERTS,
   INITIAL_AUDIT_LOG,
   INITIAL_ETL_LOADS,
-  INITIAL_REPORTS,
   INITIAL_STOPPED_CUBES,
   INITIAL_USERS,
+  NAV_SECTIONS,
   ROUTE_TITLES,
 } from './data/mockData';
 import { CLIENT_OPTIONS, PeriodKey } from './data/dashboardData';
@@ -17,10 +17,11 @@ import {
   AlertState,
   AppUser,
   AuditEntry,
-  BugReport,
+  AccessRequest,
+  FeedbackReport,
+  FeedbackStatus,
   EtlAlert,
   NewsItem,
-  ReportStatus,
   RouteId,
   StoppedCube,
   UserPreferences,
@@ -51,13 +52,18 @@ import { CargasNocheFilters } from './components/CargasNocheFilters';
 import { useCargasNocheState } from './components/cargasNocheState';
 import { CuentasView } from './components/CuentasView';
 import { BitacoraView } from './components/BitacoraView';
+import { BotReportes, type NuevoReporte } from './components/BotReportes';
+import { ReportesFilters } from './components/ReportesFilters';
+import { ReportesView } from './components/ReportesView';
+import { filtrarFeedback, filtrarSolicitudes, useReportesState } from './components/reportesState';
+import { ESTATUS_REPORTE, INITIAL_FEEDBACK, INITIAL_SOLICITUDES, TIPOS_REPORTE } from './data/reportesData';
 import { NoticiasView } from './components/NoticiasView';
 import { NoticiasFilters } from './components/NoticiasFilters';
 import { useNoticiasState } from './components/noticiasState';
 import { INITIAL_NOTICIAS } from './data/noticiasData';
 import { BitacoraFilters } from './components/BitacoraFilters';
 import { filtrarRegistros, useBitacoraState } from './components/bitacoraState';
-import { esFallido, EVENTOS, registrosDe } from './data/bitacoraData';
+import { AHORA, esFallido, EVENTOS, registrosDe } from './data/bitacoraData';
 import { CatalogoBreadcrumb, CuentasFilters, TareasFilters } from './components/CuentasFilters';
 import { filterClientes, useCuentasState } from './components/cuentasState';
 import { NombresClientesContext } from './components/clientesContext';
@@ -73,7 +79,6 @@ import { downloadCsv } from './utils/downloadCsv';
 import {
   ConfiguracionView,
   PerfilView,
-  ReportesView,
 } from './components/RecordsAndAccountViews';
 import { LogoutScreen, Toast, WelcomeModal } from './components/Modals';
 import { formatDates } from './utils/formatDates';
@@ -92,7 +97,8 @@ interface PersistedState {
   clientes: ClientAccount[];
   auditLog: AuditEntry[];
   noticias: NewsItem[];
-  reports: BugReport[];
+  feedback: FeedbackReport[];
+  solicitudes: AccessRequest[];
   preferences: UserPreferences;
 }
 
@@ -163,7 +169,9 @@ export default function App() {
   const [auditLog, setAuditLog] = useState<AuditEntry[]>(saved.auditLog ?? INITIAL_AUDIT_LOG);
   const [noticias, setNoticias] = useState<NewsItem[]>(saved.noticias ?? INITIAL_NOTICIAS);
   const noticiasVista = useNoticiasState();
-  const [reports, setReports] = useState<BugReport[]>(saved.reports ?? INITIAL_REPORTS);
+  const [feedback, setFeedback] = useState<FeedbackReport[]>(saved.feedback ?? INITIAL_FEEDBACK);
+  const [solicitudes, setSolicitudes] = useState<AccessRequest[]>(saved.solicitudes ?? INITIAL_SOLICITUDES);
+  const reportesVista = useReportesState();
   const [preferences, setPreferences] = useState<UserPreferences>(saved.preferences ?? DEFAULT_PREFERENCES);
 
   useEffect(() => {
@@ -183,7 +191,8 @@ export default function App() {
       clientes,
       auditLog,
       noticias,
-      reports,
+      feedback,
+      solicitudes,
       preferences,
     };
     try {
@@ -203,7 +212,8 @@ export default function App() {
     clientes,
     auditLog,
     noticias,
-    reports,
+    feedback,
+    solicitudes,
     preferences,
   ]);
 
@@ -349,22 +359,56 @@ export default function App() {
     notify('Noticia borrada.');
   };
 
-  const handleAddReport = (data: Omit<BugReport, 'id' | 'fecha' | 'estado'>) => {
-    const created: BugReport = {
-      ...data,
-      id: `REP-${41 + reports.length}`,
-      fecha: `Hoy · ${formatNowShort().slice(0, 5)}`,
-      estado: 'Abierto',
-    };
-    setReports((prev) => [created, ...prev]);
-    recordAudit('Reportes', 'Nuevo reporte', `${created.id}: ${created.titulo}`);
-    notify(`Reporte ${created.id} creado.`);
+  const moduloActual =
+    NAV_SECTIONS.flatMap((seccion) => seccion.items).find((item) => item.id === activeRoute)?.label ?? ROUTE_TITLES[activeRoute];
+
+  // Lo que manda el bot entra como «Nuevo» a la bandeja de Reportes.
+  const handleSendReport = ({ tipo, detalle, datos }: NuevoReporte): number => {
+    const id = feedback.reduce((mayor, r) => Math.max(mayor, r.id), 0) + 1;
+    setFeedback((prev) => [
+      {
+        id,
+        usuario: userName,
+        correo: userEmail,
+        rol: currentRole,
+        tipo,
+        modulo: moduloActual,
+        ruta: `/${activeRoute}`,
+        detalle,
+        automatico: false,
+        estatus: 'nuevo',
+        momento: AHORA,
+        datos,
+        incidente: null,
+        historial: [{ estatus: 'nuevo', anterior: null, usuario: userName, momento: AHORA }],
+      },
+      ...prev,
+    ]);
+    recordAudit('Reportes', 'Reporte enviado', `#${id} desde ${moduloActual}.`);
+    return id;
   };
 
-  const handleUpdateReportStatus = (id: string, estado: ReportStatus) => {
-    setReports((prev) => prev.map((r) => (r.id === id ? { ...r, estado } : r)));
-    recordAudit('Reportes', 'Estado actualizado', `${id} movido a ${estado}.`);
-    notify(`Reporte ${id} actualizado a ${estado}.`);
+  const handleReportStatus = (id: number, estatus: FeedbackStatus) => {
+    const reporte = feedback.find((r) => r.id === id);
+    if (!reporte || reporte.estatus === estatus) return;
+    const evento = { estatus, anterior: reporte.estatus, usuario: userName, momento: AHORA };
+    setFeedback((prev) => prev.map((r) => (r.id === id ? { ...r, estatus, historial: [...r.historial, evento] } : r)));
+    const cambio = `${ESTATUS_REPORTE[reporte.estatus]} → ${ESTATUS_REPORTE[estatus]}`;
+    recordAudit('Reportes', 'Estatus de reporte', `#${id}: ${cambio}`);
+    notify(`Reporte #${id}: ${cambio}.`);
+  };
+
+  const handleAttendRequest = (id: number) => {
+    const solicitud = solicitudes.find((s) => s.id === id);
+    if (!solicitud) return;
+    setSolicitudes((prev) => prev.map((s) => (s.id === id ? { ...s, atendidaPor: userName, atendidaEn: AHORA } : s)));
+    recordAudit('Reportes', 'Solicitud atendida', `Acceso de ${solicitud.usuario}.`);
+    notify(`Solicitud de ${solicitud.usuario} marcada como atendida.`);
+  };
+
+  const handleGoToUser = (correo: string) => {
+    usuarios.patchFilters({ busqueda: correo, rol: 'Todos', estatus: 'Todos' });
+    setActiveRoute('usuarios');
   };
 
   const handleSaveProfile = (name: string, email: string) => {
@@ -383,7 +427,8 @@ export default function App() {
     cuentas.cerrarCatalogo();
     setAuditLog(INITIAL_AUDIT_LOG);
     setNoticias(INITIAL_NOTICIAS);
-    setReports(INITIAL_REPORTS);
+    setFeedback(INITIAL_FEEDBACK);
+    setSolicitudes(INITIAL_SOLICITUDES);
     setPreferences(DEFAULT_PREFERENCES);
     setUserName('Carlos Mendoza');
     setUserEmail('c.mendoza@dca-bitam.mx');
@@ -395,7 +440,11 @@ export default function App() {
   };
 
   const openAlertsCount = alerts.filter((a) => a.estado !== 'Resuelta').length;
-  const openReportsCount = reports.filter((r) => r.estado !== 'Cerrado').length;
+  // Solo el superadministrador ve las solicitudes de acceso.
+  const verSolicitudes = currentRole === 'Superadministrador';
+  const seccionReportes = verSolicitudes ? reportesVista.seccion : 'feedback';
+  const openReportsCount =
+    feedback.filter((r) => r.estatus === 'nuevo').length + (verSolicitudes ? solicitudes.filter((s) => !s.atendidaEn).length : 0);
 
   const userInitials = userName
     .split(' ')
@@ -459,6 +508,42 @@ export default function App() {
               ]),
             ]);
             notify('Excel de la bitácora descargado correctamente.');
+          }
+      : activeRoute === 'reportes'
+        ? () => {
+            if (seccionReportes === 'feedback') {
+              downloadCsv('reportes-de-feedback.csv', [
+                ['ID', 'Fecha', 'Usuario', 'Correo', 'Rol', 'Tipo', 'Módulo', 'Ruta', 'Detalle', 'Estatus', 'Con captura'],
+                ...filtrarFeedback(feedback, reportesVista.filters).map((r) => [
+                  String(r.id),
+                  r.momento.replace('T', ' '),
+                  r.usuario,
+                  r.correo,
+                  r.rol,
+                  TIPOS_REPORTE[r.tipo],
+                  r.modulo,
+                  r.ruta,
+                  r.detalle,
+                  ESTATUS_REPORTE[r.estatus],
+                  r.automatico ? 'Sí' : 'No',
+                ]),
+              ]);
+              notify('Excel de reportes descargado correctamente.');
+            } else {
+              downloadCsv('solicitudes-de-acceso.csv', [
+                ['Fecha', 'Usuario', 'Correo', 'Mensaje', 'Estatus', 'Atendida por', 'Atendida el'],
+                ...filtrarSolicitudes(solicitudes, reportesVista.filters).map((s) => [
+                  s.momento.replace('T', ' '),
+                  s.usuario,
+                  s.correo,
+                  s.mensaje,
+                  s.atendidaEn ? 'Atendida' : 'Nueva',
+                  s.atendidaPor ?? '',
+                  s.atendidaEn?.replace('T', ' ') ?? '',
+                ]),
+              ]);
+              notify('Excel de solicitudes descargado correctamente.');
+            }
           }
       : activeRoute === 'cuentas'
         ? () => {
@@ -750,7 +835,9 @@ export default function App() {
                 ? 'Accesos, cambios de pantalla y acciones de cada usuario'
                 : activeRoute === 'noticias'
                   ? 'Avisos que cada persona ve al entrar al sistema'
-                  : undefined
+                  : activeRoute === 'reportes'
+                    ? 'Lo que mandan los usuarios y quién pide ayuda para entrar'
+                    : undefined
             }
             activeRoute={activeRoute}
             breadcrumbLabel={ROUTE_TITLES[activeRoute] || topbarTitle}
@@ -779,6 +866,8 @@ export default function App() {
                       ? <UsuariosFilters state={usuarios} />
                       : activeRoute === 'noticias'
                         ? <NoticiasFilters state={noticiasVista} />
+                      : activeRoute === 'reportes'
+                        ? <ReportesFilters state={reportesVista} seccion={seccionReportes} reportes={feedback} />
                       : activeRoute === 'bitacora'
                         ? <BitacoraFilters state={bitacora} usuarios={usuariosDeBitacora} />
                       : activeRoute === 'cuentas'
@@ -790,7 +879,7 @@ export default function App() {
           />
 
           {/* Main Content Container (max 1680px) */}
-          <main className="flex-1 w-full mx-auto p-2.5 sm:p-4 md:p-6 flex flex-col gap-4 sm:gap-5 max-w-[1680px]">
+          <main className="flex-1 w-full mx-auto p-2.5 pb-20 sm:p-4 sm:pb-20 md:p-6 md:pb-20 flex flex-col gap-4 sm:gap-5 max-w-[1680px]">
             {activeRoute === 'dashboard' && (
               <DashboardView
                 currentRole={currentRole}
@@ -895,10 +984,14 @@ export default function App() {
 
             {activeRoute === 'reportes' && (
               <ReportesView
-                reports={reports}
-                onAddReport={handleAddReport}
-                onUpdateReportStatus={handleUpdateReportStatus}
-                userName={userName}
+                reportes={feedback}
+                solicitudes={solicitudes}
+                state={reportesVista}
+                seccion={seccionReportes}
+                verSolicitudes={verSolicitudes}
+                onCambiar={handleReportStatus}
+                onAtender={handleAttendRequest}
+                onIrAUsuarios={handleGoToUser}
               />
             )}
 
@@ -928,6 +1021,8 @@ export default function App() {
           onClose={() => setWelcomeOpen(false)}
           currentRole={currentRole}
         />
+
+        <BotReportes modulo={moduloActual} ruta={`/${activeRoute}`} usuario={userName} rol={currentRole} onEnviar={handleSendReport} />
 
         <Toast message={toast} onDismiss={() => setToast(null)} />
       </div>
