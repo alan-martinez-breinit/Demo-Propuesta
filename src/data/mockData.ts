@@ -145,7 +145,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   usuarios: 'Gestión de Usuarios',
   roles: 'Roles y Permisos',
   cuentas: 'Cuentas',
-  bitacora: 'Bitácora de Actividad',
+  bitacora: 'Bitácora',
   noticias: 'Noticias y Avisos',
   reportes: 'Reportes de Incidencias',
   perfil: 'Perfil de Usuario',

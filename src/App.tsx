@@ -51,6 +51,10 @@ import { useEvaluacionCargaState } from './components/evaluacionCargaState';
 import { CargasNocheFilters } from './components/CargasNocheFilters';
 import { useCargasNocheState } from './components/cargasNocheState';
 import { CuentasView } from './components/CuentasView';
+import { BitacoraView } from './components/BitacoraView';
+import { BitacoraFilters } from './components/BitacoraFilters';
+import { filtrarRegistros, useBitacoraState } from './components/bitacoraState';
+import { esFallido, EVENTOS, registrosDe } from './data/bitacoraData';
 import { CatalogoBreadcrumb, CuentasFilters, TareasFilters } from './components/CuentasFilters';
 import { filterClientes, useCuentasState } from './components/cuentasState';
 import { NombresClientesContext } from './components/clientesContext';
@@ -64,7 +68,6 @@ import type { UsuarioPatch } from './components/UsuarioEditModal';
 import { filterUsers, useUsuariosState } from './components/usuariosState';
 import { downloadCsv } from './utils/downloadCsv';
 import {
-  BitacoraView,
   ConfiguracionView,
   NoticiasView,
   PerfilView,
@@ -103,7 +106,7 @@ function loadState(): Partial<PersistedState> {
 
 function formatNowShort(): string {
   const now = new Date();
-  return now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 }
 
 export default function App() {
@@ -152,6 +155,7 @@ export default function App() {
   const usuarios = useUsuariosState();
   const [clientes, setClientes] = useState<ClientAccount[]>(saved.clientes ?? INITIAL_CLIENTES);
   const cuentas = useCuentasState();
+  const bitacora = useBitacoraState();
   const nombresClientes = useMemo(() => clientes.map((c) => c.nombre), [clientes]);
   const clienteEnCatalogo = clientes.find((c) => c.id === cuentas.catalogoDe);
   const [auditLog, setAuditLog] = useState<AuditEntry[]>(saved.auditLog ?? INITIAL_AUDIT_LOG);
@@ -235,6 +239,16 @@ export default function App() {
     recordAudit('Roles', 'Cambio de vistas', `${rol} quedó con ${vistas.length} vistas.`);
     notify(`Vistas de ${rol} guardadas.`);
   };
+
+  // Como en la app real, un administrador no ve a los superadministradores en la Bitácora.
+  const usuariosDeBitacora = useMemo(
+    () => (currentRole === 'Superadministrador' ? users : users.filter((u) => u.rol !== 'Superadministrador')),
+    [users, currentRole],
+  );
+  const registrosBitacora = useMemo(() => {
+    const visibles = new Set(usuariosDeBitacora.map((u) => u.id));
+    return registrosDe(users, auditLog).filter((r) => visibles.has(r.usuarioId));
+  }, [users, auditLog, usuariosDeBitacora]);
 
   const handleSaveClient = (cliente: ClientAccount, desvinculados: string[]) => {
     const anterior = clientes.find((c) => c.id === cliente.id)?.nombre ?? cliente.nombre;
@@ -414,6 +428,24 @@ export default function App() {
           URL.revokeObjectURL(url);
           notify(`Excel (${activeRoute}) descargado correctamente.`);
         }
+      : activeRoute === 'bitacora'
+        ? () => {
+            downloadCsv('bitacora.csv', [
+              ['Fecha', 'Hora', 'Evento', 'Resultado', 'Usuario', 'Rol', 'Detalle', 'IP', 'Navegador'],
+              ...filtrarRegistros(registrosBitacora, bitacora.filters).map((r) => [
+                r.momento.slice(0, 10),
+                r.momento.slice(11, 19),
+                EVENTOS[r.evento],
+                esFallido(r.evento) ? 'No exitoso' : 'Exitoso',
+                r.usuario,
+                r.rol,
+                r.detalle,
+                r.ip,
+                r.navegador,
+              ]),
+            ]);
+            notify('Excel de la bitácora descargado correctamente.');
+          }
       : activeRoute === 'cuentas'
         ? () => {
             downloadCsv('cuentas.csv', [
@@ -699,6 +731,7 @@ export default function App() {
         <div className="flex-1 flex flex-col min-w-0">
           <SectionTopbar
             title={topbarTitle}
+            subtitle={activeRoute === 'bitacora' ? 'Accesos, cambios de pantalla y acciones de cada usuario' : undefined}
             activeRoute={activeRoute}
             breadcrumbLabel={ROUTE_TITLES[activeRoute] || topbarTitle}
             isDark={isDark}
@@ -724,6 +757,8 @@ export default function App() {
                     ? cargasNocheSubFilters
                     : activeRoute === 'usuarios'
                       ? <UsuariosFilters state={usuarios} />
+                      : activeRoute === 'bitacora'
+                        ? <BitacoraFilters state={bitacora} usuarios={usuariosDeBitacora} />
                       : activeRoute === 'cuentas'
                         ? clienteEnCatalogo
                           ? <TareasFilters state={cuentas} cliente={clienteEnCatalogo} />
@@ -830,7 +865,7 @@ export default function App() {
               />
             )}
 
-            {activeRoute === 'bitacora' && <BitacoraView entries={auditLog} />}
+            {activeRoute === 'bitacora' && <BitacoraView registros={registrosBitacora} usuarios={usuariosDeBitacora} state={bitacora} />}
 
             {activeRoute === 'noticias' && (
               <NoticiasView news={news} onAddNews={handleAddNews} />

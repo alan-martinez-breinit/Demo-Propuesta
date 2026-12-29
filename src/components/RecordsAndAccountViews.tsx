@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Moon, Plus, Sun, X } from 'lucide-react';
 import {
-  AuditEntry,
   BugReport,
   NewsItem,
   ReportStatus,
@@ -9,59 +8,6 @@ import {
   UserRole,
 } from '../types';
 import { DcaCard, StatusPill } from './DcaCard';
-
-export function BitacoraView({ entries }: { entries: AuditEntry[] }) {
-  return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-headline dca-fluid-title font-bold text-light-title dark:text-dark-title">
-          Bitácora de Actividad
-        </h1>
-        <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          Registro cronológico de cambios de rol, resoluciones de alertas y operaciones administrativas.
-        </p>
-      </div>
-
-      <DcaCard className="p-4 sm:p-5">
-        <div className="overflow-x-auto dca-scroll">
-          <table className="w-full text-left border-collapse min-w-[700px]">
-            <thead>
-              <tr className="border-b border-light-outline dark:border-dark-outline text-xs font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                <th className="py-2.5 pr-3">Fecha</th>
-                <th className="py-2.5 px-3">Usuario</th>
-                <th className="py-2.5 px-3">Módulo</th>
-                <th className="py-2.5 px-3">Acción</th>
-                <th className="py-2.5 pl-3">Detalle</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-light-outline dark:divide-dark-outline text-sm">
-              {entries.map((entry) => (
-                <tr key={entry.id} className="hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
-                  <td className="py-3 pr-3 font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap tabular-nums">
-                    {entry.fecha}
-                  </td>
-                  <td className="py-3 px-3">
-                    <div className="font-semibold text-light-title dark:text-dark-title">{entry.usuario}</div>
-                    <div className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">{entry.rol}</div>
-                  </td>
-                  <td className="py-3 px-3 text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
-                    {entry.modulo}
-                  </td>
-                  <td className="py-3 px-3 font-semibold text-light-secondary dark:text-dark-primary whitespace-nowrap">
-                    {entry.accion}
-                  </td>
-                  <td className="py-3 pl-3 text-light-on-surface dark:text-dark-on-surface">
-                    {entry.detalle}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </DcaCard>
-    </div>
-  );
-}
 
 export function NoticiasView({
   news,
