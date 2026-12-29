@@ -24,6 +24,7 @@ import {
   NewsItem,
   RouteId,
   StoppedCube,
+  TemaElegido,
   UserPreferences,
   ClientAccount,
   UserRole,
@@ -77,9 +78,7 @@ import { UsuariosFilters } from './components/UsuariosFilters';
 import type { UsuarioPatch } from './components/UsuarioEditModal';
 import { filterUsers, useUsuariosState } from './components/usuariosState';
 import { downloadCsv } from './utils/downloadCsv';
-import {
-  ConfiguracionView,
-} from './components/RecordsAndAccountViews';
+import { ConfiguracionView } from './components/ConfiguracionView';
 import { LogoutScreen, Toast, WelcomeModal } from './components/Modals';
 import { formatDates } from './utils/formatDates';
 
@@ -87,6 +86,7 @@ const STORAGE_KEY = 'dca-etl-state-v1';
 
 interface PersistedState {
   isDark: boolean;
+  temaDelSistema: boolean;
   vistasPorRol: VistasPorRol;
   sidebarCollapsed: boolean;
   userName: string;
@@ -124,6 +124,7 @@ export default function App() {
   const saved = useMemo(() => loadState(), []);
 
   const [isDark, setIsDark] = useState<boolean>(saved.isDark ?? false);
+  const [temaDelSistema, setTemaDelSistema] = useState<boolean>(saved.temaDelSistema ?? false);
   const [currentRole, setCurrentRole] = useState<UserRole>('Superadministrador');
   // La vista previa de otro rol no se guarda: al recargar se vuelve a Superadministrador.
   const [vistasPorRol, setVistasPorRol] = useState<VistasPorRol>({ ...VISTAS_POR_ROL_INICIAL, ...saved.vistasPorRol });
@@ -178,15 +179,33 @@ export default function App() {
   );
   const [solicitudes, setSolicitudes] = useState<AccessRequest[]>(saved.solicitudes ?? INITIAL_SOLICITUDES);
   const reportesVista = useReportesState();
-  const [preferences, setPreferences] = useState<UserPreferences>(saved.preferences ?? DEFAULT_PREFERENCES);
+  const [preferences, setPreferences] = useState<UserPreferences>({ ...DEFAULT_PREFERENCES, ...saved.preferences });
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
 
+  // Con el tema «Sistema» se sigue al equipo, también si cambia con la app abierta.
+  useEffect(() => {
+    if (!temaDelSistema) return;
+    const consulta = window.matchMedia('(prefers-color-scheme: dark)');
+    const aplicar = () => setIsDark(consulta.matches);
+    aplicar();
+    consulta.addEventListener('change', aplicar);
+    return () => consulta.removeEventListener('change', aplicar);
+  }, [temaDelSistema]);
+
+  const elegirTema = (tema: TemaElegido) => {
+    setTemaDelSistema(tema === 'sistema');
+    if (tema !== 'sistema') setIsDark(tema === 'oscuro');
+  };
+  // El botón de sol y luna fija claro u oscuro.
+  const alternarTema = () => elegirTema(isDark ? 'claro' : 'oscuro');
+
   useEffect(() => {
     const payload: PersistedState = {
       isDark,
+      temaDelSistema,
       vistasPorRol,
       sidebarCollapsed,
       userName,
@@ -208,6 +227,7 @@ export default function App() {
     }
   }, [
     isDark,
+    temaDelSistema,
     vistasPorRol,
     sidebarCollapsed,
     userName,
@@ -436,27 +456,6 @@ export default function App() {
   const handleChangeOwnPassword = () => {
     recordAudit('Perfil', 'Cambio de contraseña', 'Contraseña propia actualizada.');
     notify('Tu contraseña se actualizó.');
-  };
-
-  const handleResetDemo = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setAlerts(INITIAL_ALERTS);
-    setStoppedCubes(INITIAL_STOPPED_CUBES);
-    setUsers(INITIAL_USERS);
-    setClientes(INITIAL_CLIENTES);
-    cuentas.cerrarCatalogo();
-    setAuditLog(INITIAL_AUDIT_LOG);
-    setNoticias(INITIAL_NOTICIAS);
-    setFeedback(INITIAL_FEEDBACK);
-    setSolicitudes(INITIAL_SOLICITUDES);
-    setPreferences(DEFAULT_PREFERENCES);
-    setUserName('Carlos Mendoza');
-    setUserEmail('c.mendoza@dca-bitam.mx');
-    setCurrentRole('Superadministrador');
-    setVistasPorRol(VISTAS_POR_ROL_INICIAL);
-    setIsDark(false);
-    setActiveRoute('dashboard');
-    notify('Datos locales restablecidos al estado inicial.');
   };
 
   const openAlertsCount = alerts.filter((a) => a.estado !== 'Resuelta').length;
@@ -859,12 +858,14 @@ export default function App() {
                     ? 'Lo que mandan los usuarios y quién pide ayuda para entrar'
                     : activeRoute === 'perfil'
                       ? 'Tu cuenta, tus clientes y tu acceso'
-                      : undefined
+                      : activeRoute === 'configuracion'
+                        ? 'Apariencia y avisos'
+                        : undefined
             }
             activeRoute={activeRoute}
             breadcrumbLabel={ROUTE_TITLES[activeRoute] || topbarTitle}
             isDark={isDark}
-            onToggleTheme={() => setIsDark((d) => !d)}
+            onToggleTheme={alternarTema}
             onRefresh={handleRefresh}
             onExport={handleGlobalExport}
             onOpenMobileMenu={() => setMobileMenuOpen(true)}
@@ -907,7 +908,7 @@ export default function App() {
                 currentRole={currentRole}
                 onChangeRole={handleRoleChange}
                 isDark={isDark}
-                onToggleTheme={() => setIsDark((d) => !d)}
+                onToggleTheme={alternarTema}
                 onRefresh={handleRefresh}
                 onNavigate={setActiveRoute}
                 onNotify={notify}
@@ -1032,11 +1033,11 @@ export default function App() {
 
             {activeRoute === 'configuracion' && (
               <ConfiguracionView
-                isDark={isDark}
-                onToggleTheme={() => setIsDark((d) => !d)}
+                tema={temaDelSistema ? 'sistema' : isDark ? 'oscuro' : 'claro'}
+                onTema={elegirTema}
                 preferences={preferences}
                 onChangePreferences={setPreferences}
-                onResetDemo={handleResetDemo}
+                userEmail={userEmail}
               />
             )}
           </main>

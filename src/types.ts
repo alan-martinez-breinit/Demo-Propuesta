@@ -187,10 +187,12 @@ export interface AccessRequest {
   atendidaEn: string | null;
 }
 
+export type TemaElegido = 'claro' | 'oscuro' | 'sistema';
+
 export interface UserPreferences {
+  /** Avisos del navegador; además hace falta que el navegador dé permiso. */
+  avisosNavegador: boolean;
   emailAlertas: boolean;
   resumenDiario: boolean;
   alertasCriticasPush: boolean;
-  intervaloRefresco: '1m' | '5m' | '15m' | 'manual';
-  zonaHoraria: string;
 }

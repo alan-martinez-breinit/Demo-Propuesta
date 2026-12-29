@@ -499,9 +499,8 @@ export const INITIAL_AUDIT_LOG: AuditEntry[] = [
 ];
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
+  avisosNavegador: false,
   emailAlertas: true,
   resumenDiario: true,
   alertasCriticasPush: true,
-  intervaloRefresco: '5m',
-  zonaHoraria: 'America/Mexico_City (CST)',
 };
