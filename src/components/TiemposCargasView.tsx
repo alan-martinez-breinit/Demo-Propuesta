@@ -20,6 +20,7 @@ import {
 } from '../data/tiemposCargasData';
 import { LoadDetailModal } from './LoadDetailModal';
 import { formatDates } from '../utils/formatDates';
+import { FechaEnTrozos } from '../utils/FechaEnTrozos';
 
 interface TiemposCargasViewProps {
   dateKey: string;
@@ -45,6 +46,11 @@ const TONE_TEXT_CLASSES: Record<DurationBucketDef['tone'], string> = {
   teal: 'text-[#216960] dark:text-teal-400',
   amber: 'text-amber-700 dark:text-amber-400',
   rose: 'text-[#b43c4b] dark:text-rose-400',
+};
+
+const porcentaje = (cuantas: number, total: number) => {
+  const pct = total > 0 ? (cuantas / total) * 100 : 0;
+  return pct > 0 ? `${pct.toFixed(pct < 1 ? 1 : 0)}%` : '0%';
 };
 
 export function TiemposCargasView({
@@ -164,7 +170,7 @@ export function TiemposCargasView({
 
         <div className="p-2.5 sm:p-3.5 flex flex-col gap-2.5">
           {/* Proportional single-strip overview bar */}
-          <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-light-surface-container dark:bg-dark-surface-container">
+          <div className="max-lg:hidden w-full h-2.5 rounded-full overflow-hidden flex bg-light-surface-container dark:bg-dark-surface-container">
             {DURATION_BUCKETS.map((b) => {
               if (b.count === 0) return null;
               const pct = (b.count / totalMeasured) * 100;
@@ -187,17 +193,56 @@ export function TiemposCargasView({
             })}
           </div>
 
-          {/* Interactive Histogram Bucket Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+          {/* Bajo lg cada rango es un renglón con su barra: se comparan de un vistazo y no quedan huecos. */}
+          <ul className="lg:hidden flex flex-col gap-1.5">
             {DURATION_BUCKETS.map((b) => {
               const isActive = b.id === bucketId;
-              const pct = totalMeasured > 0 ? (b.count / totalMeasured) * 100 : 0;
+              const ancho = b.count > 0 ? Math.max(3, (b.count / maxBucketCount) * 100) : 0;
+              return (
+                <li key={b.id}>
+                  <button
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => {
+                      setBucketId(b.id);
+                      setPage(1);
+                    }}
+                    className={`w-full min-h-11 grid grid-cols-[4.75rem_minmax(0,1fr)_3rem_2.25rem] items-center gap-2 px-2.5 rounded-btn border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                      isActive
+                        ? 'bg-blue-50/85 dark:bg-sky-950/45 border-navy dark:border-dark-primary ring-1 ring-inset ring-navy/25 dark:ring-dark-primary/35'
+                        : 'bg-light-surface dark:bg-dark-surface border-light-outline dark:border-dark-outline'
+                    }`}
+                  >
+                    <span className="font-label text-[11.5px] font-semibold text-light-title dark:text-dark-title whitespace-nowrap">
+                      {b.shortLabel}
+                    </span>
+                    <span className="h-2.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container overflow-hidden" aria-hidden="true">
+                      <span style={{ width: `${ancho}%` }} className={`block h-full rounded-r-sm ${TONE_BAR_CLASSES[b.tone]}`} />
+                    </span>
+                    <span className={`font-mono text-sm font-bold tabular-nums text-right ${isActive ? 'text-navy dark:text-dark-title' : TONE_TEXT_CLASSES[b.tone]}`}>
+                      {b.count.toLocaleString('en-US')}
+                    </span>
+                    <span className="sr-only"> cargas, </span>
+                    <span className="font-mono text-[10.5px] tabular-nums text-right text-slate-600 dark:text-slate-300">
+                      {porcentaje(b.count, totalMeasured)}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Interactive Histogram Bucket Cards */}
+          <div className="hidden lg:grid lg:grid-cols-7 gap-2">
+            {DURATION_BUCKETS.map((b) => {
+              const isActive = b.id === bucketId;
               const barHeightPct = b.count > 0 ? Math.max(14, (b.count / maxBucketCount) * 100) : 0;
 
               return (
                 <button
                   key={b.id}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => {
                     setBucketId(b.id);
                     setPage(1);
@@ -215,7 +260,7 @@ export function TiemposCargasView({
                       {b.shortLabel}
                     </span>
                     <span className="font-mono text-[10px] text-light-on-surface-variant tabular-nums">
-                      {pct > 0 ? `${pct.toFixed(pct < 1 ? 1 : 0)}%` : '0%'}
+                      {porcentaje(b.count, totalMeasured)}
                     </span>
                   </div>
 
@@ -256,7 +301,7 @@ export function TiemposCargasView({
           <button
             type="button"
             onClick={toggleExpandAll}
-            className="px-3 py-1.5 rounded-btn bg-white text-navy font-label text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+            className="max-lg:min-h-11 max-lg:px-4 px-3 py-1.5 rounded-btn bg-white text-navy font-label text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
           >
             {allExpanded ? 'Contraer todas' : 'Expandir todas'}
           </button>
@@ -276,14 +321,14 @@ export function TiemposCargasView({
                   setPage(1);
                 }}
                 placeholder="Ej. 54592 o CxP..."
-                className="w-full min-h-[32px] pl-8 pr-2.5 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs text-light-title dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                className="w-full min-h-[32px] max-lg:min-h-11 pl-8 pr-2.5 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs text-light-title dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring"
               />
             </span>
           </label>
         </div>
 
         {/* Mobile Responsive Cards */}
-        <div className="md:hidden divide-y divide-light-outline dark:divide-dark-outline">
+        <div className="lg:hidden divide-y divide-light-outline dark:divide-dark-outline">
           {pagedAccounts.length === 0 ? (
             <div className="py-10 px-4 text-center text-xs text-light-on-surface-variant">
               No hay cargas que coincidan con los filtros seleccionados.
@@ -296,6 +341,7 @@ export function TiemposCargasView({
                 <div key={`m-${acc.id}`} className="bg-light-surface dark:bg-dark-surface">
                   <button
                     type="button"
+                    aria-expanded={accOpen}
                     onClick={() => toggleAccount(acc.id)}
                     className="w-full p-3.5 text-left flex flex-col gap-2 hover:bg-light-surface-container/50 transition-colors"
                   >
@@ -350,8 +396,9 @@ export function TiemposCargasView({
                             {isMulti ? (
                               <button
                                 type="button"
+                                aria-expanded={taskOpen}
                                 onClick={() => toggleTask(task.id)}
-                                className="self-start inline-flex items-center gap-1 px-2.5 py-1 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant text-[11px] font-semibold text-navy dark:text-dark-primary"
+                                className="self-start inline-flex items-center gap-1 min-h-11 px-3 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant text-[11px] font-semibold text-navy dark:text-dark-primary"
                               >
                                 {taskOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                                 {task.executions.length} ejecuciones ({taskOpen ? 'ocultar' : 'ver'})
@@ -371,7 +418,7 @@ export function TiemposCargasView({
                                       execution: task.executions[0],
                                     })
                                   }
-                                  className="px-3 py-1 rounded-btn bg-navy text-white font-label text-[11px] font-semibold hover:bg-navy/90 transition-colors"
+                                  className="min-h-11 px-4 rounded-btn bg-navy text-white font-label text-xs font-semibold hover:bg-navy/90 transition-colors"
                                 >
                                   Ver detalles
                                 </button>
@@ -403,7 +450,7 @@ export function TiemposCargasView({
                                           execution: exec,
                                         })
                                       }
-                                      className="px-2.5 py-1 rounded-btn bg-navy text-white font-label text-[11px] font-semibold shrink-0"
+                                      className="min-h-11 px-3.5 rounded-btn bg-navy text-white font-label text-xs font-semibold shrink-0"
                                     >
                                       Ver detalles
                                     </button>
@@ -423,17 +470,20 @@ export function TiemposCargasView({
         </div>
 
         {/* Desktop 3-Level Expandable Table */}
-        <div className="hidden md:block overflow-x-auto dca-scroll">
-          <table className="w-full text-left border-collapse text-xs min-w-[880px]">
+        <div className="hidden lg:block overflow-x-auto dca-scroll">
+          <table className="w-full text-left border-collapse text-xs min-w-[640px] xl:min-w-[880px]">
             <thead>
               <tr className="bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline dark:border-dark-outline text-[10.5px] font-label font-bold uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 <th className="py-2.5 pl-5 pr-3">Cuenta / Tarea</th>
-                <th className="py-2.5 px-2">Servidor</th>
-                <th className="py-2.5 px-2">Cubo</th>
+                <th className="max-xl:hidden py-2.5 px-2">Servidor</th>
+                <th className="max-xl:hidden py-2.5 px-2">Cubo</th>
                 <th className="py-2.5 px-2 whitespace-nowrap">Empezó</th>
-                <th className="py-2.5 px-2 whitespace-nowrap">Rango de carga</th>
-                <th className="py-2.5 px-2 text-right whitespace-nowrap">Ejecuciones</th>
-                <th className="py-2.5 px-3 w-36">Duración</th>
+                <th className="py-2.5 px-2 xl:whitespace-nowrap">Rango de carga</th>
+                <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                  <span className="max-xl:hidden">Ejecuciones</span>
+                  <abbr className="xl:hidden no-underline" title="Ejecuciones">Ejec.</abbr>
+                </th>
+                <th className="py-2.5 px-3 xl:w-36">Duración</th>
                 <th className="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">Detalle</th>
               </tr>
             </thead>
@@ -468,8 +518,8 @@ export function TiemposCargasView({
                             </span>
                           </button>
                         </td>
-                        <td className="py-2.5 px-2 text-light-on-surface-variant">—</td>
-                        <td className="py-2.5 px-2 text-light-on-surface-variant">—</td>
+                        <td className="max-xl:hidden py-2.5 px-2 text-light-on-surface-variant">—</td>
+                        <td className="max-xl:hidden py-2.5 px-2 text-light-on-surface-variant">—</td>
                         <td className="py-2.5 px-2 text-light-on-surface-variant">—</td>
                         <td className="py-2.5 px-2 text-light-on-surface-variant">—</td>
                         <td className="py-2.5 px-2 text-right font-mono tabular-nums text-light-title dark:text-dark-title">
@@ -491,7 +541,7 @@ export function TiemposCargasView({
                           return (
                             <React.Fragment key={task.id}>
                               <tr className="bg-slate-50/70 dark:bg-dark-surface-container/25 hover:bg-blue-50/60 dark:hover:bg-sky-950/30 transition-colors">
-                                <td className="py-2.5 pl-10 pr-3">
+                                <td className="py-2.5 pl-6 pr-2 xl:pl-10 xl:pr-3">
                                   <div className="flex items-start gap-2">
                                     {isMulti ? (
                                       <button
@@ -511,21 +561,22 @@ export function TiemposCargasView({
                                       </p>
                                       <p className="font-mono text-[10.5px] text-light-on-surface-variant leading-tight mt-0.5">
                                         Tarea Id {task.tareaId}
+                                        <span className="xl:hidden"> · {task.servidor} · {task.cubo}</span>
                                       </p>
                                     </div>
                                   </div>
                                 </td>
-                                <td className="py-2.5 px-2 text-light-on-surface dark:text-dark-on-surface">
+                                <td className="max-xl:hidden py-2.5 px-2 text-light-on-surface dark:text-dark-on-surface">
                                   {task.servidor}
                                 </td>
-                                <td className="py-2.5 px-2 text-light-on-surface-variant">
+                                <td className="max-xl:hidden py-2.5 px-2 text-light-on-surface-variant">
                                   {task.cubo}
                                 </td>
-                                <td className="py-2.5 px-2 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
-                                  {isMulti ? '—' : formatDates(task.executions[0].empezo)}
+                                <td className="py-2.5 px-2 font-mono text-[11px] text-light-on-surface-variant xl:whitespace-nowrap">
+                                  {isMulti ? '—' : <FechaEnTrozos texto={task.executions[0].empezo} />}
                                 </td>
-                                <td className="py-2.5 px-2 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
-                                  {isMulti ? '—' : formatDates(task.executions[0].rangoCarga)}
+                                <td className="py-2.5 px-2 font-mono text-[11px] text-light-on-surface-variant xl:whitespace-nowrap">
+                                  {isMulti ? '—' : <FechaEnTrozos texto={task.executions[0].rangoCarga} />}
                                 </td>
                                 <td className="py-2.5 px-2 text-right font-mono tabular-nums text-light-title dark:text-dark-title">
                                   {task.ejecuciones}
@@ -572,7 +623,7 @@ export function TiemposCargasView({
                                       key={exec.executionId}
                                       className="bg-light-surface dark:bg-dark-surface hover:bg-blue-50/60 dark:hover:bg-sky-950/30 transition-colors"
                                     >
-                                      <td className="py-2 pl-16 pr-3">
+                                      <td className="py-2 pl-10 pr-2 xl:pl-16 xl:pr-3">
                                         <span className="inline-flex items-center gap-1.5 text-light-on-surface-variant">
                                           <CornerDownRight className="w-3.5 h-3.5 shrink-0" />
                                           <span className="font-medium text-light-title dark:text-dark-title">
@@ -585,13 +636,13 @@ export function TiemposCargasView({
                                           )}
                                         </span>
                                       </td>
-                                      <td className="py-2 px-2" />
-                                      <td className="py-2 px-2" />
-                                      <td className="py-2 px-2 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
-                                        {formatDates(exec.empezo)}
+                                      <td className="max-xl:hidden py-2 px-2" />
+                                      <td className="max-xl:hidden py-2 px-2" />
+                                      <td className="py-2 px-2 font-mono text-[11px] text-light-on-surface-variant xl:whitespace-nowrap">
+                                        <FechaEnTrozos texto={exec.empezo} />
                                       </td>
-                                      <td className="py-2 px-2 font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">
-                                        {formatDates(exec.rangoCarga)}
+                                      <td className="py-2 px-2 font-mono text-[11px] text-light-on-surface-variant xl:whitespace-nowrap">
+                                        <FechaEnTrozos texto={exec.rangoCarga} />
                                       </td>
                                       <td className="py-2 px-2" />
                                       <td className="py-2 px-3">
@@ -647,7 +698,7 @@ export function TiemposCargasView({
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                className="min-h-[30px] px-2 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant font-mono text-xs text-light-title dark:text-dark-title"
+                className="min-h-[30px] max-lg:min-h-11 px-2 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant font-mono text-xs text-light-title dark:text-dark-title"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -664,7 +715,7 @@ export function TiemposCargasView({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage(1)}
-                className="w-7 h-7 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center disabled:opacity-40 hover:border-navy transition-colors"
+                className="w-7 h-7 max-lg:w-11 max-lg:h-11 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center disabled:opacity-40 hover:border-navy transition-colors"
                 aria-label="Primera página"
               >
                 <ChevronsLeft className="w-3.5 h-3.5" />
@@ -673,7 +724,7 @@ export function TiemposCargasView({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="w-7 h-7 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center disabled:opacity-40 hover:border-navy transition-colors"
+                className="w-7 h-7 max-lg:w-11 max-lg:h-11 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center disabled:opacity-40 hover:border-navy transition-colors"
                 aria-label="Página anterior"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -685,7 +736,7 @@ export function TiemposCargasView({
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="w-7 h-7 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center disabled:opacity-40 hover:border-navy transition-colors"
+                className="w-7 h-7 max-lg:w-11 max-lg:h-11 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center disabled:opacity-40 hover:border-navy transition-colors"
                 aria-label="Página siguiente"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -694,7 +745,7 @@ export function TiemposCargasView({
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage(totalPages)}
-                className="w-7 h-7 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center disabled:opacity-40 hover:border-navy transition-colors"
+                className="w-7 h-7 max-lg:w-11 max-lg:h-11 rounded-btn border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center disabled:opacity-40 hover:border-navy transition-colors"
                 aria-label="Última página"
               >
                 <ChevronsRight className="w-3.5 h-3.5" />

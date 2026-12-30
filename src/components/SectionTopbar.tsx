@@ -15,6 +15,8 @@ interface SectionTopbarProps {
   onOpenMobileMenu: () => void;
   onNavigateHome: () => void;
   headerFilters?: React.ReactNode;
+  /** En el teléfono la sección ya pone ese control junto a sus filtros, así que no lleva renglón propio. */
+  headerFiltersSoloEnBarra?: boolean;
   subFilters?: React.ReactNode;
   /** Miga extra a la derecha de «breadcrumbLabel» (p. ej. Clientes > cliente). */
   breadcrumbTrail?: React.ReactNode;
@@ -39,6 +41,7 @@ export function SectionTopbar({
   onOpenMobileMenu,
   onNavigateHome,
   headerFilters,
+  headerFiltersSoloEnBarra,
   subFilters,
   breadcrumbTrail,
 }: SectionTopbarProps) {
@@ -158,7 +161,7 @@ export function SectionTopbar({
 
       {/* Mobile/Tablet compact filter row inside topbar */}
       {headerFilters && (
-        <div className="lg:hidden max-w-[1680px] mx-auto px-3 sm:px-4 pb-2 flex items-center gap-2">
+        <div className={`lg:hidden max-w-[1680px] mx-auto px-3 sm:px-4 pb-2 flex items-center gap-2 ${headerFiltersSoloEnBarra ? 'max-md:hidden' : ''}`}>
           {activeRoute === 'dashboard' && (
             <span className="text-xs font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
               Clientes:

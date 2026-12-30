@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Clock,
@@ -13,6 +13,7 @@ import {
   LoadExecutionDetail,
 } from '../data/tiemposCargasData';
 import { formatDates } from '../utils/formatDates';
+import { FechaEnTrozos } from '../utils/FechaEnTrozos';
 
 interface LoadDetailModalProps {
   accountName: string;
@@ -30,22 +31,27 @@ function DetailTile({
   sub,
   swatch,
   bar,
+  className = '',
+  renglon = false,
 }: {
   label: string;
-  value: string;
+  value: React.ReactNode;
   sub?: string;
   swatch?: string;
   bar?: number;
+  className?: string;
+  /** En el teléfono: etiqueta a la izquierda, cifra a la derecha y la barra debajo. */
+  renglon?: boolean;
 }) {
   return (
-    <div className="p-2.5 rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface-container/50 dark:bg-dark-surface-container/40 min-w-0">
+    <div className={`p-2.5 rounded-btn border border-light-outline dark:border-dark-outline bg-light-surface-container/50 dark:bg-dark-surface-container/40 min-w-0 ${renglon ? 'max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:justify-between max-sm:gap-x-3' : ''} ${className}`}>
       <div className="flex items-center gap-1.5">
         {swatch && <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${swatch}`} aria-hidden="true" />}
-        <span className="font-label text-[10px] font-bold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+        <span className="font-label text-[10px] font-bold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant">
           {label}
         </span>
       </div>
-      <p className="font-mono text-sm font-bold text-light-title dark:text-dark-title tabular-nums mt-1 whitespace-nowrap">
+      <p className={`font-mono text-sm font-bold text-light-title dark:text-dark-title tabular-nums mt-1 ${renglon ? 'max-sm:mt-0' : ''}`}>
         {value}
       </p>
       {sub && (
@@ -54,7 +60,7 @@ function DetailTile({
         </p>
       )}
       {bar !== undefined && (
-        <div className="mt-2 h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+        <div className={`mt-2 h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden ${renglon ? 'max-sm:basis-full' : ''}`}>
           <div style={{ width: `${bar}%` }} className="h-full rounded-full bg-navy/85 dark:bg-dark-primary" />
         </div>
       )}
@@ -79,6 +85,14 @@ export function LoadDetailModal({
     setHighlightLine(null);
     setLogSearch('');
     setQuerySearch('');
+  }, [execution]);
+
+  const cerrarRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!execution) return;
+    const antes = document.activeElement as HTMLElement | null;
+    cerrarRef.current?.focus();
+    return () => antes?.focus();
   }, [execution]);
 
   useEffect(() => {
@@ -143,56 +157,58 @@ export function LoadDetailModal({
         {/* Unified Navy Header */}
         <header className="bg-navy text-white px-4 py-3 sm:px-5 sm:py-3.5 flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
-            <h2 className="font-title text-[15px] sm:text-base font-bold leading-snug truncate">
+            <h2 className="font-title text-[15px] sm:text-base font-bold leading-snug max-sm:line-clamp-2 sm:truncate">
               Detalle de la carga: {shortTitle}
             </h2>
-            <p className="font-body text-[11.5px] text-white/80 mt-0.5 truncate">
+            <p className="font-body text-[11.5px] text-white/80 mt-0.5 max-sm:line-clamp-2 sm:truncate">
               {accountName} · {servidor} · {taskName} · Execution ID{' '}
               <span className="font-mono text-white">{execution.executionId}</span>
             </p>
           </div>
           <button
+            ref={cerrarRef}
             type="button"
             onClick={onClose}
             aria-label="Cerrar detalle"
-            className="w-8 h-8 rounded-btn bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
+            className="w-8 h-8 max-sm:w-11 max-sm:h-11 rounded-btn bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </header>
 
         {/* Tab Bar */}
-        <div className="px-4 sm:px-5 py-2.5 bg-light-surface-container/50 dark:bg-dark-surface-container/40 border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="px-3 sm:px-5 py-2.5 bg-light-surface-container/50 dark:bg-dark-surface-container/40 border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div
-            className="inline-flex p-1 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline"
+            className="inline-flex max-sm:grid max-sm:grid-cols-3 max-sm:w-full p-1 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline"
             role="tablist"
           >
             {(
               [
-                { id: 'tiempos', label: 'Tiempos de la carga', icon: Clock },
-                { id: 'log-carga', label: 'Log de Carga', icon: FileText },
-                { id: 'log-stage', label: 'Log Stage', icon: Terminal },
+                { id: 'tiempos', label: 'Tiempos de la carga', corto: 'Tiempos', icon: Clock },
+                { id: 'log-carga', label: 'Log de Carga', corto: 'Log carga', icon: FileText },
+                { id: 'log-stage', label: 'Log Stage', corto: 'Log Stage', icon: Terminal },
               ] as const
-            ).map(({ id, label, icon: Icon }) => (
+            ).map(({ id, label, corto, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
                 role="tab"
                 aria-selected={activeTab === id}
                 onClick={() => setActiveTab(id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] font-label text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1.5 max-sm:min-h-11 max-sm:px-1 px-3 py-1.5 rounded-[6px] font-label text-xs font-semibold transition-colors whitespace-nowrap ${
                   activeTab === id
                     ? 'bg-navy text-white shadow-sm'
                     : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-title dark:hover:text-dark-title'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{label}</span>
+                <Icon className="max-sm:hidden w-3.5 h-3.5" aria-hidden="true" />
+                <span className="max-sm:hidden">{label}</span>
+                <span className="sm:hidden">{corto}</span>
               </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+          <div className="max-sm:hidden flex items-center gap-2 font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
             <span>{formatDates(execution.empezo)}</span>
             <span>→</span>
             <span className="font-bold text-light-title dark:text-dark-title">
@@ -202,7 +218,7 @@ export function LoadDetailModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto dca-scroll p-4 sm:p-5 flex flex-col gap-4 *:shrink-0">
+        <div className="flex-1 overflow-y-auto dca-scroll p-3 sm:p-5 flex flex-col gap-3 sm:gap-4 *:shrink-0">
           {activeTab === 'tiempos' ? (
             <>
               {/* Tiempo de cargas: barra proporcional + tarjetas */}
@@ -216,7 +232,7 @@ export function LoadDetailModal({
                   </span>
                 </div>
 
-                <div className="p-4 flex flex-col gap-3">
+                <div className="p-3 sm:p-4 flex flex-col gap-3">
                   {/* Proportional Stacked Bar */}
                   <div className="w-full h-7 rounded-btn overflow-hidden flex bg-light-surface-container dark:bg-dark-surface-container border border-light-outline/60 dark:border-dark-outline">
                     <div
@@ -242,10 +258,10 @@ export function LoadDetailModal({
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
-                    <DetailTile label="Empezó" value={formatDates(execution.empezo)} />
-                    <DetailTile label="Terminó" value={formatDates(execution.termino)} />
-                    <DetailTile label="Total de la carga" value={formatSec(execution.duracionSec)} />
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <DetailTile label="Empezó" value={<FechaEnTrozos texto={execution.empezo} />} />
+                    <DetailTile label="Terminó" value={<FechaEnTrozos texto={execution.termino} />} />
+                    <DetailTile className="max-sm:hidden" label="Total de la carga" value={formatSec(execution.duracionSec)} />
                     <DetailTile
                       label="Extracción"
                       swatch="bg-[#3b6ca8]"
@@ -269,9 +285,10 @@ export function LoadDetailModal({
                     Distribución del stage (queries)
                   </h3>
                 </div>
-                <div className="p-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5">
+                <div className="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2 sm:gap-2.5">
                   {execution.stageBreakdown.map((item) => (
                     <DetailTile
+                      renglon
                       key={item.label}
                       label={item.label}
                       value={`${item.seconds} s`}
@@ -394,7 +411,7 @@ export function LoadDetailModal({
                         <button
                           type="button"
                           onClick={() => jumpToLogLine(step.linea)}
-                          className="px-1.5 py-0.5 rounded bg-info-container/80 dark:bg-dark-surface-container font-mono text-[10px] font-semibold text-navy dark:text-dark-primary"
+                          className="max-md:min-h-8 max-md:px-3 px-1.5 py-0.5 rounded bg-info-container/80 dark:bg-dark-surface-container font-mono text-[10px] font-semibold text-navy dark:text-dark-primary"
                         >
                           Línea {step.linea.toLocaleString('en-US')}
                         </button>
@@ -446,7 +463,7 @@ export function LoadDetailModal({
                               {item.tipo}
                             </span>
                             <span className="text-light-on-surface-variant">·</span>
-                            <span className="text-[11px] text-light-on-surface-variant truncate">
+                            <span className="text-[11px] text-light-on-surface-variant sm:truncate">
                               {item.apartado}
                             </span>
                           </div>
@@ -462,7 +479,7 @@ export function LoadDetailModal({
                           <button
                             type="button"
                             onClick={() => jumpToLogLine(item.linea)}
-                            className="px-2 py-0.5 rounded bg-info-container/80 dark:bg-dark-surface-container border border-light-primary/25 font-mono text-[10.5px] font-semibold text-navy dark:text-dark-primary hover:border-navy transition-colors whitespace-nowrap"
+                            className="max-md:min-h-8 max-md:px-3 px-2 py-0.5 rounded bg-info-container/80 dark:bg-dark-surface-container border border-light-primary/25 font-mono text-[10.5px] font-semibold text-navy dark:text-dark-primary hover:border-navy transition-colors whitespace-nowrap"
                           >
                             Línea {item.linea.toLocaleString('en-US')}
                           </button>
@@ -512,7 +529,7 @@ export function LoadDetailModal({
                           <button
                             type="button"
                             onClick={() => jumpToLogLine(err.linea)}
-                            className="px-2 py-0.5 rounded bg-white dark:bg-dark-surface border border-[#c94a58]/35 font-mono text-[10.5px] font-semibold text-[#b43c4b] dark:text-rose-300 hover:border-[#b43c4b] transition-colors"
+                            className="max-md:min-h-8 max-md:px-3 px-2 py-0.5 rounded bg-white dark:bg-dark-surface border border-[#c94a58]/35 font-mono text-[10.5px] font-semibold text-[#b43c4b] dark:text-rose-300 hover:border-[#b43c4b] transition-colors"
                           >
                             Línea {err.linea}
                           </button>
@@ -544,7 +561,7 @@ export function LoadDetailModal({
                       value={querySearch}
                       onChange={(e) => setQuerySearch(e.target.value)}
                       placeholder="Buscar consulta SQL..."
-                      className="w-full min-h-[30px] pl-8 pr-2.5 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                      className="w-full min-h-[30px] max-sm:min-h-11 pl-8 pr-2.5 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs focus:outline-none focus:ring-2 focus:ring-focus-ring"
                     />
                   </div>
                 </div>
@@ -567,7 +584,7 @@ export function LoadDetailModal({
                         <button
                           type="button"
                           onClick={() => jumpToLogLine(q.linea)}
-                          className="px-2 py-0.5 rounded bg-info-container/80 dark:bg-dark-surface-container border border-light-primary/25 font-mono text-[10.5px] font-semibold text-navy dark:text-dark-primary hover:border-navy transition-colors"
+                          className="max-md:min-h-8 max-md:px-3 px-2 py-0.5 rounded bg-info-container/80 dark:bg-dark-surface-container border border-light-primary/25 font-mono text-[10.5px] font-semibold text-navy dark:text-dark-primary hover:border-navy transition-colors"
                         >
                           Línea {q.linea}
                         </button>
@@ -591,7 +608,7 @@ export function LoadDetailModal({
                     value={logSearch}
                     onChange={(e) => setLogSearch(e.target.value)}
                     placeholder="Filtrar líneas del log..."
-                    className="w-full min-h-[34px] pl-8 pr-3 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                    className="w-full min-h-[34px] max-sm:min-h-11 pl-8 pr-3 rounded-btn bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs focus:outline-none focus:ring-2 focus:ring-focus-ring"
                   />
                 </div>
                 {highlightLine && activeTab === 'log-carga' && (
@@ -617,7 +634,7 @@ export function LoadDetailModal({
                   return (
                     <div
                       key={`${idx}-${line.slice(0, 12)}`}
-                      className={`px-2 py-0.5 rounded flex gap-3 whitespace-pre ${
+                      className={`px-2 py-0.5 rounded flex gap-3 whitespace-pre-wrap break-all sm:whitespace-pre sm:break-normal ${
                         targetMatch
                           ? 'bg-amber-500/25 ring-1 ring-amber-400/70 text-amber-100'
                           : isError
@@ -630,7 +647,7 @@ export function LoadDetailModal({
                       <span className="select-none text-slate-500 w-6 text-right shrink-0">
                         {idx + 1}
                       </span>
-                      <span>{line}</span>
+                      <span className="min-w-0">{line}</span>
                     </div>
                   );
                 })}
