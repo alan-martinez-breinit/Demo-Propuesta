@@ -66,7 +66,7 @@ export function LoginView({ onEntrar }: { onEntrar: () => void }) {
           <footer className="hidden lg:flex flex-wrap items-center justify-between gap-4 bg-black px-10 xl:px-16 py-4 bajo:py-3 text-xs text-slate-400">
             <p className="flex items-center gap-2">
               <Database className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
-              Conectado a tus sistemas de ventas e industria
+              Conectado a tus sistemas de cargas diarias
             </p>
             <p>Soporte Técnico • Estado del Servidor</p>
           </footer>
