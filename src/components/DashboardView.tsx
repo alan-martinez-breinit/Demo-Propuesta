@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChartColumn, ChevronDown } from 'lucide-react';
+import { BotonPlegar } from './BotonPlegar';
 import {
   Bar,
   BarChart,
@@ -130,6 +131,8 @@ export function DashboardView({
   onChangePeriod,
   client,
 }: DashboardViewProps) {
+  // En el teléfono el resumen empieza plegado; desde md se ve siempre.
+  const [resumenAbierto, setResumenAbierto] = useState(false);
   const [statusTab, setStatusTab] = useState<StatusTab>('estatus');
   const [selectedCube, setSelectedCube] = useState<string | null>(null);
   const [breakdownModal, setBreakdownModal] = useState<'cuentas' | 'cubos' | null>(null);
@@ -179,98 +182,108 @@ export function DashboardView({
       {/* Main Top Section: Compact KPI Matrix (2-col on mobile!) + Estatus y Fallas */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-4 items-start">
         <article data-guia="resumen" className="xl:col-span-8 overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
-            <div className="min-w-0">
+          <div className="bg-navy text-white px-3.5 sm:px-5 py-1 md:py-4 flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
               <h2 className="font-title text-sm font-bold leading-snug">
-                Resumen de Cargas ETL
+                <span className="max-md:hidden">Resumen de Cargas</span>
+                <BotonPlegar
+                  abierto={resumenAbierto}
+                  onClick={() => setResumenAbierto((abierto) => !abierto)}
+                  controla="resumen-dashboard-cuerpo"
+                  icono={<ChartColumn className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                >
+                  <span className="truncate">Resumen de Cargas</span>
+                </BotonPlegar>
               </h2>
-              <p className="hidden sm:block font-body text-[11.5px] text-white/85 mt-0.5 leading-snug">
+              <p className="hidden md:block font-body text-[11.5px] text-white/85 mt-0.5 leading-snug">
                 Indicadores principales, desglose por estatus, cargas por revisar y evaluación ({snapshot.rangeText}).
               </p>
             </div>
           </div>
+          <div id="resumen-dashboard-cuerpo" className={resumenAbierto ? '' : 'max-md:hidden'}>
 
-          {/* Row 1: 4 Primary KPIs — 2x2 grid on mobile for density */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 border-collapse">
-            {snapshot.topMetrics.map((m, idx) => (
-              <KpiBlock
-                key={m.label}
-                cell={m}
-                onNavigate={onNavigate}
-                className={`${idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
-                  idx >= 2 ? 'border-t lg:border-t-0 lg:border-l border-light-outline dark:border-dark-outline' : ''
-                }`}
-              />
-            ))}
-          </div>
+            {/* Row 1: 4 Primary KPIs — 2x2 grid on mobile for density */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 border-collapse">
+              {snapshot.topMetrics.map((m, idx) => (
+                <KpiBlock
+                  key={m.label}
+                  cell={m}
+                  onNavigate={onNavigate}
+                  className={`${idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
+                    idx >= 2 ? 'border-t lg:border-t-0 lg:border-l border-light-outline dark:border-dark-outline' : ''
+                  }`}
+                />
+              ))}
+            </div>
 
-          {/* Section: Desglose por Estatus */}
-          <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
-            <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              DESGLOSE POR ESTATUS
-            </span>
-          </div>
-          <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 sm:grid-cols-4">
-            {snapshot.statusBreakdown.map((m, idx) => (
-              <KpiBlock
-                key={m.label}
-                cell={m}
-                onNavigate={onNavigate}
-                className={`${idx >= 1 ? 'sm:border-l border-light-outline dark:border-dark-outline' : ''} ${
-                  idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''
-                } ${idx >= 2 ? 'border-t sm:border-t-0 border-light-outline dark:border-dark-outline' : ''}`}
-              />
-            ))}
-          </div>
+            {/* Section: Desglose por Estatus */}
+            <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
+              <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                DESGLOSE POR ESTATUS
+              </span>
+            </div>
+            <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 sm:grid-cols-4">
+              {snapshot.statusBreakdown.map((m, idx) => (
+                <KpiBlock
+                  key={m.label}
+                  cell={m}
+                  onNavigate={onNavigate}
+                  className={`${idx >= 1 ? 'sm:border-l border-light-outline dark:border-dark-outline' : ''} ${
+                    idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''
+                  } ${idx >= 2 ? 'border-t sm:border-t-0 border-light-outline dark:border-dark-outline' : ''}`}
+                />
+              ))}
+            </div>
 
-          {/* Section: Cargas por Revisar — compact 2-col on mobile, 5x2 on desktop */}
-          <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
-            <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              CARGAS POR REVISAR
-            </span>
-          </div>
-          <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 lg:grid-cols-5">
-            {[...snapshot.reviewLoadsRow1, ...snapshot.reviewLoadsRow2, ...snapshot.reviewLoadsRow3].map((m, idx) => (
-              <KpiBlock
-                key={m.label}
-                cell={m}
-                onNavigate={onNavigate}
-                className={`border-b border-light-outline dark:border-dark-outline ${
-                  idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''
-                } ${idx % 5 === 0 ? 'lg:border-l-0' : 'lg:border-l'} ${idx >= 5 ? 'lg:border-b-0' : ''} ${
-                  idx >= 8 ? 'border-b-0' : ''
-                }`}
-              />
-            ))}
-          </div>
+            {/* Section: Cargas por Revisar — compact 2-col on mobile, 5x2 on desktop */}
+            <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
+              <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                CARGAS POR REVISAR
+              </span>
+            </div>
+            <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 lg:grid-cols-5">
+              {[...snapshot.reviewLoadsRow1, ...snapshot.reviewLoadsRow2, ...snapshot.reviewLoadsRow3].map((m, idx) => (
+                <KpiBlock
+                  key={m.label}
+                  cell={m}
+                  onNavigate={onNavigate}
+                  className={`border-b border-light-outline dark:border-dark-outline ${
+                    idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''
+                  } ${idx % 5 === 0 ? 'lg:border-l-0' : 'lg:border-l'} ${idx >= 5 ? 'lg:border-b-0' : ''} ${
+                    idx >= 8 ? 'border-b-0' : ''
+                  }`}
+                />
+              ))}
+            </div>
 
-          {/* Section: Cubos/Tareas Detenidos */}
-          <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
-            <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              CUBOS/TAREAS DETENIDOS
-            </span>
-          </div>
-          <div className="border-t border-light-outline dark:border-dark-outline">
-            <KpiBlock cell={snapshot.stoppedTasks} onNavigate={onNavigate} />
-          </div>
+            {/* Section: Cubos/Tareas Detenidos */}
+            <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
+              <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                CUBOS/TAREAS DETENIDOS
+              </span>
+            </div>
+            <div className="border-t border-light-outline dark:border-dark-outline">
+              <KpiBlock cell={snapshot.stoppedTasks} onNavigate={onNavigate} />
+            </div>
 
-          {/* Section: Evaluación de Carga — 2x2 grid on mobile */}
-          <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
-            <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              EVALUACIÓN DE CARGA
-            </span>
-          </div>
-          <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 lg:grid-cols-4">
-            {snapshot.evaluationMetrics.map((m, idx) => (
-              <KpiBlock
-                key={m.label}
-                cell={m}
-                onNavigate={onNavigate}
-                className={`${idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
-                  idx >= 2 ? 'border-t lg:border-t-0 lg:border-l border-light-outline dark:border-dark-outline' : ''
-                }`}
-              />
-            ))}
+            {/* Section: Evaluación de Carga — 2x2 grid on mobile */}
+            <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
+              <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                EVALUACIÓN DE CARGA
+              </span>
+            </div>
+            <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 lg:grid-cols-4">
+              {snapshot.evaluationMetrics.map((m, idx) => (
+                <KpiBlock
+                  key={m.label}
+                  cell={m}
+                  onNavigate={onNavigate}
+                  className={`${idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
+                    idx >= 2 ? 'border-t lg:border-t-0 lg:border-l border-light-outline dark:border-dark-outline' : ''
+                  }`}
+                />
+              ))}
+            </div>
           </div>
         </article>
 

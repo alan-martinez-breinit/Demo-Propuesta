@@ -514,13 +514,7 @@ export default function App() {
   }
 
   const topbarTitle =
-    activeRoute === 'dashboard'
-      ? 'Dashboard ETL'
-      : activeRoute === 'analisis-filtrado'
-        ? 'Análisis Filtrado ETL'
-        : activeRoute === 'cuentas' && clienteEnCatalogo
-          ? 'Catálogo de tareas'
-          : ROUTE_TITLES[activeRoute] || 'DCA';
+    activeRoute === 'cuentas' && clienteEnCatalogo ? 'Catálogo de tareas' : ROUTE_TITLES[activeRoute] || 'DCA';
 
   const handleGlobalExport =
     activeRoute === 'dashboard' || activeRoute === 'analisis-filtrado'

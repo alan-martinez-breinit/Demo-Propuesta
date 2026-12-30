@@ -31,7 +31,7 @@ const VISTA_ICON: Partial<Record<RouteId, typeof LayoutGrid>> = {
 };
 
 const GRUPOS = [
-  { titulo: 'ETL — BITAM', vistas: VISTAS_ETL },
+  { titulo: 'BITAM', vistas: VISTAS_ETL },
   { titulo: 'Administración', vistas: VISTAS_ADMIN },
 ];
 

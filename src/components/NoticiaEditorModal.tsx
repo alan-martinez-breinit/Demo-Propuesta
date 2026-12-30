@@ -50,7 +50,7 @@ function VistaPrevia({ campos }: { campos: Campos }) {
         <div className="p-4 flex flex-col gap-2.5">
           <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-light-primary dark:text-dark-primary">
             <Megaphone className="w-4 h-4" aria-hidden="true" />
-            Boletín diario · ETL BITAM
+            Boletín diario · BITAM
           </p>
           <span className={`self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill text-xs font-semibold ${ficha}`}>
             <Icono className="w-3.5 h-3.5" aria-hidden="true" />

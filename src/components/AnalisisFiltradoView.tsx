@@ -3,6 +3,7 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowUpDown,
+  ChartColumn,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -14,6 +15,7 @@ import {
   Info,
   PanelRight,
   Search,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import {
@@ -45,6 +47,7 @@ import { RouteId } from '../types';
 import { TaskDetailDrawer } from './TaskDetailDrawer';
 import { TopBreakdownModal } from './TopBreakdownModal';
 import { DateField } from './DateField';
+import { BotonPlegar } from './BotonPlegar';
 import { ReviewLoadModal } from './ReviewLoadModal';
 import type { AnalisisRef } from './StoppedCubesView';
 
@@ -171,6 +174,9 @@ export function AnalisisFiltradoView({
   onInitialFilterApplied,
 }: AnalisisFiltradoViewProps) {
   // Multi-filter controls. Si llega un filtro de otra vista, arranca ya filtrado por él.
+  // En el teléfono los filtros empiezan plegados; desde md se ven siempre.
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+  const [resumenAbierto, setResumenAbierto] = useState(false);
   const [responsable, setResponsable] = useState('Todos');
   const [cuenta, setCuenta] = useState(initialFilter?.cuenta ?? 'Todas');
   const [servidor, setServidor] = useState(initialFilter?.servidor ?? 'Todos');
@@ -308,7 +314,7 @@ export function AnalisisFiltradoView({
   };
 
   const selectClass =
-    'appearance-none w-full min-h-[32px] pl-2.5 pr-7 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs font-semibold text-[#0e3d73] dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer truncate';
+    'appearance-none w-full min-h-[32px] max-md:min-h-11 pl-2.5 pr-7 rounded-btn bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs font-semibold text-[#0e3d73] dark:text-dark-title focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer truncate';
 
   const filterLabelClass =
     'font-label text-[10.5px] font-semibold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant';
@@ -323,27 +329,38 @@ export function AnalisisFiltradoView({
     (fechaInicio ? 1 : 0) +
     (fechaFin ? 1 : 0);
 
+  const contadorFiltros = activeFilterCount > 0 && (
+    <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-pill bg-white/20 text-[10.5px] font-mono font-semibold tabular-nums shrink-0">
+      {activeFilterCount}
+    </span>
+  );
+
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
       {/* Multi-Filter Bar matching unified navy-header card design */}
       <article data-guia="filtros" id="filtros-analisis" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col scroll-mt-4">
-        <div className="bg-navy text-white px-3 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between gap-2.5">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="font-title text-sm font-bold leading-snug truncate">
-                Filtros de Análisis
-              </h2>
-              {activeFilterCount > 0 && (
-                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-pill bg-white/20 text-[10.5px] font-mono font-semibold tabular-nums shrink-0">
-                  {activeFilterCount}
-                </span>
-              )}
-            </div>
-          </div>
+        <div className="bg-navy text-white px-3 sm:px-4 py-1 md:py-2 flex items-center justify-between gap-2.5">
+          <h2 className="min-w-0 flex-1 font-title text-sm font-bold leading-snug">
+            <span className="max-md:hidden flex items-center gap-2">
+              <span className="truncate">Filtros de Análisis</span>
+              {contadorFiltros}
+            </span>
+            <BotonPlegar
+              abierto={filtrosAbiertos}
+              onClick={() => setFiltrosAbiertos((abiertos) => !abiertos)}
+              controla="filtros-analisis-campos"
+              icono={<SlidersHorizontal className="w-4 h-4 shrink-0" aria-hidden="true" />}
+            >
+              <span className="truncate">
+                Filtros<span className="max-[360px]:sr-only"> de Análisis</span>
+              </span>
+              {contadorFiltros}
+            </BotonPlegar>
+          </h2>
           <button
             type="button"
             onClick={clearFilters}
-            className="inline-flex items-center justify-center gap-1 min-h-[28px] px-2 sm:px-2.5 rounded-btn bg-white text-navy font-label text-[11.5px] sm:text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+            className={`${activeFilterCount === 0 ? 'max-md:hidden' : ''} inline-flex items-center justify-center gap-1 min-h-[28px] max-md:min-h-11 max-md:px-3 px-2 sm:px-2.5 rounded-btn bg-white text-navy font-label text-[11.5px] sm:text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0`}
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Limpiar</span>
@@ -351,7 +368,7 @@ export function AnalisisFiltradoView({
           </button>
         </div>
 
-        <div className="p-2.5 sm:px-4 sm:py-2.5">
+        <div id="filtros-analisis-campos" className={`${filtrosAbiertos ? '' : 'max-md:hidden'} p-2.5 sm:px-4 sm:py-2.5`}>
           <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-x-2 gap-y-2">
             <label className="flex flex-col gap-1 min-w-0">
               <span className={filterLabelClass}>Responsables</span>
@@ -423,9 +440,9 @@ export function AnalisisFiltradoView({
             <div className="col-span-2 md:col-span-2 xl:col-span-2 flex flex-col gap-1 min-w-0">
               <span className={filterLabelClass}>Período</span>
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
-                <DateField label="Fecha inicial" placeholder="Desde" value={fechaInicio} onChange={setFechaInicio} />
+                <DateField label="Fecha inicial" placeholder="Desde" value={fechaInicio} onChange={setFechaInicio} className="min-h-[32px] max-md:min-h-11 text-xs" />
                 <span className="text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">a</span>
-                <DateField label="Fecha final" placeholder="Hasta" value={fechaFin} onChange={setFechaFin} />
+                <DateField label="Fecha final" placeholder="Hasta" value={fechaFin} onChange={setFechaFin} className="min-h-[32px] max-md:min-h-11 text-xs" />
               </div>
             </div>
           </div>
@@ -460,75 +477,85 @@ export function AnalisisFiltradoView({
       {/* Top KPI Matrix + Estatus y Fallas */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-4 items-start">
         <article className="xl:col-span-8 overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
-            <div className="min-w-0">
+          <div className="bg-navy text-white px-3.5 sm:px-5 py-1 md:py-4 flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
               <h2 className="font-title text-sm font-bold leading-snug">
-                Resumen de Cargas ETL
+                <span className="max-md:hidden">Resumen de Cargas</span>
+                <BotonPlegar
+                  abierto={resumenAbierto}
+                  onClick={() => setResumenAbierto((abierto) => !abierto)}
+                  controla="resumen-cargas-cuerpo"
+                  icono={<ChartColumn className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                >
+                  <span className="truncate">Resumen de Cargas</span>
+                </BotonPlegar>
               </h2>
-              <p className="hidden sm:block font-body text-[11.5px] text-white/85 mt-0.5 leading-snug">
+              <p className="hidden md:block font-body text-[11.5px] text-white/85 mt-0.5 leading-snug">
                 Indicadores principales, desglose por estatus, cargas por revisar y detenidos (27 Dic 2026, 20:00 a 28 Dic 2026).
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4">
-            {FILTERED_TOP_METRICS.map((m, idx) => (
-              <CompactKpiCell
-                key={m.label}
-                cell={m}
-                onNavigate={onNavigate}
-                className={`${idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
-                  idx >= 2 ? 'border-t lg:border-t-0 lg:border-l border-light-outline dark:border-dark-outline' : ''
-                }`}
-              />
-            ))}
-          </div>
+          <div id="resumen-cargas-cuerpo" className={resumenAbierto ? '' : 'max-md:hidden'}>
+            <div className="grid grid-cols-2 lg:grid-cols-4">
+              {FILTERED_TOP_METRICS.map((m, idx) => (
+                <CompactKpiCell
+                  key={m.label}
+                  cell={m}
+                  onNavigate={onNavigate}
+                  className={`${idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
+                    idx >= 2 ? 'border-t lg:border-t-0 lg:border-l border-light-outline dark:border-dark-outline' : ''
+                  }`}
+                />
+              ))}
+            </div>
 
-          <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
-            <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              DESGLOSE POR ESTATUS
-            </span>
-          </div>
-          <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 sm:grid-cols-4">
-            {FILTERED_STATUS_BREAKDOWN.map((m, idx) => (
-              <CompactKpiCell
-                key={m.label}
-                cell={m}
-                onNavigate={onNavigate}
-                className={`${idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
-                  idx >= 2 ? 'border-t sm:border-t-0 border-light-outline dark:border-dark-outline' : ''} ${idx >= 1 ? 'sm:border-l border-light-outline dark:border-dark-outline' : ''
-                }`}
-              />
-            ))}
-          </div>
+            <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
+              <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                DESGLOSE POR ESTATUS
+              </span>
+            </div>
+            <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 sm:grid-cols-4">
+              {FILTERED_STATUS_BREAKDOWN.map((m, idx) => (
+                <CompactKpiCell
+                  key={m.label}
+                  cell={m}
+                  onNavigate={onNavigate}
+                  className={`${idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''} ${
+                    idx >= 2 ? 'border-t sm:border-t-0 border-light-outline dark:border-dark-outline' : ''} ${idx >= 1 ? 'sm:border-l border-light-outline dark:border-dark-outline' : ''
+                  }`}
+                />
+              ))}
+            </div>
 
-          <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
-            <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              CARGAS POR REVISAR
-            </span>
-          </div>
-          <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 lg:grid-cols-5">
-            {FILTERED_REVIEW_LOADS.map((m, idx) => (
-              <CompactKpiCell
-                key={m.label}
-                cell={m}
-                onNavigate={onNavigate}
-                onOpen={() => setReviewCard(m)}
-                className={`border-b border-light-outline dark:border-dark-outline ${
-                  idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''
-                } ${idx % 5 === 0 ? 'lg:border-l-0' : 'lg:border-l'} ${idx >= 5 ? 'lg:border-b-0' : ''} ${
-                  idx >= 8 ? 'border-b-0' : ''
-                }`}
-              />
-            ))}
-          </div>
+            <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
+              <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                CARGAS POR REVISAR
+              </span>
+            </div>
+            <div className="border-t border-light-outline dark:border-dark-outline grid grid-cols-2 lg:grid-cols-5">
+              {FILTERED_REVIEW_LOADS.map((m, idx) => (
+                <CompactKpiCell
+                  key={m.label}
+                  cell={m}
+                  onNavigate={onNavigate}
+                  onOpen={() => setReviewCard(m)}
+                  className={`border-b border-light-outline dark:border-dark-outline ${
+                    idx % 2 === 1 ? 'border-l border-light-outline dark:border-dark-outline' : ''
+                  } ${idx % 5 === 0 ? 'lg:border-l-0' : 'lg:border-l'} ${idx >= 5 ? 'lg:border-b-0' : ''} ${
+                    idx >= 8 ? 'border-b-0' : ''
+                  }`}
+                />
+              ))}
+            </div>
 
-          <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
-            <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              CUBOS/TAREAS DETENIDOS
-            </span>
-          </div>
-          <div className="border-t border-light-outline dark:border-dark-outline">
-            <CompactKpiCell cell={FILTERED_STOPPED} onNavigate={onNavigate} />
+            <div className="border-t border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container/60 px-2.5 sm:px-3 py-1">
+              <span className="font-label text-[10px] font-bold tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                CUBOS/TAREAS DETENIDOS
+              </span>
+            </div>
+            <div className="border-t border-light-outline dark:border-dark-outline">
+              <CompactKpiCell cell={FILTERED_STOPPED} onNavigate={onNavigate} />
+            </div>
           </div>
         </article>
 

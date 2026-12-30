@@ -41,6 +41,9 @@ export function useCajaGuia(ancla: string | null): Caja | null {
         if (!acercado) {
           acercado = true;
           acercar(el);
+          // En el teléfono algunas tarjetas empiezan plegadas: se abren para ver lo que se explica.
+          const plegado = el.querySelector<HTMLButtonElement>('button[data-plegar][aria-expanded="false"]');
+          if (plegado?.offsetParent) plegado.click();
         }
         const r = el.getBoundingClientRect();
         const top = Math.max(4, r.top - 6);

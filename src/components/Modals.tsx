@@ -19,7 +19,7 @@ export function LogoutScreen({ onReconnect, userName }: LogoutScreenProps) {
             Sesión cerrada
           </h1>
           <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Has salido de DCA — Monitoreo ETL ({userName}). Tus preferencias de vista y registros locales siguen disponibles al volver a ingresar.
+            Has salido de DCA — Monitoreo ({userName}). Tus preferencias de vista y registros locales siguen disponibles al volver a ingresar.
           </p>
         </div>
         <button

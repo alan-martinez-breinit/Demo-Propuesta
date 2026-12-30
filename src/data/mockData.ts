@@ -132,7 +132,7 @@ export const NAV_SECTIONS: NavSection[] = [
 ];
 
 export const ROUTE_TITLES: Record<string, string> = {
-  dashboard: 'Dashboard ETL',
+  dashboard: 'Dashboard',
   'analisis-filtrado': 'Análisis Filtrado',
   alertas: 'Alertas',
   comparativo: 'Comparativo de Cargas',
