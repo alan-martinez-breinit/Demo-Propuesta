@@ -60,7 +60,7 @@ export function AnalisisFiltradoView({
         <button
           type="button"
           onClick={exportCsv}
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-btn bg-light-primary text-white font-label text-sm font-semibold hover:bg-light-secondary transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-btn bg-light-primary dark:bg-navy text-white font-label text-sm font-semibold hover:bg-light-secondary dark:hover:bg-navy-bright transition-colors whitespace-nowrap shrink-0"
         >
           <Download className="w-4 h-4" aria-hidden="true" />
           <span>Exportar CSV</span>
@@ -316,7 +316,7 @@ export function AlertasView({
                   <button
                     type="button"
                     onClick={() => onUpdateAlertState(alert.id, 'Resuelta')}
-                    className="min-h-[40px] px-3.5 rounded-btn bg-light-primary text-white font-label text-xs font-semibold hover:bg-light-secondary transition-colors whitespace-nowrap"
+                    className="min-h-[40px] px-3.5 rounded-btn bg-light-primary dark:bg-navy text-white font-label text-xs font-semibold hover:bg-light-secondary dark:hover:bg-navy-bright transition-colors whitespace-nowrap"
                   >
                     Marcar resuelta
                   </button>

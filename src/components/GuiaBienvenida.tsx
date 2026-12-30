@@ -5,6 +5,7 @@ import { GUIA, PARADAS_FINALES, type ParadaGuia } from '../data/guiaData';
 import { puedeVer } from '../data/rolesData';
 import type { RouteId, UserRole } from '../types';
 import { NavIcon } from './Icon';
+import { Logo } from './Logo';
 import { useVistasDeRol } from './rolesContext';
 import { ubicarTarjeta, useCajaGuia } from './guiaFoco';
 import { FOCUS_RING, HELP_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, TEXT_BUTTON_CLASS } from './usuarioEditStyles';
@@ -129,10 +130,8 @@ export function GuiaBienvenida({ nombre, rol, rutaActual, onIr, onClose, oculta,
   const portada = () => (
     <div className="absolute inset-0 flex items-end justify-center sm:items-center sm:p-4 bg-dark-background/65">
       <div className="flex flex-col w-full sm:max-w-2xl max-h-[calc(100dvh-1rem)] overflow-hidden rounded-t-modal sm:rounded-modal bg-light-surface dark:bg-dark-surface shadow-2xl">
-        <header className="flex items-start gap-3 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-br from-navy to-navy-bright text-white">
-          <span aria-hidden="true" className="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-card bg-accent text-navy font-mono text-lg font-bold">
-            D
-          </span>
+        <header className="flex items-start gap-3 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-br from-panel to-panel-bright text-white">
+          <Logo blanco className="w-11 h-11" />
           <div className="min-w-0 flex-1">
             <h2 id="guia-titulo" className="font-headline text-lg sm:text-xl font-bold leading-snug">
               Te damos la bienvenida a DCA Analytics

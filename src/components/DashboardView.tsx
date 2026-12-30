@@ -182,7 +182,7 @@ export function DashboardView({
       {/* Main Top Section: Compact KPI Matrix (2-col on mobile!) + Estatus y Fallas */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-4 items-start">
         <article data-guia="resumen" className="xl:col-span-8 overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 sm:px-5 py-1 md:py-4 flex items-center justify-between gap-3">
+          <div className="bg-panel text-white px-3.5 sm:px-5 py-1 md:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <h2 className="font-title text-sm font-bold leading-snug">
                 <span className="max-md:hidden">Resumen de Cargas</span>
@@ -289,7 +289,7 @@ export function DashboardView({
 
         {/* Right Side: Calm Estatus y Fallas Card */}
         <article data-guia="estatus" className="xl:col-span-4 overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+          <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-title text-sm font-bold leading-snug">
                 Estatus y Fallas
@@ -439,7 +439,7 @@ export function DashboardView({
       <section data-guia="rankings" className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 items-stretch">
         {/* Top 10 Cuentas */}
         <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+          <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-title text-sm font-bold leading-snug">
                 Top 10 Cuentas con Menor Éxito
@@ -451,7 +451,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => setBreakdownModal('cuentas')}
-              className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy font-label text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy dark:bg-navy dark:text-white font-label text-xs font-semibold hover:bg-slate-100 dark:hover:bg-navy-bright transition-colors whitespace-nowrap shrink-0"
             >
               Ver todas ({snapshot.totalCuentas})
             </button>
@@ -534,7 +534,7 @@ export function DashboardView({
 
         {/* Top 10 Cubos */}
         <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+          <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-title text-sm font-bold leading-snug">
                 Top 10 Cubos con Menor Éxito
@@ -546,7 +546,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => setBreakdownModal('cubos')}
-              className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy font-label text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy dark:bg-navy dark:text-white font-label text-xs font-semibold hover:bg-slate-100 dark:hover:bg-navy-bright transition-colors whitespace-nowrap shrink-0"
             >
               Ver todos (103)
             </button>
@@ -619,7 +619,7 @@ export function DashboardView({
 
       {/* Row 3: Tendencia Histórica */}
       <article data-guia="tendencia" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-        <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+        <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">
               Tendencia Histórica (14 Dic 2026 a 27 Dic 2026)
@@ -681,7 +681,7 @@ export function DashboardView({
       <section className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 items-stretch">
         {/* Duración de Cargas Diarias de Tareas */}
         <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+          <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-title text-sm font-bold leading-snug">
                 Duración de Cargas Diarias
@@ -741,7 +741,7 @@ export function DashboardView({
 
         {/* Tiempo por Cubos */}
         <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+          <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-title text-sm font-bold leading-snug">
                 Tiempo por Cubos

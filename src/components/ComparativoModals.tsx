@@ -71,7 +71,7 @@ export function MonthlyFailuresModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Unified navy header */}
-        <header className="bg-navy text-white px-4 py-3 sm:px-5 sm:py-3.5 flex items-start justify-between gap-3 shrink-0">
+        <header className="bg-panel text-white px-4 py-3 sm:px-5 sm:py-3.5 flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h3 className="font-title text-[15px] font-bold leading-snug">
               Fallas de carga del mes
@@ -248,7 +248,7 @@ export function ComparativoCubeModal({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Unified navy header */}
-          <header className="bg-navy text-white px-4 py-3 sm:px-5 sm:py-3.5 flex items-start justify-between gap-3 shrink-0">
+          <header className="bg-panel text-white px-4 py-3 sm:px-5 sm:py-3.5 flex items-start justify-between gap-3 shrink-0">
             <div className="min-w-0">
               <h2 className="font-title text-base font-bold leading-snug truncate">
                 {cube.name}

@@ -103,7 +103,7 @@ export function ReviewLoadModal({ card, onClose, onPickRow }: ReviewLoadModalPro
               <div className="hidden md:block overflow-x-auto dca-scroll rounded-btn border border-light-outline dark:border-dark-outline">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-navy text-white font-label font-semibold">
+                    <tr className="bg-panel text-white font-label font-semibold">
                       <th className="py-2.5 px-3">Cuenta</th>
                       <th className="py-2.5 px-3">Servidor</th>
                       <th className="py-2.5 px-3">Cubo</th>

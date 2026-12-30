@@ -133,10 +133,10 @@ export function BotReportes({
           }}
           className="fixed z-[35] inset-x-2 bottom-2 sm:inset-x-auto sm:right-5 sm:bottom-20 sm:w-[23rem] flex flex-col max-h-[85dvh] sm:max-h-[min(38rem,calc(100dvh-6.5rem))] overflow-hidden rounded-modal border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface shadow-[0_18px_50px_-12px_rgba(9,47,135,0.45)] dark:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.7)] motion-safe:animate-[burbuja_0.2s_ease-out]"
         >
-          <header className="flex items-center gap-3 px-3 py-2.5 bg-gradient-to-r from-navy to-navy-bright text-white">
+          <header className="flex items-center gap-3 px-3 py-2.5 bg-gradient-to-r from-panel to-panel-bright text-white">
             <span aria-hidden="true" className="relative inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-pill bg-white/15">
               <Bot className="w-5 h-5" />
-              <span className="absolute right-0 bottom-0 w-2.5 h-2.5 rounded-pill bg-emerald-400 border-2 border-navy" />
+              <span className="absolute right-0 bottom-0 w-2.5 h-2.5 rounded-pill bg-emerald-400 border-2 border-panel" />
             </span>
             <div className="min-w-0 mr-auto leading-tight">
               <h2 id="bot-titulo" className="font-title text-sm font-bold">

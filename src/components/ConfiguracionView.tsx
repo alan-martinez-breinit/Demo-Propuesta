@@ -24,7 +24,7 @@ function Miniatura({ tema }: { tema: TemaElegido }) {
   );
   return (
     <span aria-hidden="true" className={`flex flex-1 min-h-16 sm:min-h-20 w-full overflow-hidden rounded-btn border ${BORDE}`}>
-      <span className="w-3.5 shrink-0 bg-navy" />
+      <span className={`w-3.5 shrink-0 ${tema === 'oscuro' ? 'bg-[#1b2846]' : 'bg-[#092f87]'}`} />
       {tema !== 'oscuro' && mitad(false)}
       {tema !== 'claro' && mitad(true)}
     </span>

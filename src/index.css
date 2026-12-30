@@ -5,6 +5,9 @@
   /* Brand & semantic colors */
   --color-navy: #092f87;
   --color-navy-bright: #1046bc;
+  /* Superficies grandes: barra lateral y encabezados de tarjeta, tabla y ventana. */
+  --color-panel: #092f87;
+  --color-panel-bright: #1046bc;
   --color-accent: #73c3f1;
   --color-focus-ring: #2563eb;
   --color-success: #047857;
@@ -62,6 +65,23 @@
 
   /* Shadows */
   --shadow-card: 0 1px 3px rgba(9, 47, 135, 0.06), 0 1px 2px rgba(9, 47, 135, 0.04);
+}
+
+/* En oscuro el azul de marca brilla demasiado sobre el fondo: las superficies pasan al gris
+   azulado de las tarjetas y los botones a un azul apagado. Los `--portada-*` son los de Perfil. */
+:root {
+  --portada-medio: #1458c9;
+  --portada-fin: #0c3aa3;
+  --portada-brillo: rgba(115, 195, 241, 0.5);
+}
+.dark {
+  --color-panel: #17233f;
+  --color-panel-bright: #2b3f66;
+  --color-navy: #27447f;
+  --color-navy-bright: #33579c;
+  --portada-medio: #243a6b;
+  --portada-fin: #17233f;
+  --portada-brillo: rgba(96, 165, 250, 0.18);
 }
 
 .dca-card-stripe {

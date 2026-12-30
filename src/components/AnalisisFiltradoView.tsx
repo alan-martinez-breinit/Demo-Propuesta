@@ -339,7 +339,7 @@ export function AnalisisFiltradoView({
     <div className="flex flex-col gap-3 sm:gap-4">
       {/* Multi-Filter Bar matching unified navy-header card design */}
       <article data-guia="filtros" id="filtros-analisis" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col scroll-mt-4">
-        <div className="bg-navy text-white px-3 sm:px-4 py-1 md:py-2 flex items-center justify-between gap-2.5">
+        <div className="bg-panel text-white px-3 sm:px-4 py-1 md:py-2 flex items-center justify-between gap-2.5">
           <h2 className="min-w-0 flex-1 font-title text-sm font-bold leading-snug">
             <span className="max-md:hidden flex items-center gap-2">
               <span className="truncate">Filtros de Análisis</span>
@@ -360,7 +360,7 @@ export function AnalisisFiltradoView({
           <button
             type="button"
             onClick={clearFilters}
-            className={`${activeFilterCount === 0 ? 'max-md:hidden' : ''} inline-flex items-center justify-center gap-1 min-h-[28px] max-md:min-h-11 max-md:px-3 px-2 sm:px-2.5 rounded-btn bg-white text-navy font-label text-[11.5px] sm:text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0`}
+            className={`${activeFilterCount === 0 ? 'max-md:hidden' : ''} inline-flex items-center justify-center gap-1 min-h-[28px] max-md:min-h-11 max-md:px-3 px-2 sm:px-2.5 rounded-btn bg-white text-navy dark:bg-navy dark:text-white font-label text-[11.5px] sm:text-xs font-semibold hover:bg-slate-100 dark:hover:bg-navy-bright transition-colors whitespace-nowrap shrink-0`}
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Limpiar</span>
@@ -477,7 +477,7 @@ export function AnalisisFiltradoView({
       {/* Top KPI Matrix + Estatus y Fallas */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-4 items-start">
         <article className="xl:col-span-8 overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 sm:px-5 py-1 md:py-4 flex items-center justify-between gap-3">
+          <div className="bg-panel text-white px-3.5 sm:px-5 py-1 md:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <h2 className="font-title text-sm font-bold leading-snug">
                 <span className="max-md:hidden">Resumen de Cargas</span>
@@ -560,7 +560,7 @@ export function AnalisisFiltradoView({
         </article>
 
         <article className="xl:col-span-4 overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+          <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-title text-sm font-bold leading-snug">
                 Estatus y fallas
@@ -657,7 +657,7 @@ export function AnalisisFiltradoView({
 
       {/* Expandable Tareas de Integración Table matching unified navy-header card design */}
       <article data-guia="tareas" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-        <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">
               Tareas de Integración ({filteredTasks.length})
@@ -681,7 +681,7 @@ export function AnalisisFiltradoView({
               <button
                 type="button"
                 onClick={toggleExpandAll}
-                className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy font-label text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy dark:bg-navy dark:text-white font-label text-xs font-semibold hover:bg-slate-100 dark:hover:bg-navy-bright transition-colors whitespace-nowrap shrink-0"
               >
                 {allExpanded ? 'Contraer todo' : `Desplegar todo (${multiRunTasks.length})`}
               </button>
@@ -948,7 +948,7 @@ export function AnalisisFiltradoView({
         <div className="hidden md:block overflow-x-auto dca-scroll">
           <table className="w-full text-left border-collapse min-w-[1040px]">
             <thead>
-              <tr className="bg-navy text-white text-xs font-label font-semibold">
+              <tr className="bg-panel text-white text-xs font-label font-semibold">
                 <th className="py-2.5 px-3">Tarea / Proceso</th>
                 <th className="py-2.5 px-3">
                   <button
@@ -1280,7 +1280,7 @@ export function AnalisisFiltradoView({
 
       {/* Historical Trend Chart (14 Dic 2026 a 28 Dic 2026) matching unified navy-header card design */}
       <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-        <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+        <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">
               Tendencia histórica (14 Dic 2026 a 28 Dic 2026)
@@ -1340,7 +1340,7 @@ export function AnalisisFiltradoView({
       {/* Top 10 Horizontal Stacked Bar Lists matching unified navy-header card design */}
       <section className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 items-stretch">
         <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+          <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-title text-sm font-bold leading-snug">
                 Top 10 cuentas con menor éxito
@@ -1352,7 +1352,7 @@ export function AnalisisFiltradoView({
             <button
               type="button"
               onClick={() => setBreakdownModal('cuentas')}
-              className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy font-label text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy dark:bg-navy dark:text-white font-label text-xs font-semibold hover:bg-slate-100 dark:hover:bg-navy-bright transition-colors whitespace-nowrap shrink-0"
             >
               Ver todas (36)
             </button>
@@ -1385,7 +1385,7 @@ export function AnalisisFiltradoView({
         </article>
 
         <article className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-          <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+          <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-title text-sm font-bold leading-snug">
                 Top 10 cubos con menor éxito
@@ -1397,7 +1397,7 @@ export function AnalisisFiltradoView({
             <button
               type="button"
               onClick={() => setBreakdownModal('cubos')}
-              className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy font-label text-xs font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-btn bg-white text-navy dark:bg-navy dark:text-white font-label text-xs font-semibold hover:bg-slate-100 dark:hover:bg-navy-bright transition-colors whitespace-nowrap shrink-0"
             >
               Ver todos (103)
             </button>

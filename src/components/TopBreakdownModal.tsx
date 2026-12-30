@@ -229,7 +229,7 @@ export function TopBreakdownModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Unified Navy Header Band */}
-        <header className="bg-navy text-white px-4 sm:px-6 py-3.5 sm:py-4 flex items-start justify-between gap-3 shrink-0">
+        <header className="bg-panel text-white px-4 sm:px-6 py-3.5 sm:py-4 flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h2
               id="top-breakdown-title"

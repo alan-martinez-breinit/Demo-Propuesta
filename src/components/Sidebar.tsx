@@ -5,6 +5,7 @@ import { NAV_SECTIONS } from '../data/mockData';
 import { puedeVer } from '../data/rolesData';
 import { RouteId, UserRole } from '../types';
 import { NavIcon } from './Icon';
+import { Logo } from './Logo';
 import { useVistasDeRol } from './rolesContext';
 
 interface SidebarProps {
@@ -77,7 +78,7 @@ function CollapsedTip({
           <div
             role="tooltip"
             style={{ left: anchor.x, top: anchor.y }}
-            className={`fixed z-[80] -translate-y-1/2 pointer-events-none whitespace-nowrap rounded-btn border border-light-outline bg-white px-3 py-1.5 font-label text-xs font-semibold text-navy shadow-lg transition-all duration-200 ease-out ${
+            className={`fixed z-[80] -translate-y-1/2 pointer-events-none whitespace-nowrap rounded-btn border border-light-outline bg-white px-3 py-1.5 font-label text-xs font-semibold text-navy dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-title shadow-lg transition-all duration-200 ease-out ${
               visible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-1'
             }`}
           >
@@ -140,7 +141,7 @@ function MenuUsuario({
           aria-controls={idAcciones}
           aria-label={collapsed ? `${userName}, ${currentRole}` : undefined}
           onClick={() => setAbierto((a) => !a)}
-          className={`flex items-center gap-3 w-full rounded-btn bg-navy/60 border border-navy-bright hover:bg-navy/80 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`flex items-center gap-3 w-full rounded-btn bg-panel/60 border border-panel-bright hover:bg-panel/80 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             collapsed ? 'justify-center min-h-[44px] p-1' : 'p-2.5'
           }`}
         >
@@ -170,7 +171,7 @@ function MenuUsuario({
             aria-label={collapsed ? 'Cerrar sesión' : undefined}
             className={`flex items-center gap-3 w-full min-h-[44px] ${
               collapsed ? 'justify-center px-0' : 'px-3'
-            } rounded-btn bg-white text-navy shadow-sm hover:bg-info-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
+            } rounded-btn bg-white text-navy shadow-sm hover:bg-info-container dark:bg-panel-bright dark:text-white dark:hover:bg-navy transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
           >
             <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
             {!collapsed && <span className="font-label text-sm font-semibold truncate">Cerrar sesión</span>}
@@ -230,7 +231,7 @@ export function Sidebar({
               type="button"
               onClick={() => toggleSection(section.id)}
               aria-expanded={!isSectionCollapsed}
-              className="flex items-center justify-between w-full min-h-[40px] px-3 rounded-btn text-info-container/90 hover:bg-navy-bright/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+              className="flex items-center justify-between w-full min-h-[40px] px-3 rounded-btn text-info-container/90 hover:bg-panel-bright/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
             >
               <span className="font-label text-[11px] font-semibold tracking-wider text-left truncate">
                 {section.title}
@@ -263,8 +264,8 @@ export function Sidebar({
                         showLabels ? 'px-3' : 'px-0 justify-center'
                       } rounded-btn font-label text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         isActive
-                          ? 'bg-white text-navy shadow-sm'
-                          : 'text-white/95 hover:bg-navy-bright'
+                          ? 'bg-white text-navy shadow-sm dark:bg-navy dark:text-white dark:shadow-[inset_3px_0_0_var(--color-dark-primary)]'
+                          : 'text-white/95 hover:bg-panel-bright'
                       }`}
                     >
                       <NavIcon name={item.icon} className="w-5 h-5 shrink-0" />
@@ -312,28 +313,21 @@ export function Sidebar({
       {/* Desktop Sidebar (1024px+): Navy 256px collapsible to 64px */}
       <aside
         aria-label="Navegación principal"
-        className={`hidden lg:flex lg:flex-col lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-gradient-to-b from-navy to-navy-bright text-white border-r border-navy-bright transition-[width] duration-200 ${
+        className={`hidden lg:flex lg:flex-col lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-gradient-to-b from-panel to-panel-bright dark:from-dark-surface dark:to-dark-surface text-white border-r border-panel-bright transition-[width] duration-200 ${
           collapsed ? 'w-16' : 'w-64'
         }`}
       >
         <div
           className={`flex items-center ${
-            collapsed ? 'justify-center px-2' : 'justify-between px-4'
-          } h-14 border-b border-navy-bright shrink-0`}
+            collapsed ? 'justify-center px-2' : 'justify-between gap-1 pl-3 pr-2'
+          } h-14 border-b border-panel-bright shrink-0`}
         >
           {!collapsed && (
-            <div className="flex items-center gap-2.5 overflow-hidden">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-btn bg-accent text-navy font-mono text-sm font-bold shrink-0">
-                D
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Logo blanco />
+              <span className="min-w-0 font-headline text-[13px] font-extrabold leading-tight text-white">
+                Estadísticas de las cargas diarias
               </span>
-              <div className="flex flex-col min-w-0">
-                <span className="font-headline text-xs font-bold text-white leading-tight truncate">
-                  Estadísticas de las
-                </span>
-                <span className="font-body text-xs text-accent leading-tight truncate">
-                  cargas diarias
-                </span>
-              </div>
             </div>
           )}
 
@@ -342,7 +336,7 @@ export function Sidebar({
             onClick={onToggleCollapse}
             aria-label={collapsed ? 'Expandir barra lateral' : 'Colapsar barra lateral'}
             aria-expanded={!collapsed}
-            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-btn text-white hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors shrink-0"
+            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-btn text-white hover:bg-panel-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors shrink-0"
           >
             {collapsed ? (
               <PanelLeftOpen className="w-5 h-5" aria-hidden="true" />
@@ -356,7 +350,7 @@ export function Sidebar({
           {renderNavSections(false)}
         </nav>
 
-        <div className="p-2 border-t border-navy-bright flex flex-col gap-1 shrink-0">
+        <div className="p-2 border-t border-panel-bright flex flex-col gap-1 shrink-0">
           <CollapsedTip label="Guía de bienvenida" enabled={collapsed}>
             <button
               type="button"
@@ -365,7 +359,7 @@ export function Sidebar({
               aria-label={collapsed ? 'Guía de bienvenida' : undefined}
               className={`flex items-center gap-3 w-full min-h-[44px] ${
                 collapsed ? 'justify-center px-0' : 'px-3'
-              } rounded-btn text-white/95 hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors`}
+              } rounded-btn text-white/95 hover:bg-panel-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors`}
             >
               <HelpCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
               {!collapsed && <span className="font-label text-sm font-semibold truncate">Guía de bienvenida</span>}
@@ -395,24 +389,22 @@ export function Sidebar({
         aria-modal="true"
         aria-labelledby="mobile-drawer-title"
         hidden={!mobileOpen}
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-gradient-to-b from-navy to-navy-bright text-white flex flex-col shadow-2xl lg:hidden transition-transform duration-200 ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-gradient-to-b from-panel to-panel-bright dark:from-dark-surface dark:to-dark-surface text-white flex flex-col shadow-2xl lg:hidden transition-transform duration-200 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <header className="flex items-center justify-between h-14 px-4 border-b border-navy-bright shrink-0">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-btn bg-accent text-navy font-mono text-sm font-bold">
-              D
-            </span>
-            <h2 id="mobile-drawer-title" className="font-title text-base font-bold text-white">
-              DCA · Menú
+        <header className="flex items-center justify-between gap-1 h-14 pl-3 pr-2 border-b border-panel-bright shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Logo blanco />
+            <h2 id="mobile-drawer-title" className="min-w-0 font-title text-[13px] font-extrabold leading-tight text-white">
+              <span className="sr-only">Menú: </span>Estadísticas de las cargas diarias
             </h2>
           </div>
           <button
             type="button"
             onClick={onCloseMobile}
             aria-label="Cerrar menú de navegación"
-            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-btn text-white hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-btn text-white hover:bg-panel-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -422,14 +414,14 @@ export function Sidebar({
           {renderNavSections(true)}
         </nav>
 
-        <footer className="p-3 border-t border-navy-bright flex flex-col gap-2 shrink-0">
+        <footer className="p-3 border-t border-panel-bright flex flex-col gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
               onCloseMobile();
               onOpenWelcome();
             }}
-            className="flex items-center gap-3 w-full min-h-[44px] px-3 rounded-btn text-white hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-left"
+            className="flex items-center gap-3 w-full min-h-[44px] px-3 rounded-btn text-white hover:bg-panel-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-left"
           >
             <HelpCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span className="font-label text-sm font-semibold">Guía de bienvenida</span>

@@ -76,7 +76,7 @@ export function CriterionDetailModal({ detail, onClose }: { detail: CriterionDet
         className="w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <header className="bg-navy text-white px-4 py-3 sm:px-5 sm:py-3.5 flex items-start justify-between gap-3 shrink-0">
+        <header className="bg-panel text-white px-4 py-3 sm:px-5 sm:py-3.5 flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h2 className="font-title text-base font-bold leading-snug">
               {criterion} — {detail.evaluation.dms}

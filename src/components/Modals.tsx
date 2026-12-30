@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { DcaCard } from './DcaCard';
+import { Logo } from './Logo';
 
 interface LogoutScreenProps {
   onReconnect: () => void;
@@ -11,9 +12,7 @@ export function LogoutScreen({ onReconnect, userName }: LogoutScreenProps) {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-light-background dark:bg-dark-background">
       <DcaCard className="w-full max-w-md p-8 flex flex-col items-center text-center gap-5">
-        <span className="inline-flex items-center justify-center w-14 h-14 rounded-card bg-gradient-to-b from-navy to-navy-bright text-accent font-mono text-2xl font-bold">
-          D
-        </span>
+        <Logo className="w-16 h-16" />
         <div className="flex flex-col gap-1.5">
           <h1 className="font-headline text-xl font-bold text-light-title dark:text-dark-title">
             Sesión cerrada
@@ -25,7 +24,7 @@ export function LogoutScreen({ onReconnect, userName }: LogoutScreenProps) {
         <button
           type="button"
           onClick={onReconnect}
-          className="w-full min-h-[44px] px-6 py-2.5 rounded-btn bg-light-primary text-white font-label text-sm font-semibold hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring transition-colors"
+          className="w-full min-h-[44px] px-6 py-2.5 rounded-btn bg-light-primary dark:bg-navy text-white font-label text-sm font-semibold hover:bg-light-secondary dark:hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring transition-colors"
         >
           Volver a ingresar
         </button>

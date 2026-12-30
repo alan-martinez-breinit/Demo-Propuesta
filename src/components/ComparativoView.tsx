@@ -192,10 +192,10 @@ export function ComparativoView({ dateKey }: ComparativoViewProps) {
   const renderEstatusHeader = () => (
     <thead className="text-[10.5px] font-label font-semibold">
       {/* Row 1: Period groups */}
-      <tr className="bg-navy text-white">
+      <tr className="bg-panel text-white">
         <th
           rowSpan={3}
-          className="sticky left-0 z-20 bg-navy py-2.5 pl-4 pr-3 text-left border-r border-white/15 min-w-[215px]"
+          className="sticky left-0 z-20 bg-panel py-2.5 pl-4 pr-3 text-left border-r border-white/15 min-w-[215px]"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold text-[11px] uppercase tracking-wider whitespace-nowrap">
@@ -225,7 +225,7 @@ export function ComparativoView({ dateKey }: ComparativoViewProps) {
       </tr>
 
       {/* Row 2: Del día / Acumulado */}
-      <tr className="bg-[#144a8a] text-white border-t border-white/15">
+      <tr className="bg-[#144a8a] dark:bg-panel-bright text-white border-t border-white/15">
         <th colSpan={2} className="py-1.5 px-2 text-center border-r border-white/15">
           Del día
         </th>
@@ -332,10 +332,10 @@ export function ComparativoView({ dateKey }: ComparativoViewProps) {
 
   const renderTiemposHeader = () => (
     <thead className="text-[10.5px] font-label font-semibold">
-      <tr className="bg-navy text-white">
+      <tr className="bg-panel text-white">
         <th
           rowSpan={3}
-          className="sticky left-0 z-20 bg-navy py-2.5 pl-4 pr-3 text-left border-r border-white/15 min-w-[215px]"
+          className="sticky left-0 z-20 bg-panel py-2.5 pl-4 pr-3 text-left border-r border-white/15 min-w-[215px]"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold text-[11px] uppercase tracking-wider whitespace-nowrap">
@@ -364,7 +364,7 @@ export function ComparativoView({ dateKey }: ComparativoViewProps) {
         </th>
       </tr>
 
-      <tr className="bg-[#144a8a] text-white border-t border-white/15">
+      <tr className="bg-[#144a8a] dark:bg-panel-bright text-white border-t border-white/15">
         <th rowSpan={2} className="py-1.5 px-2.5 text-right border-r border-white/15 whitespace-nowrap">
           <button
             type="button"
@@ -585,7 +585,7 @@ export function ComparativoView({ dateKey }: ComparativoViewProps) {
 
       {/* Unified Card 1: Compressed KPI Summary Strip */}
       <article data-guia="comparativo-resumen" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-        <div className="bg-navy text-white px-3.5 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-panel text-white px-3.5 py-1.5 sm:px-4 sm:py-2 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-title text-[13px] font-bold leading-snug">
             Resumen comparativo del día
           </h2>
@@ -620,7 +620,7 @@ export function ComparativoView({ dateKey }: ComparativoViewProps) {
 
       {/* Unified Card 2: Detalle por cuenta y cubo */}
       <article data-guia="comparativo-detalle" className="overflow-hidden rounded-modal bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col">
-        <div className="bg-navy text-white px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div className="bg-panel text-white px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div className="min-w-0">
             <h2 className="font-title text-sm font-bold leading-snug">
               Detalle por cuenta y cubo
@@ -655,7 +655,7 @@ export function ComparativoView({ dateKey }: ComparativoViewProps) {
                 }}
                 className={`px-3.5 py-1 rounded-[6px] font-label text-xs font-semibold transition-colors whitespace-nowrap ${
                   activeTab === key
-                    ? 'bg-white text-navy shadow-sm'
+                    ? 'bg-white text-navy shadow-sm dark:bg-navy dark:text-white'
                     : 'text-white/85 hover:text-white'
                 }`}
               >

@@ -155,7 +155,7 @@ export function LoadDetailModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Unified Navy Header */}
-        <header className="bg-navy text-white px-4 py-3 sm:px-5 sm:py-3.5 flex items-start justify-between gap-3 shrink-0">
+        <header className="bg-panel text-white px-4 py-3 sm:px-5 sm:py-3.5 flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h2 className="font-title text-[15px] sm:text-base font-bold leading-snug max-sm:line-clamp-2 sm:truncate">
               Detalle de la carga: {shortTitle}

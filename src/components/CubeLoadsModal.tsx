@@ -289,7 +289,7 @@ export function CubeLoadsModal({ cubeShortName, onClose }: CubeLoadsModalProps) 
             <div className="overflow-x-auto dca-scroll">
               <table className="w-full text-left border-collapse min-w-[760px]">
                 <thead>
-                  <tr className="bg-navy text-white text-xs font-label font-semibold">
+                  <tr className="bg-panel text-white text-xs font-label font-semibold">
                     <th className="py-2.5 px-3.5">Cuenta / Tarea</th>
                     <th className="py-2.5 px-3">Servidor</th>
                     <th className="py-2.5 px-3">Empezó</th>

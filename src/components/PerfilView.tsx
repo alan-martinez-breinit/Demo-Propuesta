@@ -10,7 +10,7 @@ import { FOCUS_RING, HELP_CLASS, INPUT_CLASS, LABEL_CLASS, PRIMARY_BUTTON_CLASS,
 /** La portada: degradado de la marca con una retícula tenue, sin imagen que cargar. */
 const PORTADA = {
   background:
-    'linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px), radial-gradient(circle at 15% 25%, rgba(115,195,241,0.5), transparent 45%), linear-gradient(120deg, #092f87 0%, #1458c9 60%, #0c3aa3 100%)',
+    'linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px), radial-gradient(circle at 15% 25%, var(--portada-brillo), transparent 45%), linear-gradient(120deg, var(--color-panel) 0%, var(--portada-medio) 60%, var(--portada-fin) 100%)',
   backgroundSize: '28px 28px, 28px 28px, auto, auto',
 };
 
