@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+/* Escritorio con poca altura: en el login el texto se compacta para dejar sitio a la toma. */
+@custom-variant bajo (@media (min-width: 64rem) and (max-height: 880px));
 
 @theme {
   /* Brand & semantic colors */
@@ -120,6 +122,116 @@
 }
 .dark .dca-scroll::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.3);
+}
+
+/* Auto del login. Solo se animan `transform` y `opacity`, que la tarjeta gráfica mueve sin
+   volver a pintar la página. */
+.auto-entrada {
+  animation: auto-entrada 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.auto-carroceria {
+  animation: auto-suspension 0.55s ease-in-out infinite alternate;
+}
+.auto-rueda {
+  animation: auto-giro 0.7s linear infinite;
+}
+.auto-carretera {
+  animation: auto-carretera 0.45s linear infinite;
+}
+.auto-rafaga {
+  animation: auto-rafaga linear infinite;
+}
+/* Lámpara que pasa sobre el auto y su reflejo en la pintura: de adelante hacia atrás. */
+.auto-lampara {
+  animation: auto-lampara 3.2s linear infinite;
+}
+/* Toma de cine: cada plano pasa a su velocidad y la cámara acompaña al auto. */
+.cine-lejos {
+  animation: cine-lejos 18s linear infinite;
+}
+/* Capas de la ciudad: avanzan una de sus cuatro tejas; cada capa fija su duración. */
+.paisaje-capa {
+  animation: paisaje-capa linear infinite;
+}
+.cine-frente {
+  animation: cine-frente 4.2s linear infinite;
+}
+.cine-seguimiento {
+  animation: cine-seguimiento 7s ease-in-out infinite alternate;
+}
+@keyframes auto-entrada {
+  from {
+    transform: translateX(-120%);
+  }
+}
+@keyframes auto-suspension {
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes auto-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes auto-carretera {
+  to {
+    transform: translateX(-120px);
+  }
+}
+@keyframes auto-lampara {
+  from {
+    transform: translateX(125%);
+  }
+  to {
+    transform: translateX(-45%);
+  }
+}
+@keyframes cine-lejos {
+  to {
+    transform: translateX(-520px);
+  }
+}
+@keyframes paisaje-capa {
+  to {
+    transform: translateX(-25%);
+  }
+}
+@keyframes cine-frente {
+  from {
+    transform: translateX(115%);
+  }
+  to {
+    transform: translateX(-35%);
+  }
+}
+@keyframes cine-seguimiento {
+  from {
+    transform: translateX(-2%);
+  }
+  to {
+    transform: translateX(2%);
+  }
+}
+@keyframes auto-rafaga {
+  from {
+    transform: translateX(20%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auto-rafaga,
+  .auto-lampara,
+  .cine-frente {
+    display: none;
+  }
 }
 
 /* Entrada suave de los mensajes del asistente. */

@@ -1,37 +1,5 @@
 import React from 'react';
 import { CheckCircle2, X } from 'lucide-react';
-import { DcaCard } from './DcaCard';
-import { Logo } from './Logo';
-
-interface LogoutScreenProps {
-  onReconnect: () => void;
-  userName: string;
-}
-
-export function LogoutScreen({ onReconnect, userName }: LogoutScreenProps) {
-  return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-light-background dark:bg-dark-background">
-      <DcaCard className="w-full max-w-md p-8 flex flex-col items-center text-center gap-5">
-        <Logo className="w-16 h-16" />
-        <div className="flex flex-col gap-1.5">
-          <h1 className="font-headline text-xl font-bold text-light-title dark:text-dark-title">
-            Sesión cerrada
-          </h1>
-          <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Has salido de DCA — Monitoreo ({userName}). Tus preferencias de vista y registros locales siguen disponibles al volver a ingresar.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onReconnect}
-          className="w-full min-h-[44px] px-6 py-2.5 rounded-btn bg-light-primary dark:bg-navy text-white font-label text-sm font-semibold hover:bg-light-secondary dark:hover:bg-navy-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring transition-colors"
-        >
-          Volver a ingresar
-        </button>
-      </DcaCard>
-    </div>
-  );
-}
 
 export function Toast({ message, onDismiss }: { message: string | null; onDismiss: () => void }) {
   if (!message) return null;

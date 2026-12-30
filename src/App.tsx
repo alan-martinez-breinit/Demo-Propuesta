@@ -79,7 +79,8 @@ import type { UsuarioPatch } from './components/UsuarioEditModal';
 import { filterUsers, useUsuariosState } from './components/usuariosState';
 import { downloadCsv } from './utils/downloadCsv';
 import { ConfiguracionView } from './components/ConfiguracionView';
-import { LogoutScreen, Toast } from './components/Modals';
+import { LoginView } from './components/LoginView';
+import { Toast } from './components/Modals';
 import { GuiaBienvenida } from './components/GuiaBienvenida';
 import { useGuiaBienvenida } from './components/guiaState';
 import { formatDates } from './utils/formatDates';
@@ -503,9 +504,8 @@ export default function App() {
 
   if (loggedOut) {
     return (
-      <LogoutScreen
-        userName={userName}
-        onReconnect={() => {
+      <LoginView
+        onEntrar={() => {
           setLoggedOut(false);
           guia.alVolverAIngresar();
         }}
